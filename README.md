@@ -38,6 +38,7 @@ experiments/
   green-window-scheduling-resume.toml
   green-window-scheduling-debug.toml  # the 24 h oracle runs again, with decision logs
   green-window-scheduling-debug-6h.toml  # the 6 h carbon oracle runs again, with decision logs
+  displacement-modes-6h.toml  # those runs in Victor Lima's displacement modes easy and score, θ = 0
   options/
 workloads/                # workload inputs, platforms and preparation
 intensities/              # intensity inputs and preparation
