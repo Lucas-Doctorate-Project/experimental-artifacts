@@ -55,3 +55,17 @@ python analysis/scripts/forecast_comparison.py \
 The first command writes run metrics. The second writes `metrics.csv` and `contrasts.csv`, using both campaign archives and the original EASY and six-hour head-job schedules.
 
 Generate campaign inputs with `experiments/prepare_cats.py` and `experiments/prepare_forecast_comparison.py`. For simulation reruns, build the scheduler using the patch and build record in each archive's `provenance/` directory. Use a new output directory and place that binary first in PATH. The flake lock selects the original scheduler.
+
+## CCGrid 2027 campaign
+
+The paper's results come from `experiments/ccgrid27.toml`: 12 configurations on the three workloads in `workloads/ccgrid27/` and 36 intensity windows, 1,296 runs. Its outputs go in `analysis/outputs/ccgrid27/`, each run with `out_jobs.csv`, plus `decisions.txt` for EASY-CR and `admissions.tsv` for CATS, extracted from the scheduler logs. The `ccgrid27_*` scripts read only this campaign and write to `analysis/outputs/ccgrid27-analysis/`, refusing to overwrite. Run them in this order:
+
+| Script | Output |
+| --- | --- |
+| `ccgrid27_metrics.py` | `easy.csv`, `pairs.csv` (saving at both idle powers, AWRT change, intensity of moved jobs) and `offline.csv` (offline shifting and delay-only bound at 3, 6, 12 and 24 h) |
+| `ccgrid27_delays.py` | `held.csv`, `delay_cost.csv` and `runtime.csv` for EASY-CR and CATS at 6 h with both forecasts |
+| `ccgrid27_backfill.py` | `backfill.csv`, when EASY-CB at alpha 0.5 allows backfilling, reconstructed |
+| `ccgrid27_plots.py` | The paper's figures, `ccgrid27_*` in `analysis/figures/{pdf,png}/` or `--output-dir`, and `runtime_shares.csv` |
+| `ccgrid27_numbers.py` | `numbers.txt`, every number the paper quotes |
+
+`ccgrid27_data.py` holds the shared loading and accounting. The unrelated-window control scores a run on the next window of the same country in date order, the last followed by the first. Idle sensitivity accounts the same schedules with idle power at a third of busy power.
