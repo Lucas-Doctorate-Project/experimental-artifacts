@@ -1,0 +1,9 @@
+policy,share_class,job_pct,node_hour_pct
+EASY-CR,Up to 10%,27.1,1.8
+EASY-CR,10 to 50%,17.9,10.0
+EASY-CR,50 to 90%,18.2,21.2
+EASY-CR,Over 90%,36.8,67.0
+CATS,Up to 10%,49.4,2.1
+CATS,10 to 50%,17.8,8.7
+CATS,50 to 90%,12.1,17.0
+CATS,Over 90%,20.8,72.2
