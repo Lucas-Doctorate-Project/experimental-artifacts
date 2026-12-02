@@ -20,6 +20,7 @@ Run from the repository root inside `nix develop ./nix`:
 
     python3 workloads/ccgrid27_extracts.py --check
     python3 workloads/ccgrid27_extracts.py
+    python3 workloads/ccgrid27_extracts.py --limits
 """
 
 import argparse
@@ -99,6 +100,7 @@ def load_trace(machine):
             lower=ran["runtime_sec"]
         )
     )
+    ran["limit_sec"] = wallclock_sec.where(wallclock_sec > 0)
     return ran
 
 
@@ -116,14 +118,21 @@ def ordered_ids(kind, i, count):
     }[kind]
 
 
-def build_workload(ran, machine, t0, t1, make_id, sort_kind):
-    """Batsim workload for [t0, t1): context jobs at time zero, then replay jobs."""
+def build_workload(ran, machine, t0, t1, make_id, sort_kind, limits=None):
+    """Batsim workload for [t0, t1): context jobs at time zero, then replay jobs.
+
+    If `limits` is a list, each job's requested-time limit in the trace and its full
+    run time are appended to it, to find the jobs whose requested time was raised.
+    """
     running = ran[(ran["start_time"] < t0) & (ran["end_time"] >= t0)]
     waiting = ran[(ran["submit_time"] < t0) & (ran["start_time"] >= t0)]
     replay = ran[(ran["submit_time"] >= t0) & (ran["submit_time"] < t1)]
     jobs, profiles = [], {}
 
-    def add(job_id, subtime, res, runtime_sec, walltime_sec):
+    def add(job_id, subtime, res, runtime_sec, walltime_sec, row):
+        if limits is not None:
+            limits.append({"job_id": job_id, "limit_s": row.limit_sec,
+                           "runtime_s": row.runtime_sec, "nodes": int(res)})
         if job_id in profiles:
             raise ValueError(f"duplicate job ID {job_id}")
         profiles[job_id] = {
@@ -146,15 +155,15 @@ def build_workload(ran, machine, t0, t1, make_id, sort_kind):
         elapsed = (t0 - row.start_time).total_seconds()
         remaining = max((row.end_time - t0).total_seconds(), 1.0)
         add(make_id("run", i, len(rows)), 0.0, row.node_count, remaining,
-            row.walltime_sec - elapsed)
+            row.walltime_sec - elapsed, row)
     rows = waiting.sort_values("submit_time", kind=sort_kind)
     for i, row in enumerate(rows.itertuples(), start=1):
         add(make_id("queued", i, len(rows)), 0.0, row.node_count, row.runtime_sec,
-            row.walltime_sec)
+            row.walltime_sec, row)
     rows = replay.sort_values("submit_time", kind=sort_kind)
     for i, row in enumerate(rows.itertuples(), start=1):
         add(make_id("replay", i, len(rows)), (row.submit_time - t0).total_seconds(),
-            row.node_count, row.runtime_sec, row.walltime_sec)
+            row.node_count, row.runtime_sec, row.walltime_sec, row)
     if not all(0 < job["res"] <= machine.nodes for job in jobs):
         raise ValueError("invalid job resource request")
     return {"nb_res": machine.nodes, "jobs": jobs, "profiles": profiles}
@@ -260,14 +269,43 @@ def write_extracts(traces):
     pd.DataFrame(rows).to_csv(OUTPUT / "extracts.csv", index=False)
 
 
+def write_limits(traces):
+    """requested_times.csv: each job's trace limit and full run time, to find raised requested times.
+
+    A job's requested time was raised when its run time exceeds its limit in the trace.
+    The workloads must already exist and are rebuilt to check that they match.
+    """
+    path = OUTPUT / "requested_times.csv"
+    if path.exists():
+        raise FileExistsError(path)
+    tables = []
+    for extract in EXTRACTS:
+        t0 = pd.Timestamp(extract.monday, tz=LANL_TZ).tz_convert("UTC")
+        limits = []
+        workload = build_workload(traces[extract.machine.name], extract.machine, t0,
+                                  t0 + WINDOW, ordered_ids, "stable", limits)
+        written = json.loads((OUTPUT / f"{extract.name}.json").read_text())
+        if workload != written:
+            raise ValueError(f"{extract.name}: rebuilt workload differs from the written one")
+        tables.append(pd.DataFrame(limits).assign(workload=extract.name))
+    table = pd.concat(tables, ignore_index=True)
+    table["raised"] = table.limit_s < table.runtime_s
+    table[["workload", "job_id", "nodes", "limit_s", "runtime_s", "raised"]].to_csv(path, index=False)
+    print(table.groupby("workload").raised.mean().round(3).to_string())
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--check", action="store_true",
                         help="only rebuild the notebooks' UTC files and compare")
+    parser.add_argument("--limits", action="store_true",
+                        help="write requested_times.csv for the existing extracts")
     args = parser.parse_args()
     traces = {m.name: load_trace(m) for m in (MUSTANG, TRINITY)}
     check_originals(traces)
-    if not args.check:
+    if args.limits:
+        write_limits(traces)
+    elif not args.check:
         write_extracts(traces)
 
 
