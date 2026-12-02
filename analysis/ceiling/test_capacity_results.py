@@ -73,6 +73,51 @@ class ToyFrontierTest(unittest.TestCase):
         )
 
 
+class ToyBoundTest(unittest.TestCase):
+    """T3 at a chosen delay, from the price points of the worked example."""
+
+    # Prices per hour, in the signal's units, of the frontier points at 0, 0.2, 0.6, 1.2 and 2.0 h of delay.
+    PRICES_PER_HOUR = (100.0, 4.0, 2.5, 1.6, 1e-3)
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        intensity = ToyFrontierTest.INTENSITY
+        lp = capacity.build_capacity_lp(make_toy_schedule(), machine_nodes=2, max_lateness_h=6)
+        intensity_std = capacity.select_scheduling_window(intensity).std()
+        standardized = capacity.standardize(intensity)
+        frontier = {
+            ("toy", price / intensity_std): capacity.solve_busy_profile(lp, standardized, price / intensity_std)
+            for price in cls.PRICES_PER_HOUR
+        }
+        cls.curve = pd.DataFrame(capacity.summarize_frontier({"toy": lp}, frontier, "carbon", intensity))
+
+    def test_bounds_hold_the_curve_between_two_points(self) -> None:
+        # With a budget of 1.0 h the LP reaches 32%, on the line from 0.6 h (24%) to 1.2 h (36%).
+        # The point at 1.2 h, price 1.6, floors the mean intensity at 6.4 + 1.6 x 0.2 = 6.72, against 10 for EASY.
+        reachable, guaranteed = capacity.bound_reduction_at_delay(self.curve, 1.0)
+        self.assertAlmostEqual(reachable, 0.32)
+        self.assertAlmostEqual(guaranteed, 0.328)
+
+    def test_bounds_meet_at_a_point(self) -> None:
+        reachable, guaranteed = capacity.bound_reduction_at_delay(self.curve, 0.6)
+        self.assertAlmostEqual(reachable, 0.24)
+        self.assertAlmostEqual(guaranteed, 0.24)
+
+    def test_budgets_outside_the_points(self) -> None:
+        reachable, _ = capacity.bound_reduction_at_delay(self.curve, -0.5)
+        self.assertTrue(np.isnan(reachable))
+
+        # Past the largest delay, only the point at price 1e-3 keeps a floor near its own: 5.2 - 0.001 x 1.0.
+        reachable, guaranteed = capacity.bound_reduction_at_delay(self.curve, 3.0)
+        self.assertAlmostEqual(reachable, 0.48)
+        self.assertAlmostEqual(guaranteed, 0.4801)
+
+    def test_rows_of_two_curves_are_rejected(self) -> None:
+        other_curve = self.curve.assign(at_easy=2 * self.curve["at_easy"])
+        with self.assertRaises(ValueError):
+            capacity.bound_reduction_at_delay(pd.concat([self.curve, other_curve]), 1.0)
+
+
 class RealWindowTest(unittest.TestCase):
     """One Mustang window, on the jobs submitted in its first two days to keep the LPs small."""
 

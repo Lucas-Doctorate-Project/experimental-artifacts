@@ -38,6 +38,7 @@ curve at any budget B. A point with price p, in the signal's units, and its
 delay and best gives best + p x (delay - B) as a floor on the best intensity
 within B, so the highest such floor over the points is a strict ceiling, and
 the line between two neighboring points is a reachable value.
+bound_reduction_at_delay gives both from the rows of one curve.
 
 The machine and the jobs come from the EASY run of the campaign, including the
 context jobs, which keep their EASY nodes. EASY ignores the signal, so its
@@ -318,6 +319,38 @@ def compute_capacity_ceiling(window: pd.Series) -> list[dict]:
 
     print(window.file, flush=True)
     return rows
+
+
+def bound_reduction_at_delay(curve: pd.DataFrame, budget_h: float) -> tuple[float, float]:
+    """Reachable and guaranteed T3 reduction for a delay of at most budget_h, from the rows of one curve.
+
+    curve holds the rows of t3_capacity.csv of one window, facility, signal
+    and workload, one per delay price. The true curve lies between the two
+    values, so a wide gap marks a budget that needs more prices.
+
+    - reachable: the line between the two points around budget_h. A mix of two
+      LP schedules is an LP schedule, with the mixed delay and intensity. Past
+      the largest delay it is the last point, which fits in any larger
+      budget. Below the smallest delay no point fits, and it is NaN.
+    - guaranteed: each point, the LP optimum at its price p, implies that no
+      schedule within the budget has a mean intensity below
+      best + p x (delay - budget_h). The highest of these floors gives the
+      ceiling, which bounds every schedule the hourly LP allows.
+    """
+    if curve["at_easy"].nunique() != 1:
+        raise ValueError("The rows mix more than one curve; select one window, facility, signal and workload")
+
+    by_delay = curve.sort_values("delay_h")
+    if budget_h < by_delay["delay_h"].iloc[0]:
+        reachable_best = np.nan
+    else:
+        reachable_best = np.interp(budget_h, by_delay["delay_h"], by_delay["best"])
+
+    price_per_hour = curve["delay_price"] * curve["intensity_std"]
+    floor_best = (curve["best"] + price_per_hour * (curve["delay_h"] - budget_h)).max()
+
+    at_easy = curve["at_easy"].iloc[0]
+    return 1.0 - reachable_best / at_easy, 1.0 - floor_best / at_easy
 
 
 def main() -> None:
