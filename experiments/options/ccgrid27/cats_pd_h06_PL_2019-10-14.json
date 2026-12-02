@@ -1,0 +1,5 @@
+{
+  "history_file": "options/ccgrid27/history/PL_2019-10-14.csv",
+  "max_delay_seconds": 21600,
+  "forecast": "previous_day"
+}

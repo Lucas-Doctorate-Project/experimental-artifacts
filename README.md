@@ -12,6 +12,7 @@ analysis/
     green-window-scheduling-resume/   # the remaining 256 oracle runs
     green-window-scheduling-debug-6h/ # 144 carbon oracle runs at 6 h with decision logs
     offline-shifting/                 # results of analysis/scripts/offline_shifting.py
+    ccgrid27/                         # 1,296 runs of experiments/ccgrid27.toml
   figures/
     pdf/                  # PDF figures
     png/                  # PNG figures
@@ -39,6 +40,8 @@ experiments/
   green-window-scheduling-debug.toml  # the 24 h oracle runs again, with decision logs
   green-window-scheduling-debug-6h.toml  # the 6 h carbon oracle runs again, with decision logs
   displacement-modes-6h.toml  # those runs in Victor Lima's displacement modes easy and score, θ = 0
+  ccgrid27.toml           # CCGrid 2027: 3 local-time workloads x 36 windows x 12 configurations
+  ccgrid27-pilot.toml     # its 36 runs on one window
   options/
 workloads/                # workload inputs, platforms and preparation
 intensities/              # intensity inputs and preparation

@@ -1,0 +1,289 @@
+output_dir = "../analysis/outputs/ccgrid27-pilot"
+
+[[experiment]]
+name = "easy_mustang-slack_DE_2019-02-04"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "easy_bf"
+variant_options = ""
+
+[[experiment]]
+name = "easy-cb_a030_mustang-slack_DE_2019-02-04"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "greenfilling"
+variant_options = "options/ccgrid27/easy-cb_a030_DE_2019-02-04.json"
+
+[[experiment]]
+name = "easy-cb_a050_mustang-slack_DE_2019-02-04"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "greenfilling"
+variant_options = "options/ccgrid27/easy-cb_a050_DE_2019-02-04.json"
+
+[[experiment]]
+name = "easy-cb_a080_mustang-slack_DE_2019-02-04"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "greenfilling"
+variant_options = "options/ccgrid27/easy-cb_a080_DE_2019-02-04.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_mustang-slack_DE_2019-02-04"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/ccgrid27/easy-cr_kf_h06_mustang_DE_2019-02-04.json"
+
+[[experiment]]
+name = "easy-cr_kf_h12_mustang-slack_DE_2019-02-04"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/ccgrid27/easy-cr_kf_h12_mustang_DE_2019-02-04.json"
+
+[[experiment]]
+name = "easy-cr_kf_h24_mustang-slack_DE_2019-02-04"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/ccgrid27/easy-cr_kf_h24_mustang_DE_2019-02-04.json"
+
+[[experiment]]
+name = "easy-cr_pd_h06_mustang-slack_DE_2019-02-04"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/ccgrid27/easy-cr_pd_h06_mustang_DE_2019-02-04.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_idle3_mustang-slack_DE_2019-02-04"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/ccgrid27/easy-cr_kf_h06_idle3_mustang_DE_2019-02-04.json"
+
+[[experiment]]
+name = "easy-cr_pd_h06_idle3_mustang-slack_DE_2019-02-04"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/ccgrid27/easy-cr_pd_h06_idle3_mustang_DE_2019-02-04.json"
+
+[[experiment]]
+name = "cats_kf_h06_mustang-slack_DE_2019-02-04"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "cats"
+variant_options = "options/ccgrid27/cats_kf_h06_DE_2019-02-04.json"
+
+[[experiment]]
+name = "cats_pd_h06_mustang-slack_DE_2019-02-04"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "cats"
+variant_options = "options/ccgrid27/cats_pd_h06_DE_2019-02-04.json"
+
+[[experiment]]
+name = "easy_mustang-stress_DE_2019-02-04"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "easy_bf"
+variant_options = ""
+
+[[experiment]]
+name = "easy-cb_a030_mustang-stress_DE_2019-02-04"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "greenfilling"
+variant_options = "options/ccgrid27/easy-cb_a030_DE_2019-02-04.json"
+
+[[experiment]]
+name = "easy-cb_a050_mustang-stress_DE_2019-02-04"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "greenfilling"
+variant_options = "options/ccgrid27/easy-cb_a050_DE_2019-02-04.json"
+
+[[experiment]]
+name = "easy-cb_a080_mustang-stress_DE_2019-02-04"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "greenfilling"
+variant_options = "options/ccgrid27/easy-cb_a080_DE_2019-02-04.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_mustang-stress_DE_2019-02-04"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/ccgrid27/easy-cr_kf_h06_mustang_DE_2019-02-04.json"
+
+[[experiment]]
+name = "easy-cr_kf_h12_mustang-stress_DE_2019-02-04"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/ccgrid27/easy-cr_kf_h12_mustang_DE_2019-02-04.json"
+
+[[experiment]]
+name = "easy-cr_kf_h24_mustang-stress_DE_2019-02-04"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/ccgrid27/easy-cr_kf_h24_mustang_DE_2019-02-04.json"
+
+[[experiment]]
+name = "easy-cr_pd_h06_mustang-stress_DE_2019-02-04"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/ccgrid27/easy-cr_pd_h06_mustang_DE_2019-02-04.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_idle3_mustang-stress_DE_2019-02-04"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/ccgrid27/easy-cr_kf_h06_idle3_mustang_DE_2019-02-04.json"
+
+[[experiment]]
+name = "easy-cr_pd_h06_idle3_mustang-stress_DE_2019-02-04"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/ccgrid27/easy-cr_pd_h06_idle3_mustang_DE_2019-02-04.json"
+
+[[experiment]]
+name = "cats_kf_h06_mustang-stress_DE_2019-02-04"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "cats"
+variant_options = "options/ccgrid27/cats_kf_h06_DE_2019-02-04.json"
+
+[[experiment]]
+name = "cats_pd_h06_mustang-stress_DE_2019-02-04"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "cats"
+variant_options = "options/ccgrid27/cats_pd_h06_DE_2019-02-04.json"
+
+[[experiment]]
+name = "easy_trinity_DE_2019-02-04"
+workload = "../workloads/ccgrid27/trinity.json"
+platform = "../workloads/platforms/trinity.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "easy_bf"
+variant_options = ""
+
+[[experiment]]
+name = "easy-cb_a030_trinity_DE_2019-02-04"
+workload = "../workloads/ccgrid27/trinity.json"
+platform = "../workloads/platforms/trinity.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "greenfilling"
+variant_options = "options/ccgrid27/easy-cb_a030_DE_2019-02-04.json"
+
+[[experiment]]
+name = "easy-cb_a050_trinity_DE_2019-02-04"
+workload = "../workloads/ccgrid27/trinity.json"
+platform = "../workloads/platforms/trinity.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "greenfilling"
+variant_options = "options/ccgrid27/easy-cb_a050_DE_2019-02-04.json"
+
+[[experiment]]
+name = "easy-cb_a080_trinity_DE_2019-02-04"
+workload = "../workloads/ccgrid27/trinity.json"
+platform = "../workloads/platforms/trinity.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "greenfilling"
+variant_options = "options/ccgrid27/easy-cb_a080_DE_2019-02-04.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_trinity_DE_2019-02-04"
+workload = "../workloads/ccgrid27/trinity.json"
+platform = "../workloads/platforms/trinity.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/ccgrid27/easy-cr_kf_h06_trinity_DE_2019-02-04.json"
+
+[[experiment]]
+name = "easy-cr_kf_h12_trinity_DE_2019-02-04"
+workload = "../workloads/ccgrid27/trinity.json"
+platform = "../workloads/platforms/trinity.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/ccgrid27/easy-cr_kf_h12_trinity_DE_2019-02-04.json"
+
+[[experiment]]
+name = "easy-cr_kf_h24_trinity_DE_2019-02-04"
+workload = "../workloads/ccgrid27/trinity.json"
+platform = "../workloads/platforms/trinity.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/ccgrid27/easy-cr_kf_h24_trinity_DE_2019-02-04.json"
+
+[[experiment]]
+name = "easy-cr_pd_h06_trinity_DE_2019-02-04"
+workload = "../workloads/ccgrid27/trinity.json"
+platform = "../workloads/platforms/trinity.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/ccgrid27/easy-cr_pd_h06_trinity_DE_2019-02-04.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_idle3_trinity_DE_2019-02-04"
+workload = "../workloads/ccgrid27/trinity.json"
+platform = "../workloads/platforms/trinity.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/ccgrid27/easy-cr_kf_h06_idle3_trinity_DE_2019-02-04.json"
+
+[[experiment]]
+name = "easy-cr_pd_h06_idle3_trinity_DE_2019-02-04"
+workload = "../workloads/ccgrid27/trinity.json"
+platform = "../workloads/platforms/trinity.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/ccgrid27/easy-cr_pd_h06_idle3_trinity_DE_2019-02-04.json"
+
+[[experiment]]
+name = "cats_kf_h06_trinity_DE_2019-02-04"
+workload = "../workloads/ccgrid27/trinity.json"
+platform = "../workloads/platforms/trinity.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "cats"
+variant_options = "options/ccgrid27/cats_kf_h06_DE_2019-02-04.json"
+
+[[experiment]]
+name = "cats_pd_h06_trinity_DE_2019-02-04"
+workload = "../workloads/ccgrid27/trinity.json"
+platform = "../workloads/platforms/trinity.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "cats"
+variant_options = "options/ccgrid27/cats_pd_h06_DE_2019-02-04.json"
