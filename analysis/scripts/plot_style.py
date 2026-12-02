@@ -8,8 +8,11 @@ from matplotlib.colors import to_rgb
 from matplotlib.text import Text
 
 FONT_DIR = Path(__file__).resolve().parents[1] / "fonts"
-for weight in ("Regular", "Bold"):
-    font_manager.fontManager.addfont(str(FONT_DIR / f"RobotoCondensed-{weight}.ttf"))
+# On the paper branch, figures use FreeSerif, which derives from Nimbus Roman No9 L,
+# the Times font of the IEEE template, so figure text matches the paper.
+FONT = "FreeSerif"
+for name in ("FreeSerif", "FreeSerifBold"):
+    font_manager.fontManager.addfont(str(FONT_DIR / f"{name}.ttf"))
 
 POLICY_COLORS = {
     "Greenfilling": "#737373",
@@ -26,7 +29,8 @@ CONDITION_COLORS = {
 }
 
 RESULT_STYLE = {
-    "font.family": "Roboto Condensed",
+    "font.family": FONT,
+    "mathtext.fontset": "stix",
     "font.size": 11,
     "axes.titlesize": 14,
     "axes.titleweight": "bold",
@@ -54,7 +58,7 @@ def pale(color, amount=0.28):
 
 def typography(fig):
     for text in fig.findobj(Text):
-        text.set_fontfamily("Roboto Condensed")
+        text.set_fontfamily(FONT)
     for ax in fig.axes:
         ax.xaxis.label.set_fontsize(12)
         ax.yaxis.label.set_fontsize(12)

@@ -16,9 +16,10 @@ Figures go to `analysis/figures/{png,pdf}/`, replacing previous versions.
 | `queue_gain_loss.py` | Gain from jobs that ran cleaner and loss from jobs that ran dirtier, for job shifting and CATS, and by job size |
 | `held_jobs.py` | Savings from jobs delayed on purpose and all other jobs, for job shifting and CATS |
 | `held_walltime.py` | Expected, real, and best possible saving of delayed jobs by share of requested time used |
+| `delay_cost.py` | Who pays the response-time cost of job shifting (EASY-CR) and CATS: AWRT change split into chosen delays, the rest of the delayed jobs' change, and all other jobs, by workload |
 | `swing.py` | Savings versus daily intensity variation |
 
-On the `paper-ccgrid27` branch, figures use the CCGrid 2027 names (EASY-CB for Greenfilling, EASY-CR for job shifting), carry no figure title, and are sized for the IEEE two-column page. The data keep the old names.
+On the `paper-ccgrid27` branch, figures use the CCGrid 2027 names (EASY-CB for Greenfilling, EASY-CR for job shifting), the FreeSerif font to match the paper's Times, carry no figure title, and are sized for the IEEE two-column page. The data keep the old names.
 
 Use `--output-dir PATH` for another destination and `--data-dir PATH` to export per-case CSVs to a new directory.
 
