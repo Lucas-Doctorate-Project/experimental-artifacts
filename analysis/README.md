@@ -11,12 +11,14 @@ Figures go to `analysis/figures/{png,pdf}/`, replacing previous versions.
 | `results.py` | Footprint, service metrics, and alpha sensitivity |
 | `opportunity.py` | Delay-only savings bound and Greenfilling |
 | `backfill_allowed.py` | When Greenfilling allows backfilling |
-| `policy_comparison.py` | Carbon saving, area-weighted response time, shifted-job intensity, and horizon sensitivity |
+| `policy_comparison.py` | Carbon saving, area-weighted response time, shifted-job intensity, horizon sensitivity, and results by workload. Prints EASY emissions and median savings in kg by grid country |
 | `oracle.py` | Shared policy figures plus delay by job class |
 | `queue_gain_loss.py` | Gain from jobs that ran cleaner and loss from jobs that ran dirtier, for job shifting and CATS, and by job size |
 | `held_jobs.py` | Savings from jobs delayed on purpose and all other jobs, for job shifting and CATS |
 | `held_walltime.py` | Expected, real, and best possible saving of delayed jobs by share of requested time used |
 | `swing.py` | Savings versus daily intensity variation |
+
+On the `paper-ccgrid27` branch, figures use the CCGrid 2027 names (EASY-CB for Greenfilling, EASY-CR for job shifting), carry no figure title, and are sized for the IEEE two-column page. The data keep the old names.
 
 Use `--output-dir PATH` for another destination and `--data-dir PATH` to export per-case CSVs to a new directory.
 

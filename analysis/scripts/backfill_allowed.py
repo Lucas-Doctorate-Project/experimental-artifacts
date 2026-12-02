@@ -74,7 +74,11 @@ def main() -> None:
         help="PNG/PDF destination (default: analysis/figures), existing figures are replaced",
     )
     arguments = parser.parse_args()
-    save_backfill_allowed_figure(campaign_allowed_shares(), arguments.output_dir)
+    shares = campaign_allowed_shares()
+    save_backfill_allowed_figure(shares, arguments.output_dir)
+    carbon = shares.loc[shares.objective == "carbon"]
+    print("Carbon runs, median backfilling allowed (% of time) by workload:")
+    print(carbon.pivot_table(index="workload", columns="category", values="open_share_pct", aggfunc="median").round(1).to_string())
     print(f"Backfilling figure saved to {arguments.output_dir.resolve()}")
 
 

@@ -6,7 +6,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from matplotlib.figure import Figure
-from plot_style import POLICY_COLORS, pale
+from plot_style import POLICY_COLORS, POLICY_LABELS, drop_title, pale
 from results_plots import RESULT_STYLE, _results_typography
 
 # share of requested time used: lower edge, upper edge, label
@@ -30,7 +30,7 @@ def _bar_style(value: str, color: str) -> dict:
 
 
 def _held_walltime_figure(jobs: pd.DataFrame) -> Figure:
-    fig, axes = plt.subplots(1, 2, figsize=(13, 5.6), sharey=True, layout="constrained")
+    fig, axes = plt.subplots(1, 2, figsize=(11.5, 4.6), sharey=True, layout="constrained")
     for ax, (policy, color) in zip(axes, POLICIES.items()):
         rows = jobs.loc[jobs.policy == policy]
         runs = rows[["workload", "trace"]].drop_duplicates().shape[0]
@@ -44,10 +44,10 @@ def _held_walltime_figure(jobs: pd.DataFrame) -> Figure:
                 f"{100 * group.node_hours.sum() / rows.node_hours.sum():.0f}% of node-hours"
             )
         ax.set_xticks(range(len(SHARES)), labels)
-        ax.tick_params(axis="x", length=0)
+        ax.tick_params(axis="x", length=0, labelsize=10)
         ax.grid(axis="x", visible=False)
         ax.axhline(0, color=".5", linewidth=0.8, zorder=1)
-        ax.set_title(policy, color=color, fontsize=14, fontweight="bold", pad=10)
+        ax.set_title(POLICY_LABELS[policy], color=color, fontsize=14, fontweight="bold", pad=10)
         ax.set_xlabel("Share of requested time used")
     axes[0].set_ylabel("Saving from jobs delayed on purpose\n(% of total emissions, mean per run)")
     fig.legend(
@@ -60,16 +60,19 @@ def _held_walltime_figure(jobs: pd.DataFrame) -> Figure:
         frameon=False,
     )
     fig.suptitle("Knowing actual run times would add little saving")
+    drop_title(fig)
     axes[1].text(
         1,
         1.06,
-        "6 h limit, known future intensity, 144 workload and window pairs",
+        "6 h limit, known-future forecast, 144 workload and window pairs",
         transform=axes[1].transAxes,
         ha="right",
         fontsize=10.5,
         color=".35",
     )
     _results_typography(fig)
+    for ax in axes:
+        ax.tick_params(axis="x", labelsize=10)
     return fig
 
 

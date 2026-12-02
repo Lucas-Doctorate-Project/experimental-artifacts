@@ -61,3 +61,25 @@ def typography(fig):
         ax.tick_params(labelsize=11)
     if fig._suptitle is not None:
         fig._suptitle.set(fontsize=20, fontweight="bold", x=0.025, ha="left")
+
+
+# Names used in the CCGrid 2027 paper. Data keep the older internal names.
+POLICY_LABELS = {
+    "Greenfilling": "EASY-CB",
+    "Head": "EASY-CR",
+    "Job shifting": "EASY-CR",
+    "CATS": "CATS",
+    "Offline": "Offline shifting",
+    "Bound": "Delay-only bound",
+}
+FORECAST_LABELS = {
+    "previous_day": "Previous-day forecast",
+    "known_future": "Known-future forecast",
+}
+
+
+def drop_title(fig):
+    """Remove the figure title on the paper branch, where the caption carries the message."""
+    if fig._suptitle is not None:
+        fig._suptitle.remove()
+        fig._suptitle = None

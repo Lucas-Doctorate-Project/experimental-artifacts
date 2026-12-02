@@ -6,7 +6,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 from matplotlib.figure import Figure
 from matplotlib.patches import Patch
-from plot_style import POLICY_COLORS, pale
+from plot_style import POLICY_COLORS, POLICY_LABELS, drop_title, pale
 from results_plots import RESULT_STYLE, _draw_boxes, _results_typography
 
 POLICIES = {"Job shifting": POLICY_COLORS["Head"], "CATS": POLICY_COLORS["CATS"]}
@@ -29,7 +29,7 @@ def _row_labels(rows: pd.DataFrame) -> tuple[str, str]:
 
 
 def _held_figure(splits: pd.DataFrame) -> Figure:
-    fig, ax = plt.subplots(figsize=(9, 6.2), layout="constrained")
+    fig, ax = plt.subplots(figsize=(9.5, 4.8), layout="constrained")
     ticks, labels = [], []
     for policy, color in POLICIES.items():
         rows = splits.loc[splits.policy == policy]
@@ -44,7 +44,7 @@ def _held_figure(splits: pd.DataFrame) -> Figure:
         ax.text(
             -0.02,
             base - 0.62,
-            policy,
+            POLICY_LABELS[policy],
             transform=ax.get_yaxis_transform(),
             ha="right",
             va="center",
@@ -63,7 +63,7 @@ def _held_figure(splits: pd.DataFrame) -> Figure:
     ax.text(
         1,
         1.02,
-        "6 h limit, known future intensity, 144 workload and window pairs",
+        "6 h limit, known-future forecast, 144 workload and window pairs",
         transform=ax.transAxes,
         ha="right",
         fontsize=10.5,
@@ -72,7 +72,7 @@ def _held_figure(splits: pd.DataFrame) -> Figure:
     ax.legend(
         handles=[
             *(
-                Patch(facecolor=pale(color, 0.55), edgecolor=color, label=f"{policy}, real intensity data")
+                Patch(facecolor=pale(color, 0.55), edgecolor=color, label=f"{POLICY_LABELS[policy]}, real intensity data")
                 for policy, color in POLICIES.items()
             ),
             Patch(facecolor=pale(CONTROL, 0.55), edgecolor=CONTROL, label="Unrelated intensity data (control)"),
@@ -82,8 +82,9 @@ def _held_figure(splits: pd.DataFrame) -> Figure:
         ncol=3,
         frameon=False,
     )
-    fig.suptitle("Where job shifting and CATS save carbon")
+    fig.suptitle("Where EASY-CR and CATS save carbon")
     _results_typography(fig)
+    drop_title(fig)
     return fig
 
 

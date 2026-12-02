@@ -90,6 +90,7 @@ def comparison_data(offline_results=OFFLINE_RESULTS):
                     "response_pct": 100 * (response / easy_response - 1),
                     "weighted_response_seconds": response,
                     "easy_weighted_response_seconds": easy_response,
+                    "easy_carbon_kg": easy_total / 1000,
                     "moved_intensity_pct": moved_intensity_change(
                         easy, jobs, carbon["carbon"]
                     ),
@@ -133,6 +134,23 @@ def comparison_data(offline_results=OFFLINE_RESULTS):
     return combined, bounds
 
 
+def absolute_summary(results, bounds):
+    """Print EASY emissions and median savings in kg by grid country, for scale."""
+    easy = results.loc[results.policy == "Greenfilling", KEYS + ["easy_carbon_kg"]]
+    rows = main_rows(results).drop(columns="easy_carbon_kg").merge(easy, on=KEYS)
+    rows["config"] = rows.policy + " " + rows.forecast
+    bound = bounds.loc[bounds.hours == 6].merge(easy, on=KEYS)
+    bound["config"], bound["saving_pct"] = "Bound 6 h", bound.bound_saving_pct
+    rows = pd.concat([rows, bound], ignore_index=True)
+    rows["country"] = rows.trace.str[:2]
+    rows["saved_kg"] = rows.saving_pct / 100 * rows.easy_carbon_kg
+    easy["country"] = easy.trace.str[:2]
+    print("EASY emissions over the 37-day horizon, median per pair (t CO2eq):")
+    print((easy.groupby("country").easy_carbon_kg.median() / 1000).round(1).to_string())
+    print("Median saving per pair (kg CO2eq):")
+    print(rows.pivot_table(index="config", columns="country", values="saved_kg", aggfunc="median").round(0).to_string())
+
+
 def main_rows(results):
     return results.loc[(results.hours == 6) | (results.policy == "Greenfilling")]
 
@@ -148,6 +166,7 @@ def generate_figures(destination, offline_results=OFFLINE_RESULTS, data_dir=None
         results.to_csv(data_dir / "policy_comparison.csv", index=False)
         bounds.to_csv(data_dir / "delay_only_bound.csv", index=False)
     save_comparison_figures(results, bounds, destination)
+    absolute_summary(results, bounds)
     print(
         main_rows(results)
         .groupby(["policy", "forecast"])[
