@@ -6,21 +6,21 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from matplotlib.figure import Figure
-from plot_style import POLICY_COLORS, POLICY_LABELS, drop_title, pale
+from plot_style import POLICY_COLORS, POLICY_LABELS, pale
 from results_plots import RESULT_STYLE, _results_typography
 
 # share of requested time used: lower edge, upper edge, label
 SHARES = [
-    (-np.inf, 0.1, "Under 10%"),
+    (-np.inf, 0.1, "Up to 10%"),
     (0.1, 0.5, "10 to 50%"),
     (0.5, 0.9, "50 to 90%"),
-    (0.9, np.inf, "90% or more"),
+    (0.9, np.inf, "Over 90%"),
 ]
 POLICIES = {"Job shifting": POLICY_COLORS["Head"], "CATS": POLICY_COLORS["CATS"]}
 VALUES = {
-    "expected": "Expected, with requested time",
-    "real": "Real, with actual run time",
-    "best": "Best possible, with actual run time",
+    "expected": "Expected",
+    "real": "Real",
+    "best": "Best possible",
 }
 
 
@@ -29,50 +29,57 @@ def _bar_style(value: str, color: str) -> dict:
     return {"facecolor": face, "edgecolor": color, "linewidth": 0.8, "hatch": "///" if value == "best" else None}
 
 
+def share_table(jobs: pd.DataFrame) -> pd.DataFrame:
+    """Share of jobs and node-hours delayed on purpose in each class, pooled over runs, per policy."""
+    rows = []
+    for policy in POLICIES:
+        held = jobs.loc[jobs.policy == policy]
+        for _, _, label in SHARES:
+            group = held.loc[held.share_class == label]
+            rows.append(
+                {
+                    "policy": POLICY_LABELS[policy],
+                    "share_class": label,
+                    "job_pct": 100 * len(group) / len(held),
+                    "node_hour_pct": 100 * group.node_hours.sum() / held.node_hours.sum(),
+                }
+            )
+    return pd.DataFrame(rows)
+
+
 def _held_walltime_figure(jobs: pd.DataFrame) -> Figure:
-    fig, axes = plt.subplots(1, 2, figsize=(11.5, 4.6), sharey=True, layout="constrained")
-    for ax, (policy, color) in zip(axes, POLICIES.items()):
+    """One axis: per share class, the three values of EASY-CR, then those of CATS."""
+    fig, ax = plt.subplots(figsize=(4.8, 3.3), layout="constrained")
+    width = 0.1
+    offsets = {"Job shifting": (-0.3, -0.2, -0.1), "CATS": (0.1, 0.2, 0.3)}
+    for policy, color in POLICIES.items():
         rows = jobs.loc[jobs.policy == policy]
         runs = rows[["workload", "trace"]].drop_duplicates().shape[0]
-        labels = []
         for position, (_, _, label) in enumerate(SHARES):
             group = rows.loc[rows.share_class == label]
-            for offset, value in zip((-0.27, 0, 0.27), VALUES):
-                ax.bar(position + offset, group[value].sum() / runs, 0.27, zorder=2, **_bar_style(value, color))
-            labels.append(
-                f"{label}\n{100 * len(group) / len(rows):.0f}% of jobs\n"
-                f"{100 * group.node_hours.sum() / rows.node_hours.sum():.0f}% of node-hours"
-            )
-        ax.set_xticks(range(len(SHARES)), labels)
-        ax.tick_params(axis="x", length=0, labelsize=10)
-        ax.grid(axis="x", visible=False)
-        ax.axhline(0, color=".5", linewidth=0.8, zorder=1)
-        ax.set_title(POLICY_LABELS[policy], color=color, fontsize=14, fontweight="bold", pad=10)
-        ax.set_xlabel("Share of requested time used")
-    axes[0].set_ylabel("Saving from jobs delayed on purpose\n(% of total emissions, mean per run)")
-    fig.legend(
-        handles=[
-            plt.Rectangle((0, 0), 1, 1, label=label, **_bar_style(value, "#555555"))
-            for value, label in VALUES.items()
-        ],
-        loc="outside lower center",
-        ncol=3,
+            for offset, value in zip(offsets[policy], VALUES):
+                ax.bar(position + offset, group[value].sum() / runs, width, zorder=2, **_bar_style(value, color))
+    ax.set_xticks(range(len(SHARES)), [label for _, _, label in SHARES])
+    ax.tick_params(axis="x", length=0)
+    ax.grid(axis="x", visible=False)
+    ax.axhline(0, color=".5", linewidth=0.8, zorder=1)
+    ax.set_xlabel("Share of requested time used")
+    ax.set_ylabel("Saving (% of EASY emissions,\nmean per run)")
+    policy_handles = [
+        plt.Rectangle((0, 0), 1, 1, facecolor=color, edgecolor=color, label=POLICY_LABELS[policy])
+        for policy, color in POLICIES.items()
+    ]
+    value_handles = [
+        plt.Rectangle((0, 0), 1, 1, label=label, **_bar_style(value, "#555555")) for value, label in VALUES.items()
+    ]
+    ax.legend(
+        handles=policy_handles + value_handles,
+        loc="upper left",
         frameon=False,
-    )
-    fig.suptitle("Knowing actual run times would add little saving")
-    drop_title(fig)
-    axes[1].text(
-        1,
-        1.06,
-        "6 h limit, known-future forecast, 144 workload and window pairs",
-        transform=axes[1].transAxes,
-        ha="right",
-        fontsize=10.5,
-        color=".35",
+        fontsize=10,
+        handlelength=1.4,
     )
     _results_typography(fig)
-    for ax in axes:
-        ax.tick_params(axis="x", labelsize=10)
     return fig
 
 
@@ -85,3 +92,6 @@ def save_held_walltime_figure(jobs: pd.DataFrame, destination: Path) -> None:
         for suffix in ("pdf", "png"):
             figure.savefig(destination / suffix / f"held_walltime.{suffix}", bbox_inches="tight")
         plt.close(figure)
+    table = share_table(jobs)
+    table.to_csv(destination / "held_walltime_shares.csv", index=False, float_format="%.1f")
+    print(table.to_string(index=False, float_format="%.1f"))

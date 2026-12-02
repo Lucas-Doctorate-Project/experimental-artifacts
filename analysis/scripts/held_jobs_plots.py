@@ -11,8 +11,9 @@ from results_plots import RESULT_STYLE, _draw_boxes, _results_typography
 
 POLICIES = {"Job shifting": POLICY_COLORS["Head"], "CATS": POLICY_COLORS["CATS"]}
 CONTROL = "#999999"
-# vertical position of each policy block; a block holds two rows of two boxes
-BLOCKS = {"Job shifting": 0.0, "CATS": 2.6}
+# vertical position of each policy block; a block holds two rows of two boxes.
+# The policy is told by color and legend, so the blocks carry no heading.
+BLOCKS = {"Job shifting": 0.0, "CATS": 2.3}
 
 
 def _row_labels(rows: pd.DataFrame) -> tuple[str, str]:
@@ -29,7 +30,7 @@ def _row_labels(rows: pd.DataFrame) -> tuple[str, str]:
 
 
 def _held_figure(splits: pd.DataFrame) -> Figure:
-    fig, ax = plt.subplots(figsize=(9.5, 4.8), layout="constrained")
+    fig, ax = plt.subplots(figsize=(9.5, 3.9), layout="constrained")
     ticks, labels = [], []
     for policy, color in POLICIES.items():
         rows = splits.loc[splits.policy == policy]
@@ -41,21 +42,11 @@ def _held_figure(splits: pd.DataFrame) -> Figure:
                 _draw_boxes(ax, values, [center + offset], box_color, 0.3, "horizontal", 0.55)
             ticks.append(center)
             labels.append(label)
-        ax.text(
-            -0.02,
-            base - 0.62,
-            POLICY_LABELS[policy],
-            transform=ax.get_yaxis_transform(),
-            ha="right",
-            va="center",
-            color=color,
-            fontsize=13,
-            fontweight="bold",
-        )
     ax.set_yticks(ticks, labels)
     ax.tick_params(axis="y", length=0, pad=12)
     ax.spines["left"].set_visible(False)
-    ax.set_ylim(BLOCKS["CATS"] + 1.6, BLOCKS["Job shifting"] - 0.9)
+    ax.set_ylim(BLOCKS["CATS"] + 1.5, BLOCKS["Job shifting"] - 0.5)
+    ax.axhline((BLOCKS["CATS"] + 1) / 2, color=".85", linewidth=0.8, zorder=0)
     ax.axvline(0, color=".5", linewidth=0.8, linestyle="--", zorder=0)
     ax.grid(axis="y", visible=False)
     ax.set_xlabel("Contribution to carbon saving (% of total emissions)")

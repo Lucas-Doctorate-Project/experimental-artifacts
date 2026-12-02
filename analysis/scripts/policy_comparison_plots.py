@@ -100,9 +100,14 @@ def panel_heading(ax, title, cue):
     ax.text(0, 1.025, cue, transform=ax.transAxes, fontsize=11, color=".35")
 
 
+def stacked_cue(ax, cue):
+    """Direction cue above a panel of a stacked figure, where the x label names the metric."""
+    ax.text(0, 1.02, cue, transform=ax.transAxes, fontsize=11, color=".35")
+
+
 def comparison_figure(results, bounds):
-    fig, axes = plt.subplots(1, 2, figsize=(9.5, 5.0), sharey=True)
-    fig.subplots_adjust(left=0.17, right=0.98, top=0.86, bottom=0.18, wspace=0.16)
+    fig, axes = plt.subplots(1, 2, figsize=(9.5, 3.7), sharey=True)
+    fig.subplots_adjust(left=0.17, right=0.98, top=0.82, bottom=0.2, wspace=0.16)
     for ax, column, title, cue in zip(
         axes,
         ["saving_pct", "response_pct"],
@@ -127,7 +132,7 @@ def comparison_figure(results, bounds):
     )
     axes[0].set_ylim(5.85, -0.55)
     heading(fig, "Carbon savings and their response-time cost")
-    forecast_legend(fig, height=-0.05)
+    forecast_legend(fig, height=-0.1)
     return fig
 
 
@@ -160,8 +165,8 @@ def moved_figure(results):
 
 def horizon_figure(results):
     hours = [3, 6, 12, 24]
-    fig, axes = plt.subplots(1, 2, figsize=(9.5, 4.4), sharey=True)
-    fig.subplots_adjust(left=0.10, right=0.98, top=0.84, bottom=0.22, wspace=0.2)
+    fig, axes = plt.subplots(2, 1, figsize=(4.8, 5.6), sharey=True)
+    fig.subplots_adjust(left=0.16, right=0.97, top=0.95, bottom=0.15, hspace=0.42)
     handles = []
     for (policy, label, color, _), offset in zip(POLICIES[2:], [-0.18, 0.18]):
         rows = results.loc[
@@ -183,18 +188,17 @@ def horizon_figure(results):
         ax.grid(axis="y", visible=False)
         ax.axvline(0, color=".5", lw=0.9, ls="--", zorder=0)
         ax.margins(x=0.06)
-    axes[0].set_ylabel("Delay limit", labelpad=12)
-    panel_heading(axes[0], "Carbon saving", r"More saving $\longrightarrow$")
-    panel_heading(
-        axes[1], "Area-weighted response time", r"$\longleftarrow$ Less time in system"
-    )
-    axes[0].set_xlabel("Reduction from EASY (%)", labelpad=10)
-    axes[1].set_xlabel("Increase from EASY (%)", labelpad=10)
+    for ax in axes:
+        ax.set_ylabel("Delay limit", labelpad=8)
+    stacked_cue(axes[0], r"More saving $\longrightarrow$")
+    stacked_cue(axes[1], r"$\longleftarrow$ Less time in system")
+    axes[0].set_xlabel("Carbon saving against EASY (%)", labelpad=6)
+    axes[1].set_xlabel("Increase in AWRT against EASY (%)", labelpad=6)
     heading(fig, "Longer shifting limits increase time in the system")
     fig.legend(
         handles=handles,
         loc="lower center",
-        bbox_to_anchor=(0.54, 0.01),
+        bbox_to_anchor=(0.55, -0.01),
         ncol=2,
         frameon=False,
     )
@@ -217,12 +221,11 @@ WORKLOAD_BOXES = [
 
 def workload_figure(results):
     """CATS and EASY-CR by workload, both forecasts, at the 6 h limit."""
-    fig, axes = plt.subplots(1, 2, figsize=(9.5, 5.2), sharey=True)
-    fig.subplots_adjust(left=0.14, right=0.98, top=0.86, bottom=0.2, wspace=0.16)
-    for ax, column, title, cue in zip(
+    fig, axes = plt.subplots(2, 1, figsize=(4.8, 7.0), sharey=True)
+    fig.subplots_adjust(left=0.24, right=0.97, top=0.96, bottom=0.15, hspace=0.3)
+    for ax, column, cue in zip(
         axes,
         ["saving_pct", "response_pct"],
-        ["Carbon saving", "Area-weighted response time"],
         [r"More saving $\longrightarrow$", r"$\longleftarrow$ Less time in system"],
     ):
         for position, (workload, _) in enumerate(WORKLOADS):
@@ -244,10 +247,10 @@ def workload_figure(results):
         ax.grid(axis="y", visible=False)
         ax.axvline(0, color=".5", lw=0.9, ls="--", zorder=0)
         ax.margins(x=0.06)
-        panel_heading(ax, title, cue)
+        stacked_cue(ax, cue)
         ax.set_xlabel(
-            "Reduction from EASY (%)" if column == "saving_pct" else "Increase from EASY (%)",
-            labelpad=10,
+            "Carbon saving against EASY (%)" if column == "saving_pct" else "Increase in AWRT against EASY (%)",
+            labelpad=6,
         )
     axes[0].set_ylim(len(WORKLOADS) - 0.5, -0.5)
     handles = [
@@ -261,8 +264,8 @@ def workload_figure(results):
     fig.legend(
         handles=handles,
         loc="lower center",
-        bbox_to_anchor=(0.56, 0.0),
-        ncol=4,
+        bbox_to_anchor=(0.55, 0.0),
+        ncol=2,
         frameon=False,
         fontsize=10.5,
         handlelength=1.4,
