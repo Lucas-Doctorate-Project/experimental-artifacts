@@ -6,7 +6,8 @@ Batsim workloads and SimGrid platforms built from production cluster traces. Eac
 
 | Directory | Contents |
 | --- | --- |
-| `original/` | Four canonical Batsim workloads used by the paper |
+| `original/` | Four Batsim workloads used by the earlier campaigns, starting at Monday 00:00 UTC |
+| `ccgrid27/` | Three workloads for the CCGrid 2027 campaign, starting at Monday 00:00 LANL time, built by [ccgrid27_extracts.py](ccgrid27_extracts.py) |
 | `platforms/` | Mustang and Trinity SimGrid XML files |
 | `resampled/` | Two selected resamples and their export records |
 | `sources/` | Original trace CSVs; excluded from Git |
@@ -44,6 +45,15 @@ Two extracts are then selected, one per regime:
 Each job gets its own `parallel_homogeneous` profile with `cpu = runtime * node_speed` and `com = 0` (network not modelled). Walltimes come from the trace's `wallclock_limit`, clipped so that `runtime <= walltime` always holds, since walltime violations are not modelled. EASY needs these estimates to build its reservations.
 
 The simulation starts with an empty machine, so warm-up jobs reconstruct the system state at the extract start `T0`. Jobs running at `T0` are submitted at `t = 0` with their remaining runtime and walltime, ordered by original start time. Jobs queued at `T0` are submitted at `t = 0` with their full runtime, ordered by original submit time. The steady state begins when the first replay job (submitted inside the 4-week window) arrives. Evaluation metrics should be computed on the steady state only.
+
+### CCGrid 2027 extracts
+
+[ccgrid27_extracts.py](ccgrid27_extracts.py) rebuilds three of the four extracts, `mustang-slack`, `mustang-stress` and `trinity` (the notebooks' `trinity_slack`), with two changes. `trinity_stress` failed its own stress criterion and shared three weeks with `trinity_slack`, so it is dropped.
+
+- Each extract starts at Monday 00:00 America/Denver, the local time at LANL, because the intensity windows start at Monday 00:00 local time in their own zone. The notebooks started at Monday 00:00 UTC, which put the LANL working day six or seven hours later on the grid's clock.
+- Batsched orders jobs submitted at the same time by comparing their IDs as text. The notebooks' IDs put every `ctx_queued` job ahead of every `ctx_run` job, and `ctx_queued10` ahead of `ctx_queued2`, so jobs running at the extract start could wait behind queued ones. The new IDs (`ctx_1run_0001`, `ctx_2queued_0001`, `job_00001`) sort in the intended order.
+
+Before writing, the script rebuilds the notebooks' UTC files and requires them to match `original/`. `extracts.csv` lists each extract's start, job counts and use. The campaign that runs them is `experiments/ccgrid27.toml`, made by `experiments/prepare_ccgrid27.py`.
 
 ### User-resampled Mustang traces
 

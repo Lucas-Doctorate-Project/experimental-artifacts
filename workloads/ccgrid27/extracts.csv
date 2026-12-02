@@ -1,0 +1,4 @@
+workload,machine,nodes,start_local,start_utc,replay_jobs,context_running,context_waiting,mean_nodes_per_job,node_hours,mean_use,hours_at_least_95pct_busy,hours_below_20pct_busy
+mustang-slack,mustang,1600,2015-04-13T00:00:00-06:00,2015-04-13T06:00:00+00:00,10651,21,50,22.1,918975.4,0.856,0.098,0.006
+mustang-stress,mustang,1600,2013-01-07T00:00:00-07:00,2013-01-07T07:00:00+00:00,5103,22,21,30.6,1036653.7,0.919,0.487,0.0
+trinity,trinity,9408,2016-02-29T00:00:00-07:00,2016-02-29T07:00:00+00:00,4630,6,0,315.4,3865600.6,0.62,0.214,0.226

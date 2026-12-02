@@ -1,0 +1,12 @@
+{
+  "intensity_trace": "../intensities/traces/PL_2020-02-24.csv",
+  "intensity_zone": "AS0",
+  "signal": "carbon",
+  "planning_horizon_seconds": 86400,
+  "computing_watts": 320,
+  "idle_watts": 10,
+  "green_window_scheduling_debug": true,
+  "forecast": "known_future",
+  "heads_behind_displacement": "easy",
+  "min_relative_gain": 0.0
+}
