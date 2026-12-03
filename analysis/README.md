@@ -33,6 +33,8 @@ Simulation archives live in `analysis/outputs/` and are excluded from Git. Oracl
 
 Footprints include idle nodes and context jobs over 37 days for original campaigns, 35 for alpha sensitivity, and 70 for resampled campaigns. Service metrics exclude context jobs.
 
+The campaigns ran with PUE 1 and WUE 0, the grid intensities alone. `helpers.load_signals(path, facility=...)` instead gives the intensities per kWh of IT energy of a facility scenario of `intensities/facility/` (`dry`, `continuous` or `economizer`), so `physical_totals` gives the facility footprint without new simulations. Test with `python -m unittest discover -s analysis/scripts`.
+
 ## CATS and matched-forecast analysis
 
 Recompute metrics using fresh output paths.

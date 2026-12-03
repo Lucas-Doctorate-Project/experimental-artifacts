@@ -5,3 +5,5 @@ workloads/original/*.json filter=lfs diff=lfs merge=lfs -text
 workloads/platforms/*.xml filter=lfs diff=lfs merge=lfs -text
 intensities/traces/resampled/*.csv filter=lfs diff=lfs merge=lfs -text
 intensities/traces/alpha-sensitivity/*.csv filter=lfs diff=lfs merge=lfs -text
+intensities/facility/traces/*.csv filter=lfs diff=lfs merge=lfs -text
+intensities/facility/raw/*.csv filter=lfs diff=lfs merge=lfs -text

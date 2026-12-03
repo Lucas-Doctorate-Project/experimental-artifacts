@@ -10,6 +10,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 J_PER_KWH = 3_600_000.0
+FACILITY_SCENARIOS = ("dry", "continuous", "economizer")
 
 
 def experiments(group):
@@ -72,20 +73,61 @@ def load_jobs(group, name, nodes):
     return jobs
 
 
-def load_signals(path):
+def load_facility(path, scenario, times):
+    """PUE and on-site WUE (L/kWh of IT energy) of a trace's facility under a cooling scenario.
+
+    PUE is constant. WUE is 0 (dry), the reported national value (continuous), or
+    the economizer extract of the same window, which must share the trace's
+    timestamps. See intensities/facility/README.md.
+    """
+    if scenario not in FACILITY_SCENARIOS:
+        raise ValueError(
+            f"unknown facility scenario {scenario!r}, expected one of {FACILITY_SCENARIOS}"
+        )
+    window = Path(path).stem
+    zone = window.split("_")[0]
+    facilities = pd.read_csv(ROOT / "intensities/facility/facility.csv").set_index("zone")
+    if zone not in facilities.index:
+        raise ValueError(f"no facility for zone {zone} in facility.csv")
+    pue = float(facilities.at[zone, "pue"])
+    if scenario == "dry":
+        return pue, 0.0
+    if scenario == "continuous":
+        return pue, float(facilities.at[zone, "wue"])
+    extract = pd.read_csv(ROOT / "intensities/facility/traces" / f"{window}.csv")
+    wide = extract.pivot(index="timestamp", columns="property", values="value").sort_index()
+    if not np.array_equal(wide.index.to_numpy(dtype=float), times):
+        raise ValueError(f"facility extract {window}.csv does not share the timestamps of {path}")
+    if not np.allclose(wide["pue"], pue):
+        raise ValueError(f"PUE in facility extract {window}.csv differs from facility.csv")
+    return pue, wide["wue"].to_numpy()
+
+
+def load_signals(path, facility=None):
+    """Stepwise carbon and water intensity of a trace, with prefix integrals.
+
+    Without a facility the intensities are those of the grid, as in the campaigns
+    (PUE 1, WUE 0). With a scenario of FACILITY_SCENARIOS they are per kWh of IT
+    energy, carbon x PUE and water x PUE + WUE, the footprint model of Batsim's
+    environmental plugin, so physical_totals gives the facility footprint.
+    """
     trace = pd.read_csv(ROOT / "experiments" / path)
     wide = trace.pivot(index="timestamp", columns="property", values="value").sort_index()
     times = wide.index.to_numpy(dtype=float)
     edges = np.r_[times, times[-1] + times[1] - times[0]]
+    values = {
+        objective: wide[f"{objective}_intensity"].to_numpy() for objective in ("carbon", "water")
+    }
+    if facility is not None:
+        pue, wue = load_facility(path, facility, times)
+        values = {"carbon": pue * values["carbon"], "water": pue * values["water"] + wue}
     return {
         objective: {
             "times": times,
-            "values": wide[f"{objective}_intensity"].to_numpy(),
-            "prefix": np.r_[
-                0.0, np.cumsum(wide[f"{objective}_intensity"].to_numpy() * np.diff(edges))
-            ],
+            "values": series,
+            "prefix": np.r_[0.0, np.cumsum(series * np.diff(edges))],
         }
-        for objective in ("carbon", "water")
+        for objective, series in values.items()
     }
 
 
