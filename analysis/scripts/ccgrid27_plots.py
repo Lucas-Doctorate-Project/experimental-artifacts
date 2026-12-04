@@ -41,6 +41,7 @@ STYLE = RESULT_STYLE | {
     "axes.labelpad": 3,
     "axes.titlepad": 4,
     "lines.linewidth": 0.9,
+    "hatch.linewidth": 0.5,
 }
 COLORS = {
     "EASY-CB": POLICY_COLORS["Greenfilling"],
@@ -50,6 +51,7 @@ COLORS = {
     "Bound": POLICY_COLORS["Bound"],
 }
 CONTROL = "#9a9a9a"
+BOX_LW, MEDIAN_LW = 0.5, 0.9
 CUE = {"color": ".35", "fontsize": 7.5}
 MORE_SAVING = r"More saving $\rightarrow$"
 LESS_TIME = r"$\leftarrow$ Less time in system"
@@ -66,16 +68,16 @@ def box(ax, values, position, color, filled=True, width=0.3, vertical=False):
         zorder=2,
         patch_artist=True,
         manage_ticks=False,
-        boxprops={"facecolor": pale(color, 0.4) if filled else "white", "edgecolor": color, "linewidth": 0.8},
-        medianprops={"color": color, "linewidth": 1.4},
-        whiskerprops={"color": color, "linewidth": 0.7},
-        capprops={"color": color, "linewidth": 0.7},
+        boxprops={"facecolor": pale(color, 0.4) if filled else "white", "edgecolor": color, "linewidth": BOX_LW},
+        medianprops={"color": color, "linewidth": MEDIAN_LW},
+        whiskerprops={"color": color, "linewidth": BOX_LW},
+        capprops={"color": color, "linewidth": BOX_LW},
         flierprops={
             "marker": "o",
             "markersize": 2,
             "markerfacecolor": "none",
             "markeredgecolor": color,
-            "markeredgewidth": 0.5,
+            "markeredgewidth": 0.4,
             "alpha": 0.7,
         },
     )
@@ -116,8 +118,8 @@ ROW_LABELS = ["EASY-CB", "CATS", "EASY-CR", "Offline shifting", "Delay-only boun
 
 
 def policies_figure(pairs, offline):
-    fig, axes = plt.subplots(3, 2, figsize=(PAGE, 3.9), sharex="col", sharey=True)
-    fig.subplots_adjust(left=0.13, right=0.99, top=0.915, bottom=0.14, wspace=0.1, hspace=0.3)
+    fig, axes = plt.subplots(3, 2, figsize=(PAGE, 3.6), sharex="col", sharey=True)
+    fig.subplots_adjust(left=0.13, right=0.99, top=0.91, bottom=0.15, wspace=0.1, hspace=0.32)
     six = offline.loc[offline.hours == 6]
     for row, workload in enumerate(WORKLOADS):
         for col, column in enumerate(("saving_pct", "response_pct")):
@@ -143,8 +145,8 @@ def policies_figure(pairs, offline):
     axes[-1, 1].set_xlabel("Increase in AWRT against EASY (%)")
     fig.legend(
         handles=[
-            Patch(facecolor="white", edgecolor="#555555", linewidth=0.8, label=FORECAST_LABELS["previous_day"]),
-            Patch(facecolor="#cccccc", edgecolor="#555555", linewidth=0.8, label=FORECAST_LABELS["known_future"]),
+            Patch(facecolor="white", edgecolor="#555555", linewidth=BOX_LW, label=FORECAST_LABELS["previous_day"]),
+            Patch(facecolor="#cccccc", edgecolor="#555555", linewidth=BOX_LW, label=FORECAST_LABELS["known_future"]),
         ],
         loc="lower center",
         bbox_to_anchor=(0.56, 0.0),
@@ -157,7 +159,9 @@ def policies_figure(pairs, offline):
 
 
 # Fig. 2: when EASY-CB allows backfilling
-SHADES = {"mustang-slack": "white", "mustang-stress": "#c8c8c8", "trinity": "#7a7a7a"}
+# Purples for the two Mustang workloads (lighter for slack), rose for Trinity:
+# hues no policy uses, since workloads are a different variable here.
+WORKLOAD_COLORS = {"mustang-slack": "#9b7cc0", "mustang-stress": "#5b3784", "trinity": "#bf4d74"}
 LEVELS = {"Q1": "Cleanest\n25%", "Q2": "25 to\n50%", "Q3": "50 to\n75%", "Q4": "Dirtiest\n25%"}
 DIRECTIONS = {"falling": "Fell", "rising": "Rose"}
 
@@ -167,7 +171,6 @@ def backfill_figure(shares):
         1, 2, figsize=(COLUMN, 1.9), sharey=True, gridspec_kw={"width_ratios": [4, 2]}
     )
     fig.subplots_adjust(left=0.13, right=0.99, top=0.895, bottom=0.36, wspace=0.08)
-    color = COLORS["EASY-CB"]
     for ax, (kind, categories, title, label) in zip(
         axes,
         [
@@ -176,26 +179,14 @@ def backfill_figure(shares):
         ],
     ):
         for position, category in enumerate(categories):
-            for offset, (workload, shade) in zip((-0.27, 0, 0.27), SHADES.items()):
+            for offset, (workload, color) in zip((-0.27, 0, 0.27), WORKLOAD_COLORS.items()):
                 values = shares.loc[
                     (shares.kind == kind) & (shares.category == category) & (shares.workload == workload),
                     "open_share_pct",
                 ]
                 if len(values) != 36:
                     raise ValueError(f"{kind} {category} {workload}: expected 36 windows")
-                ax.boxplot(
-                    values,
-                    positions=[position + offset],
-                    widths=0.22,
-                    patch_artist=True,
-                    manage_ticks=False,
-                    zorder=2,
-                    boxprops={"facecolor": shade, "edgecolor": color, "linewidth": 0.7},
-                    medianprops={"color": "black" if shade != "#7a7a7a" else "white", "linewidth": 1.1},
-                    whiskerprops={"color": color, "linewidth": 0.6},
-                    capprops={"color": color, "linewidth": 0.6},
-                    flierprops={"marker": "o", "markersize": 1.8, "markerfacecolor": "none", "markeredgecolor": color, "markeredgewidth": 0.4},
-                )
+                box(ax, values, position + offset, color, width=0.22, vertical=True)
         category_axis(ax, range(len(categories)), list(categories.values()), vertical=True)
         ax.set_xlim(-0.55, len(categories) - 0.45)
         ax.set_title(title, loc="left", fontweight="bold")
@@ -203,7 +194,10 @@ def backfill_figure(shares):
     axes[0].set_ylabel("Backfilling allowed,\nreconstructed (% of time)")
     axes[0].set_ylim(-3, 103)
     fig.legend(
-        handles=[Patch(facecolor=shade, edgecolor=color, linewidth=0.7, label=WORKLOADS[w]) for w, shade in SHADES.items()],
+        handles=[
+            Patch(facecolor=pale(color, 0.4), edgecolor=color, linewidth=BOX_LW, label=WORKLOADS[w])
+            for w, color in WORKLOAD_COLORS.items()
+        ],
         loc="lower center",
         bbox_to_anchor=(0.55, 0.0),
         ncol=3,
@@ -244,9 +238,9 @@ def held_figure(held):
     axes[1].set_xlabel("Contribution to the carbon saving (% of EASY emissions)")
     fig.legend(
         handles=[
-            Patch(facecolor=pale(COLORS["EASY-CR"], 0.4), edgecolor=COLORS["EASY-CR"], linewidth=0.8, label="EASY-CR"),
-            Patch(facecolor=pale(COLORS["CATS"], 0.4), edgecolor=COLORS["CATS"], linewidth=0.8, label="CATS"),
-            Patch(facecolor=pale(CONTROL, 0.4), edgecolor=CONTROL, linewidth=0.8, label="Same moves scored on an unrelated window (control)"),
+            Patch(facecolor=pale(COLORS["EASY-CR"], 0.4), edgecolor=COLORS["EASY-CR"], linewidth=BOX_LW, label="EASY-CR"),
+            Patch(facecolor=pale(COLORS["CATS"], 0.4), edgecolor=COLORS["CATS"], linewidth=BOX_LW, label="CATS"),
+            Patch(facecolor=pale(CONTROL, 0.4), edgecolor=CONTROL, linewidth=BOX_LW, label="Same moves scored on an unrelated window (control)"),
         ],
         loc="lower center",
         bbox_to_anchor=(0.55, 0.0),
@@ -322,7 +316,7 @@ def share_class(used_share):
 
 def bar_style(value, color):
     face = {"expected": "white", "real": color, "best": pale(color, 0.35)}[value]
-    return {"facecolor": face, "edgecolor": color, "linewidth": 0.6, "hatch": "/////" if value == "best" else None}
+    return {"facecolor": face, "edgecolor": color, "linewidth": BOX_LW, "hatch": "/////" if value == "best" else None}
 
 
 def runtime_figure(jobs):
