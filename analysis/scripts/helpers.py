@@ -2,6 +2,7 @@
 
 from pathlib import Path
 import json
+import re
 import tomllib
 import xml.etree.ElementTree as ET
 
@@ -11,6 +12,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 J_PER_KWH = 3_600_000.0
 FACILITY_SCENARIOS = ("dry", "continuous", "economizer")
+SPEED_PREFIXES = {"": 1.0, "k": 1e3, "M": 1e6, "G": 1e9, "T": 1e12}
 
 
 def experiments(group):
@@ -53,7 +55,16 @@ def platform(path):
         p.get("value") for p in nodes[0].findall("prop") if p.get("id") == "wattage_per_state"
     )
     idle, _, busy = map(float, power.split(":"))
-    return {"nodes": len(nodes), "idle_w": idle, "busy_w": busy}
+    # SimGrid speed of a compute node, such as "110.4Gf", turns workload flops into seconds.
+    speed = re.fullmatch(r"([0-9]+(?:\.[0-9]+)?)([kMGT]?)[fF]", nodes[0].get("speed", ""))
+    if speed is None:
+        raise ValueError(f"{path}: unsupported compute node speed {nodes[0].get('speed')!r}")
+    return {
+        "nodes": len(nodes),
+        "idle_w": idle,
+        "busy_w": busy,
+        "speed_flops": float(speed[1]) * SPEED_PREFIXES[speed[2]],
+    }
 
 
 def load_jobs(group, name, nodes):
