@@ -1,0 +1,5 @@
+{
+  "history_file": "options/ccgrid27/history/FR_2021-07-26.csv",
+  "max_delay_seconds": 21600,
+  "forecast": "known_future"
+}
