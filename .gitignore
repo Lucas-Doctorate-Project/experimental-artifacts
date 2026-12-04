@@ -8,6 +8,7 @@ __pycache__/
 workloads/sources
 workloads/resampled/
 experiments/experimental-campaigns
+analysis/ceiling/*.csv
 **/out/
 analysis/outputs/
 workloads/resampling/artifacts/

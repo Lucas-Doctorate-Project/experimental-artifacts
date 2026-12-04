@@ -62,5 +62,14 @@ class FacilityScenarioTest(unittest.TestCase):
             helpers.load_signals(f"../intensities/{load_windows().file.iloc[0]}", facility="wet")
 
 
+class PlatformTest(unittest.TestCase):
+    def test_compute_nodes_and_their_speed(self):
+        for name, nodes, speed in (("mustang", 1600, 110.4e9), ("trinity", 9408, 1177.6e9)):
+            with self.subTest(platform=name):
+                machine = helpers.platform(f"../workloads/platforms/{name}.xml")
+                self.assertEqual(machine["nodes"], nodes)
+                self.assertAlmostEqual(machine["speed_flops"], speed)
+
+
 if __name__ == "__main__":
     unittest.main()
