@@ -4,8 +4,9 @@ Run from the ``experimental-artifacts`` repository root with::
 
     python -m unittest discover -s analysis/ceiling -v
 
-They read the tracked intensity and facility extracts. No network access is
-needed.
+They read the tracked intensity extracts and workloads. No network access or
+simulation output is needed. The facility scenarios are tested with
+helpers.load_signals in analysis/scripts/test_helpers.py.
 """
 
 from __future__ import annotations
@@ -17,45 +18,17 @@ import numpy as np
 import pandas as pd
 
 import ladder_results as ladder
-from ladder_results import scr
-
-
-class FacilityScenarioTest(unittest.TestCase):
-    """Step 0: the intensities per kWh of IT energy, as in Batsim."""
-
-    def test_scenarios_follow_the_footprint_model(self) -> None:
-        facilities = pd.read_csv(scr.FACILITY_ROOT / "facility.csv").set_index("zone")
-        for row in scr.load_windows().itertuples(index=False):
-            with self.subTest(trace=row.file):
-                site = facilities.loc[row.zone]
-                grid = scr.load_trace(row)
-                dry = scr.load_trace(row, facility="dry")
-                continuous = scr.load_trace(row, facility="continuous")
-                economizer = scr.load_trace(row, facility="economizer")
-
-                np.testing.assert_allclose(dry.carbon, site.pue * grid.carbon)
-                np.testing.assert_allclose(dry.water, site.pue * grid.water)
-                np.testing.assert_array_equal(continuous.carbon, dry.carbon)
-                np.testing.assert_array_equal(economizer.carbon, dry.carbon)
-                np.testing.assert_allclose(continuous.water - dry.water, site.wue)
-                # The economizer either evaporates at full rate or not at all.
-                wue = economizer.water - dry.water
-                self.assertTrue(np.all(np.isclose(wue, 0.0) | np.isclose(wue, site.wue_evap)))
-
-    def test_unknown_scenario_is_rejected(self) -> None:
-        row = next(scr.load_windows().itertuples(index=False))
-        with self.assertRaises(ValueError):
-            scr.load_trace(row, facility="wet")
+from ladder_results import helpers
 
 
 class InherentFootprintTest(unittest.TestCase):
     """T0: the grid means are the window descriptors of windows.csv."""
 
     def test_grid_means_match_the_window_descriptors(self) -> None:
-        workload = scr.load_workload("mustang_slack")
-        for row in scr.load_windows().itertuples(index=False):
+        workload = ladder.load_workload("mustang_slack")
+        for row in ladder.load_windows().itertuples(index=False):
             with self.subTest(trace=row.file):
-                inherent = ladder.compute_inherent_footprint(scr.load_trace(row), [workload])
+                inherent = ladder.compute_inherent_footprint(ladder.load_trace(row), [workload])
                 by_signal = {inherent_row["signal"]: inherent_row for inherent_row in inherent}
                 self.assertAlmostEqual(by_signal["carbon"]["mean_intensity"], row.mean_carbon, delta=1e-4)
                 self.assertAlmostEqual(by_signal["water"]["mean_intensity"], row.mean_water, delta=1e-4)
@@ -79,9 +52,11 @@ class SignalCeilingTest(unittest.TestCase):
         self.assertEqual(best_mean[0], 2.0)
 
     def test_real_window_invariants(self) -> None:
-        row = next(scr.load_windows().itertuples(index=False))
-        dry = pd.DataFrame(ladder.compute_signal_ceiling(scr.load_trace(row, facility="dry"), "water"))
-        continuous = pd.DataFrame(ladder.compute_signal_ceiling(scr.load_trace(row, facility="continuous"), "water"))
+        row = next(ladder.load_windows().itertuples(index=False))
+        dry = pd.DataFrame(ladder.compute_signal_ceiling(ladder.load_trace(row, facility="dry"), "water"))
+        continuous = pd.DataFrame(
+            ladder.compute_signal_ceiling(ladder.load_trace(row, facility="continuous"), "water")
+        )
         keys = ["length_h", "slack_h"]
         modes = dry.pivot_table(index=keys, columns="mode", values="reduction")
 
@@ -103,8 +78,9 @@ class WorkloadCeilingTest(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls) -> None:
-        cls.trace = scr.load_trace(next(scr.load_windows().itertuples(index=False)))
-        cls.workload = scr.load_workload("mustang_stress")
+        cls.window = next(ladder.load_windows().itertuples(index=False))
+        cls.trace = ladder.load_trace(cls.window)
+        cls.workload = ladder.load_workload("mustang_stress")
 
     def test_uniform_arrivals_of_one_length_are_the_signal_ceiling(self) -> None:
         six_hour_jobs = dataclasses.replace(
@@ -117,18 +93,27 @@ class WorkloadCeilingTest(unittest.TestCase):
         np.testing.assert_allclose(uniform[["at_arrival", "best"]], six_hours[["at_arrival", "best"]])
 
     def test_real_deferrable_is_close_to_the_exact_integrals(self) -> None:
-        # Without idle power, cost_matrices is the exact footprint of each job at each start.
-        no_idle = dataclasses.replace(
-            self.workload, platform=dataclasses.replace(self.workload.platform, idle_power_w=0.0)
-        )
-        _, carbon_by_start, _ = scr.cost_matrices(no_idle, self.trace)
+        # relaxed_opportunity moves each job alone to its cleanest start, with exact integrals of the
+        # stepwise trace, up to a delay after the start it is given. Started at submission, that is T2.
+        at_submission = pd.DataFrame(dict(
+            submission_time=self.workload.submission_time_s,
+            starting_time=self.workload.submission_time_s,
+            execution_time=self.workload.execution_time_s,
+            requested_number_of_resources=self.workload.nodes,
+            is_context=False,
+        ))
+        signal = helpers.load_signals(f"../intensities/{self.window.file}")["carbon"]
+        machine = helpers.platform(ladder.locate_platform(self.workload.name))
+        exact = helpers.relaxed_opportunity(
+            at_submission, signal, machine, signal["times"][-1], "carbon",
+            delay_hours=ladder.SLACK_HOURS, allow_advance=False,
+        ).set_index("delay_hours")
         rows = pd.DataFrame(ladder.compute_workload_ceiling(self.trace, "carbon", [self.workload]))
         for slack_h in ladder.SLACK_HOURS:
             with self.subTest(slack_h=slack_h):
-                candidates = ladder.convert_hours_to_instants(slack_h) + 1
-                exact = 1 - carbon_by_start[:, :candidates].min(axis=1).sum() / carbon_by_start[:, 0].sum()
+                expected = 1 - exact.relaxed_active_increment[slack_h] / exact.easy_active_increment[slack_h]
                 rounded = rows.query("slack_h == @slack_h and mode == 'deferrable' and arrivals == 'real'")
-                self.assertAlmostEqual(rounded.reduction.item(), exact, delta=0.002)
+                self.assertAlmostEqual(rounded.reduction.item(), expected, delta=0.002)
 
     def test_real_window_invariants(self) -> None:
         rows = pd.DataFrame(ladder.compute_workload_ceiling(self.trace, "water", [self.workload]))

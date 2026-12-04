@@ -22,10 +22,9 @@ its own length and submission, still alone on the machine.
                    arrive, both the hour of the day and the day of the window
 
 T1 to T2 is the cost of the job lengths, and real - uniform is the effect of
-the arrival times. Unlike shift_ceiling_results.cost_matrices, T2 charges no
-idle power while a job waits. The nodes are always on, so the hour a job waits
-in holds idle nodes with or without the job, and charging that idle power to
-the job counts it twice.
+the arrival times. T2 charges no idle power while a job waits. The nodes are
+always on, so the hour a job waits in holds idle nodes with or without the
+job, and charging that idle power to the job would count it twice.
 
 The reduction is 1 - sum(best) / sum(at arrival): the footprint reduction of
 the whole set of jobs, not the mean of the per-job reductions. T1 sums over
@@ -34,6 +33,10 @@ the arrivals; T2 weights each job by its energy, nodes x execution time.
 Every step covers carbon and water, on the grid trace alone ("grid", the
 campaign's PUE = 1 and WUE = 0) and on the three facility scenarios of
 intensities/facility, where the intensities are per kWh of IT energy.
+
+T0 to T2 read only tracked inputs: the window extracts, through
+helpers.load_signals, and the workloads the campaign simulates, through
+load_workload. They need no simulation output.
 
 Terms used throughout:
 
@@ -57,7 +60,9 @@ script.
 
 from __future__ import annotations
 
+import json
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
@@ -66,17 +71,18 @@ from numpy.lib.stride_tricks import sliding_window_view
 
 
 CEILING_DIR = Path(__file__).resolve().parent
-# analysis/ is not an importable package, so load the shared loaders from their location.
-sys.path.insert(0, str(CEILING_DIR.parent))
-import shift_ceiling_results as scr  # noqa: E402
+# analysis/scripts is not an importable package, so load the shared helpers from their location.
+sys.path.insert(0, str(CEILING_DIR.parent / "scripts"))
+import helpers  # noqa: E402
 
 
-INSTANTS_PER_HOUR = 3600 // scr.DELTA_SECONDS
+DELTA_SECONDS = 900  # the step of the intensity extracts
+INSTANTS_PER_HOUR = 3600 // DELTA_SECONDS
 # Jobs arrive in the first 28 days; the rest of the extract only holds late jobs.
 SCHEDULING_INSTANTS = 28 * 24 * INSTANTS_PER_HOUR
 WORKLOAD_NAMES = ("mustang_slack", "mustang_stress")
 SIGNALS = ("carbon", "water")
-FACILITIES = ("grid", *scr.FACILITY_SCENARIOS)
+FACILITIES = ("grid", *helpers.FACILITY_SCENARIOS)
 LENGTH_HOURS = (0.25, 1, 3, 6, 12, 16, 24)
 SLACK_HOURS = (6, 12, 24)  # the horizons H of the campaign
 ARRIVAL_KINDS = ("real", "uniform")
@@ -85,11 +91,95 @@ T1_OUTPUT = CEILING_DIR / "t1_signal.csv"
 T2_OUTPUT = CEILING_DIR / "t2_workload.csv"
 
 
+@dataclass(frozen=True)
+class IntensityTrace:
+    """Carbon (g/kWh) and water (L/kWh) intensity of one window, on its 15-minute instants."""
+
+    name: str
+    zone: str
+    season: str
+    year: int
+    carbon: np.ndarray
+    water: np.ndarray
+
+
+@dataclass(frozen=True)
+class Workload:
+    """The replay jobs of a workload, without its context jobs, and the compute power of its nodes."""
+
+    name: str
+    job_ids: np.ndarray
+    nodes: np.ndarray
+    execution_time_s: np.ndarray
+    submission_time_s: np.ndarray
+    compute_power_w: float
+
+
+def load_windows() -> pd.DataFrame:
+    """The rows of intensities/windows.csv, by zone and start date."""
+    windows = pd.read_csv(helpers.ROOT / "intensities" / "windows.csv")
+    if windows.duplicated(["zone", "start_date"]).any():
+        raise ValueError("Duplicate intensity windows in windows.csv")
+    return windows.sort_values(["zone", "start_date"], kind="stable").reset_index(drop=True)
+
+
+def load_trace(window, facility: str | None = None) -> IntensityTrace:
+    """Intensities of a row of windows.csv, per kWh of IT energy when a facility scenario is given."""
+    signals = helpers.load_signals(f"../intensities/{window.file}", facility)
+    times = signals["carbon"]["times"]
+    if not np.array_equal(times, np.arange(len(times)) * DELTA_SECONDS):
+        raise ValueError(f"{window.file} is not a contiguous {DELTA_SECONDS}-second grid from 0")
+    carbon, water = signals["carbon"]["values"], signals["water"]["values"]
+    if not (np.all(np.isfinite(carbon)) and np.all(np.isfinite(water))) or min(carbon.min(), water.min()) < 0:
+        raise ValueError(f"Non-finite or negative intensity in {window.file}")
+
+    return IntensityTrace(
+        name=Path(window.file).stem,
+        zone=str(window.zone),
+        season=str(window.season).lower(),
+        year=int(window.year),
+        carbon=carbon,
+        water=water,
+    )
+
+
+def locate_platform(workload_name: str) -> str:
+    """Platform of a workload, relative to experiments/ like the paths of the campaign configurations."""
+    return f"../workloads/platforms/{workload_name.split('_')[0]}.xml"
+
+
+def load_workload(name: str) -> Workload:
+    """The replay jobs of a workload, from the JSON the campaign simulates.
+
+    The JSON holds the work of each job in flops, so its execution time is that
+    work over the speed of a compute node, as in Batsim.
+    """
+    machine = helpers.platform(locate_platform(name))
+    raw = json.loads((helpers.ROOT / "workloads" / "original" / f"{name}.json").read_text())
+    jobs = [job for job in raw["jobs"] if not job["id"].startswith("ctx_")]
+    profiles = [raw["profiles"][job["profile"]] for job in jobs]
+    if any(profile.get("type") != "parallel_homogeneous" or float(profile.get("com", 0.0)) != 0.0
+           for profile in profiles):
+        raise ValueError(f"{name}: only parallel_homogeneous profiles without communication are supported")
+
+    workload = Workload(
+        name=name,
+        job_ids=np.asarray([job["id"] for job in jobs], dtype=object),
+        nodes=np.asarray([job["res"] for job in jobs], dtype=np.int32),
+        execution_time_s=np.asarray([float(profile["cpu"]) for profile in profiles]) / machine["speed_flops"],
+        submission_time_s=np.asarray([job["subtime"] for job in jobs], dtype=float),
+        compute_power_w=machine["busy_w"],
+    )
+    if np.any(workload.execution_time_s <= 0) or np.any(workload.nodes <= 0):
+        raise ValueError(f"{name}: non-positive execution time or resource request")
+    return workload
+
+
 def convert_hours_to_instants(hours: float) -> int:
     return int(round(hours * INSTANTS_PER_HOUR))
 
 
-def check_trace_coverage(trace: scr.IntensityTrace, longest_job: int) -> None:
+def check_trace_coverage(trace: IntensityTrace, longest_job: int) -> None:
     """The last arrival, waiting the longest slack, must still finish the longest job inside the extract."""
     required_instants = SCHEDULING_INSTANTS + longest_job + convert_hours_to_instants(max(SLACK_HOURS)) - 1
     if len(trace.carbon) < required_instants:
@@ -158,7 +248,7 @@ PLACEMENT_FINDERS = {
 }
 
 
-def compute_inherent_footprint(trace: scr.IntensityTrace, workloads: list[scr.Workload]) -> list[dict]:
+def compute_inherent_footprint(trace: IntensityTrace, workloads: list[Workload]) -> list[dict]:
     """T0 rows, one per signal and workload, with the footprint in kg CO2eq or L.
 
     The energy is that of the jobs at compute power, the part of the footprint
@@ -171,7 +261,7 @@ def compute_inherent_footprint(trace: scr.IntensityTrace, workloads: list[scr.Wo
 
         for workload in workloads:
             node_seconds = float(np.sum(workload.nodes * workload.execution_time_s))
-            energy_kwh = node_seconds * workload.platform.compute_power_w / 3.6e6
+            energy_kwh = node_seconds * workload.compute_power_w / 3.6e6
             rows.append(dict(
                 workload=workload.name,
                 signal=signal,
@@ -183,7 +273,7 @@ def compute_inherent_footprint(trace: scr.IntensityTrace, workloads: list[scr.Wo
     return rows
 
 
-def compute_signal_ceiling(trace: scr.IntensityTrace, signal: str) -> list[dict]:
+def compute_signal_ceiling(trace: IntensityTrace, signal: str) -> list[dict]:
     """T1 rows, one per job length, slack and mode, with mean intensities per kWh."""
     intensity_by_instant = getattr(trace, signal)
     check_trace_coverage(trace, convert_hours_to_instants(max(LENGTH_HOURS)))
@@ -212,17 +302,18 @@ def compute_signal_ceiling(trace: scr.IntensityTrace, signal: str) -> list[dict]
     return rows
 
 
-def compute_job_instants(workload: scr.Workload) -> tuple[np.ndarray, np.ndarray]:
+def compute_job_instants(workload: Workload) -> tuple[np.ndarray, np.ndarray]:
     """Arrival instant and length in instants of each job of the workload.
 
     shortcut: submissions are rounded down and execution times to the nearest
     instant (at least one), so the T1 placements apply as they are. Over the 36
-    windows the deferrable real reduction stays within 0.2 pp of the exact
-    integrals of cost_matrices, with no bias; switch to the integrals if a step
-    needs precision below that.
+    windows, both workloads and the three slacks, the deferrable real carbon
+    reduction stays within 0.2 pp of the exact integrals of
+    helpers.relaxed_opportunity, 0.01 pp below them on average; switch to the
+    integrals if a step needs precision below that.
     """
-    arrival_instants = (workload.submission_time_s // scr.DELTA_SECONDS).astype(int)
-    job_lengths = np.maximum(1, np.rint(workload.execution_time_s / scr.DELTA_SECONDS)).astype(int)
+    arrival_instants = (workload.submission_time_s // DELTA_SECONDS).astype(int)
+    job_lengths = np.maximum(1, np.rint(workload.execution_time_s / DELTA_SECONDS)).astype(int)
     if arrival_instants.max() >= SCHEDULING_INSTANTS:
         raise ValueError(f"{workload.name} has jobs submitted after the {SCHEDULING_INSTANTS} scheduling instants")
     return arrival_instants, job_lengths
@@ -256,7 +347,7 @@ def compute_weighted_means(
 
 
 def compute_workload_ceiling(
-    trace: scr.IntensityTrace, signal: str, workloads: list[scr.Workload]
+    trace: IntensityTrace, signal: str, workloads: list[Workload]
 ) -> list[dict]:
     """T2 rows, one per workload, slack, mode and arrival kind, with mean intensities per kWh."""
     intensity_by_instant = getattr(trace, signal)
@@ -297,12 +388,12 @@ def compute_workload_ceiling(
 
 
 def compute_window_rows(
-    window: tuple, workloads: list[scr.Workload]
+    window: tuple, workloads: list[Workload]
 ) -> tuple[list[dict], list[dict], list[dict]]:
     """T0, T1 and T2 rows of one row of windows.csv, for every facility scenario."""
     inherent_rows, signal_rows, workload_rows = [], [], []
     for facility in FACILITIES:
-        trace = scr.load_trace(window, facility=None if facility == "grid" else facility)
+        trace = load_trace(window, facility=None if facility == "grid" else facility)
         labels = dict(zone=trace.zone, intensity_trace=trace.name, season=trace.season,
                       year=trace.year, facility=facility)
 
@@ -321,10 +412,10 @@ def write_rows(rows: list[dict], path: Path) -> None:
 
 
 def main() -> None:
-    workloads = [scr.load_workload(name) for name in WORKLOAD_NAMES]
+    workloads = [load_workload(name) for name in WORKLOAD_NAMES]
 
     inherent_rows, signal_rows, workload_rows = [], [], []
-    for window in scr.load_windows().itertuples(index=False):
+    for window in load_windows().itertuples(index=False):
         window_inherent_rows, window_signal_rows, window_workload_rows = compute_window_rows(window, workloads)
         inherent_rows += window_inherent_rows
         signal_rows += window_signal_rows

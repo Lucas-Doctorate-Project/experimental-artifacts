@@ -4,19 +4,24 @@ Run from the ``experimental-artifacts`` repository root with::
 
     python -m unittest discover -s analysis/ceiling -v
 
-Besides the tracked extracts, the real-window tests read the EASY and pricing
-runs of the campaign in experiments/out.
+Besides the tracked extracts and workloads, the real-window tests read the
+EASY runs of analysis/outputs/original/ and the pricing runs of
+analysis/outputs/green-window-scheduling/.
 """
 
 from __future__ import annotations
 
 import unittest
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 import capacity_results as capacity
-from capacity_results import scr
+import ladder_results as ladder
+from ladder_results import helpers
+
+PRICING_GROUP = "green-window-scheduling"
 
 
 def make_toy_schedule() -> pd.DataFrame:
@@ -118,6 +123,25 @@ class ToyBoundTest(unittest.TestCase):
             capacity.bound_reduction_at_delay(pd.concat([self.curve, other_curve]), 1.0)
 
 
+class EasyRunMatchesWorkloadTest(unittest.TestCase):
+    """T0 to T2 read the workload JSON and T3 the EASY runs, so both must hold the same jobs."""
+
+    def test_easy_runs_replay_the_workload_jobs(self) -> None:
+        for workload_name in ladder.WORKLOAD_NAMES:
+            workload = ladder.load_workload(workload_name)
+            order = np.argsort(workload.job_ids)
+            for window in ladder.load_windows().itertuples(index=False):
+                with self.subTest(workload=workload_name, window=window.file):
+                    easy = capacity.load_easy_schedule(workload_name, Path(window.file).stem)
+                    replay = easy[~easy.is_context].sort_values("job_id")
+
+                    np.testing.assert_array_equal(replay.job_id, workload.job_ids[order])
+                    np.testing.assert_array_equal(replay.requested_number_of_resources, workload.nodes[order])
+                    np.testing.assert_array_equal(replay.submission_time, workload.submission_time_s[order])
+                    # Batsim writes six decimals.
+                    np.testing.assert_allclose(replay.execution_time, workload.execution_time_s[order], atol=1e-5)
+
+
 class RealWindowTest(unittest.TestCase):
     """One Mustang window, on the jobs submitted in its first two days to keep the LPs small."""
 
@@ -126,16 +150,15 @@ class RealWindowTest(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls) -> None:
-        window = next(row for _, row in scr.load_windows().iterrows() if row.file.endswith(f"{cls.TRACE_NAME}.csv"))
-        cls.carbon_by_instant = scr.load_trace(window).carbon
+        window = next(row for _, row in ladder.load_windows().iterrows() if row.file.endswith(f"{cls.TRACE_NAME}.csv"))
+        cls.carbon_by_instant = ladder.load_trace(window).carbon
         cls.machine_nodes = capacity.load_machine_nodes(cls.WORKLOAD_NAME)
         cls.easy = capacity.load_easy_schedule(cls.WORKLOAD_NAME, cls.TRACE_NAME)
         cls.early_easy = cls.easy[cls.easy.submission_time < 2 * 86400]
 
     def test_delay_matches_the_response_time_change_of_a_campaign_run(self) -> None:
-        pricing = pd.read_csv(
-            capacity.EASY_RUN_ROOT / f"green_window_scheduling_carbon_86400_{self.WORKLOAD_NAME}_{self.TRACE_NAME}" / "out_jobs.csv"
-        )
+        pricing_run = f"green_window_scheduling_carbon_h86400_{self.WORKLOAD_NAME}_{self.TRACE_NAME}"
+        pricing = helpers.load_jobs(PRICING_GROUP, pricing_run, self.machine_nodes)
         lp = capacity.build_capacity_lp(self.easy, self.machine_nodes)
         replay = ~pricing.job_id.str.startswith("ctx_")
         busy = capacity.compute_busy_by_slot(pricing[replay], lp.slots, capacity.SLOT_SECONDS)

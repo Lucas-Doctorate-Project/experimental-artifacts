@@ -59,8 +59,11 @@ Columns of t3_capacity.csv, besides the window labels of T0 to T2:
   nodes always on, only the compute minus idle power moves with a job, so the
   facility footprint falls by (compute - idle) / compute of this.
 
-Usage, from the experimental-artifacts repository root, after the campaign
-has written experiments/out:
+Unlike T0 to T2, T3 needs simulation output: the EASY runs of the original
+campaign, read with helpers.load_jobs from analysis/outputs/original/.
+
+Usage, from the experimental-artifacts repository root, with those runs in
+place:
 
     python analysis/ceiling/capacity_results.py
 
@@ -69,7 +72,6 @@ Writes t3_capacity.csv next to this script.
 
 from __future__ import annotations
 
-import json
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
@@ -80,11 +82,11 @@ import scipy.sparse as sp
 from scipy.optimize import linprog
 
 import ladder_results as ladder
-from ladder_results import scr
+from ladder_results import helpers
 
 
 SLOT_SECONDS = 3600
-INSTANTS_PER_SLOT = SLOT_SECONDS // scr.DELTA_SECONDS
+INSTANTS_PER_SLOT = SLOT_SECONDS // ladder.DELTA_SECONDS
 # The pricing campaign finishes jobs up to 243 h after their EASY finish.
 MAX_LATENESS_H = 11 * 24
 # On PL_2020-07-20, 1e-3 is within 0.1 pp of the largest reduction and 1.0 gives the smallest delay;
@@ -92,7 +94,7 @@ MAX_LATENESS_H = 11 * 24
 DELAY_PRICES = (1e-3, 2e-3, 3e-3, 4e-3, 5e-3, 6e-3, 7.5e-3, 1e-2, 1.5e-2, 3e-2, 1.0)
 # The LP of mustang_slack, about 2.9 million variables, peaks at 3.4 GB of memory per worker.
 WORKERS = 2
-EASY_RUN_ROOT = scr.REPOSITORY_ROOT / "experiments" / "out"
+EASY_GROUP = "original"  # the campaign whose EASY runs anchor T3, under analysis/outputs/
 T3_OUTPUT = ladder.CEILING_DIR / "t3_capacity.csv"
 
 
@@ -119,12 +121,13 @@ class CapacityLP:
 
 
 def load_machine_nodes(workload_name: str) -> int:
-    with (scr.WORKLOAD_ROOT / f"{workload_name}.json").open(encoding="utf-8") as source:
-        return int(json.load(source)["nb_res"])
+    return helpers.platform(ladder.locate_platform(workload_name))["nodes"]
 
 
 def load_easy_schedule(workload_name: str, trace_name: str) -> pd.DataFrame:
-    return pd.read_csv(EASY_RUN_ROOT / f"easy_bf_{workload_name}_{trace_name}" / "out_jobs.csv")
+    """The EASY run of a workload in a window, as the campaign wrote it."""
+    name = f"easy_bf_{workload_name}_{trace_name}"
+    return helpers.load_jobs(EASY_GROUP, name, load_machine_nodes(workload_name))
 
 
 def compute_busy_by_slot(schedule: pd.DataFrame, slots: int, slot_seconds: int) -> np.ndarray:
@@ -308,7 +311,7 @@ def compute_capacity_ceiling(window: pd.Series) -> list[dict]:
 
     rows = []
     for facility in ladder.FACILITIES:
-        trace = scr.load_trace(window, facility=None if facility == "grid" else facility)
+        trace = ladder.load_trace(window, facility=None if facility == "grid" else facility)
         labels = dict(zone=trace.zone, intensity_trace=trace.name, season=trace.season,
                       year=trace.year, facility=facility)
 
@@ -355,7 +358,7 @@ def bound_reduction_at_delay(curve: pd.DataFrame, budget_h: float) -> tuple[floa
 
 def main() -> None:
     # Rows as Series, since the named tuples of itertuples cannot be sent to the workers.
-    windows = [window for _, window in scr.load_windows().iterrows()]
+    windows = [window for _, window in ladder.load_windows().iterrows()]
     with ProcessPoolExecutor(max_workers=WORKERS) as pool:
         rows = [row for window_rows in pool.map(compute_capacity_ceiling, windows) for row in window_rows]
     ladder.write_rows(rows, T3_OUTPUT)
