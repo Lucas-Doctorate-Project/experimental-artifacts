@@ -130,6 +130,14 @@ class HoldTest(unittest.TestCase):
         self.assertEqual(hold_h[["B", "C"]].tolist(), [0.0, 0.0])
 
 
+class NoiseFloorTest(unittest.TestCase):
+    def test_floor_is_a_quantile_of_the_absolute_changes(self):
+        deltas = [-3.0, 1.0, 2.0, -0.5]
+
+        self.assertAlmostEqual(dm.compute_noise_floor(deltas, quantile=1.0), 3.0)
+        self.assertAlmostEqual(dm.compute_noise_floor(deltas, quantile=0.5), 1.5)
+
+
 class DecisionReaderTest(unittest.TestCase):
     def setUp(self):
         self.folder = Path(tempfile.mkdtemp())

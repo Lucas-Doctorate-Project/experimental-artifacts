@@ -1,0 +1,337 @@
+output_dir = "../analysis/outputs/noise-floor"
+
+[[experiment]]
+name = "easy_mustang-slack-reference_DE_2019-02-04"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "easy_bf"
+variant_options = ""
+
+[[experiment]]
+name = "easy_mustang-slack-seed01_DE_2019-02-04"
+workload = "../workloads/noise-floor/mustang-slack_seed01.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "easy_bf"
+variant_options = ""
+
+[[experiment]]
+name = "easy_mustang-slack-seed02_DE_2019-02-04"
+workload = "../workloads/noise-floor/mustang-slack_seed02.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "easy_bf"
+variant_options = ""
+
+[[experiment]]
+name = "easy_mustang-slack-seed03_DE_2019-02-04"
+workload = "../workloads/noise-floor/mustang-slack_seed03.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "easy_bf"
+variant_options = ""
+
+[[experiment]]
+name = "easy_mustang-slack-seed04_DE_2019-02-04"
+workload = "../workloads/noise-floor/mustang-slack_seed04.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "easy_bf"
+variant_options = ""
+
+[[experiment]]
+name = "easy_mustang-slack-seed05_DE_2019-02-04"
+workload = "../workloads/noise-floor/mustang-slack_seed05.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "easy_bf"
+variant_options = ""
+
+[[experiment]]
+name = "easy_mustang-slack-seed06_DE_2019-02-04"
+workload = "../workloads/noise-floor/mustang-slack_seed06.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "easy_bf"
+variant_options = ""
+
+[[experiment]]
+name = "easy_mustang-slack-seed07_DE_2019-02-04"
+workload = "../workloads/noise-floor/mustang-slack_seed07.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "easy_bf"
+variant_options = ""
+
+[[experiment]]
+name = "easy_mustang-slack-seed08_DE_2019-02-04"
+workload = "../workloads/noise-floor/mustang-slack_seed08.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "easy_bf"
+variant_options = ""
+
+[[experiment]]
+name = "easy_mustang-slack-seed09_DE_2019-02-04"
+workload = "../workloads/noise-floor/mustang-slack_seed09.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "easy_bf"
+variant_options = ""
+
+[[experiment]]
+name = "easy_mustang-slack-seed10_DE_2019-02-04"
+workload = "../workloads/noise-floor/mustang-slack_seed10.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "easy_bf"
+variant_options = ""
+
+[[experiment]]
+name = "easy_mustang-slack-seed11_DE_2019-02-04"
+workload = "../workloads/noise-floor/mustang-slack_seed11.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "easy_bf"
+variant_options = ""
+
+[[experiment]]
+name = "easy_mustang-slack-seed12_DE_2019-02-04"
+workload = "../workloads/noise-floor/mustang-slack_seed12.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "easy_bf"
+variant_options = ""
+
+[[experiment]]
+name = "easy_mustang-slack-seed13_DE_2019-02-04"
+workload = "../workloads/noise-floor/mustang-slack_seed13.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "easy_bf"
+variant_options = ""
+
+[[experiment]]
+name = "easy_mustang-slack-seed14_DE_2019-02-04"
+workload = "../workloads/noise-floor/mustang-slack_seed14.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "easy_bf"
+variant_options = ""
+
+[[experiment]]
+name = "easy_mustang-slack-seed15_DE_2019-02-04"
+workload = "../workloads/noise-floor/mustang-slack_seed15.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "easy_bf"
+variant_options = ""
+
+[[experiment]]
+name = "easy_mustang-slack-seed16_DE_2019-02-04"
+workload = "../workloads/noise-floor/mustang-slack_seed16.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "easy_bf"
+variant_options = ""
+
+[[experiment]]
+name = "easy_mustang-slack-seed17_DE_2019-02-04"
+workload = "../workloads/noise-floor/mustang-slack_seed17.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "easy_bf"
+variant_options = ""
+
+[[experiment]]
+name = "easy_mustang-slack-seed18_DE_2019-02-04"
+workload = "../workloads/noise-floor/mustang-slack_seed18.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "easy_bf"
+variant_options = ""
+
+[[experiment]]
+name = "easy_mustang-slack-seed19_DE_2019-02-04"
+workload = "../workloads/noise-floor/mustang-slack_seed19.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "easy_bf"
+variant_options = ""
+
+[[experiment]]
+name = "easy_mustang-slack-seed20_DE_2019-02-04"
+workload = "../workloads/noise-floor/mustang-slack_seed20.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "easy_bf"
+variant_options = ""
+
+[[experiment]]
+name = "easy_mustang-stress-reference_DE_2019-02-04"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "easy_bf"
+variant_options = ""
+
+[[experiment]]
+name = "easy_mustang-stress-seed01_DE_2019-02-04"
+workload = "../workloads/noise-floor/mustang-stress_seed01.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "easy_bf"
+variant_options = ""
+
+[[experiment]]
+name = "easy_mustang-stress-seed02_DE_2019-02-04"
+workload = "../workloads/noise-floor/mustang-stress_seed02.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "easy_bf"
+variant_options = ""
+
+[[experiment]]
+name = "easy_mustang-stress-seed03_DE_2019-02-04"
+workload = "../workloads/noise-floor/mustang-stress_seed03.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "easy_bf"
+variant_options = ""
+
+[[experiment]]
+name = "easy_mustang-stress-seed04_DE_2019-02-04"
+workload = "../workloads/noise-floor/mustang-stress_seed04.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "easy_bf"
+variant_options = ""
+
+[[experiment]]
+name = "easy_mustang-stress-seed05_DE_2019-02-04"
+workload = "../workloads/noise-floor/mustang-stress_seed05.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "easy_bf"
+variant_options = ""
+
+[[experiment]]
+name = "easy_mustang-stress-seed06_DE_2019-02-04"
+workload = "../workloads/noise-floor/mustang-stress_seed06.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "easy_bf"
+variant_options = ""
+
+[[experiment]]
+name = "easy_mustang-stress-seed07_DE_2019-02-04"
+workload = "../workloads/noise-floor/mustang-stress_seed07.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "easy_bf"
+variant_options = ""
+
+[[experiment]]
+name = "easy_mustang-stress-seed08_DE_2019-02-04"
+workload = "../workloads/noise-floor/mustang-stress_seed08.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "easy_bf"
+variant_options = ""
+
+[[experiment]]
+name = "easy_mustang-stress-seed09_DE_2019-02-04"
+workload = "../workloads/noise-floor/mustang-stress_seed09.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "easy_bf"
+variant_options = ""
+
+[[experiment]]
+name = "easy_mustang-stress-seed10_DE_2019-02-04"
+workload = "../workloads/noise-floor/mustang-stress_seed10.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "easy_bf"
+variant_options = ""
+
+[[experiment]]
+name = "easy_mustang-stress-seed11_DE_2019-02-04"
+workload = "../workloads/noise-floor/mustang-stress_seed11.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "easy_bf"
+variant_options = ""
+
+[[experiment]]
+name = "easy_mustang-stress-seed12_DE_2019-02-04"
+workload = "../workloads/noise-floor/mustang-stress_seed12.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "easy_bf"
+variant_options = ""
+
+[[experiment]]
+name = "easy_mustang-stress-seed13_DE_2019-02-04"
+workload = "../workloads/noise-floor/mustang-stress_seed13.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "easy_bf"
+variant_options = ""
+
+[[experiment]]
+name = "easy_mustang-stress-seed14_DE_2019-02-04"
+workload = "../workloads/noise-floor/mustang-stress_seed14.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "easy_bf"
+variant_options = ""
+
+[[experiment]]
+name = "easy_mustang-stress-seed15_DE_2019-02-04"
+workload = "../workloads/noise-floor/mustang-stress_seed15.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "easy_bf"
+variant_options = ""
+
+[[experiment]]
+name = "easy_mustang-stress-seed16_DE_2019-02-04"
+workload = "../workloads/noise-floor/mustang-stress_seed16.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "easy_bf"
+variant_options = ""
+
+[[experiment]]
+name = "easy_mustang-stress-seed17_DE_2019-02-04"
+workload = "../workloads/noise-floor/mustang-stress_seed17.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "easy_bf"
+variant_options = ""
+
+[[experiment]]
+name = "easy_mustang-stress-seed18_DE_2019-02-04"
+workload = "../workloads/noise-floor/mustang-stress_seed18.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "easy_bf"
+variant_options = ""
+
+[[experiment]]
+name = "easy_mustang-stress-seed19_DE_2019-02-04"
+workload = "../workloads/noise-floor/mustang-stress_seed19.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "easy_bf"
+variant_options = ""
+
+[[experiment]]
+name = "easy_mustang-stress-seed20_DE_2019-02-04"
+workload = "../workloads/noise-floor/mustang-stress_seed20.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "easy_bf"
+variant_options = ""
