@@ -62,6 +62,16 @@ class FacilityScenarioTest(unittest.TestCase):
             helpers.load_signals(f"../intensities/{load_windows().file.iloc[0]}", facility="wet")
 
 
+class StepSignalTest(unittest.TestCase):
+    def test_integral_covers_partial_steps_and_the_last_step(self):
+        # 100 per second during [0, 10), then 300 per second during [10, 20).
+        signal = helpers.build_step_signal([0.0, 10.0], [100.0, 300.0])
+
+        self.assertAlmostEqual(helpers.integral(signal, 5.0, 15.0), 5 * 100 + 5 * 300)
+        # The last value holds for one more step, up to t = 20.
+        self.assertAlmostEqual(helpers.integral(signal, 0.0, 20.0), 10 * 100 + 10 * 300)
+
+
 class PlatformTest(unittest.TestCase):
     def test_compute_nodes_and_their_speed(self):
         for name, nodes, speed in (("mustang", 1600, 110.4e9), ("trinity", 9408, 1177.6e9)):

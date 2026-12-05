@@ -2,7 +2,6 @@
 
 import json
 
-import numpy as np
 import pandas as pd
 
 import helpers
@@ -99,21 +98,3 @@ def load_pair(task: dict) -> tuple[dict, pd.DataFrame, pd.DataFrame]:
 def easy_emissions(easy: pd.DataFrame, machine: dict, signal: dict) -> float:
     """Total emissions of the EASY run over the accounting horizon, idle nodes included."""
     return helpers.physical_totals(easy, machine, {"scored": signal}, HORIZON)["scored_l"]
-
-
-def emission_change(easy: pd.DataFrame, policy: pd.DataFrame, machine: dict, signal: dict) -> np.ndarray:
-    """Each job's emission change from EASY to the policy. Example: emission_change(easy, policy, machine, signal).
-
-    A job's change is its nodes times the busy power above idle times the change
-    in its intensity integral. Idle power is fixed, so the changes sum to the pair's
-    change in total emissions.
-    """
-    increment = (machine["busy_w"] - machine["idle_w"]) / helpers.J_PER_KWH
-    return (
-        increment
-        * easy.requested_number_of_resources.to_numpy()
-        * (
-            helpers.integral(signal, policy.starting_time.to_numpy(), policy.finish_time.to_numpy())
-            - helpers.integral(signal, easy.starting_time.to_numpy(), easy.finish_time.to_numpy())
-        )
-    )
