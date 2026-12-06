@@ -6,42 +6,48 @@
       "subtime": 0.0,
       "res": 2048,
       "walltime": 47262,
-      "profile": "ctx_1run_0001"
+      "profile": "ctx_1run_0001",
+      "deferrable": false
     },
     {
       "id": "ctx_1run_0002",
       "subtime": 0.0,
       "res": 1000,
       "walltime": 47600,
-      "profile": "ctx_1run_0002"
+      "profile": "ctx_1run_0002",
+      "deferrable": false
     },
     {
       "id": "ctx_1run_0003",
       "subtime": 0.0,
       "res": 1024,
       "walltime": 47784,
-      "profile": "ctx_1run_0003"
+      "profile": "ctx_1run_0003",
+      "deferrable": false
     },
     {
       "id": "ctx_1run_0004",
       "subtime": 0.0,
       "res": 1024,
       "walltime": 4673,
-      "profile": "ctx_1run_0004"
+      "profile": "ctx_1run_0004",
+      "deferrable": false
     },
     {
       "id": "ctx_1run_0005",
       "subtime": 0.0,
       "res": 1024,
       "walltime": 4846,
-      "profile": "ctx_1run_0005"
+      "profile": "ctx_1run_0005",
+      "deferrable": false
     },
     {
       "id": "ctx_1run_0006",
       "subtime": 0.0,
       "res": 2000,
       "walltime": 52012,
-      "profile": "ctx_1run_0006"
+      "profile": "ctx_1run_0006",
+      "deferrable": false
     },
     {
       "id": "job_00001",

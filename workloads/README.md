@@ -48,10 +48,11 @@ The simulation starts with an empty machine, so warm-up jobs reconstruct the sys
 
 ### CCGrid 2027 extracts
 
-[ccgrid27_extracts.py](ccgrid27_extracts.py) rebuilds three of the four extracts, `mustang-slack`, `mustang-stress` and `trinity` (the notebooks' `trinity_slack`), with two changes. `trinity_stress` failed its own stress criterion and shared three weeks with `trinity_slack`, so it is dropped.
+[ccgrid27_extracts.py](ccgrid27_extracts.py) rebuilds three of the four extracts, `mustang-slack`, `mustang-stress` and `trinity` (the notebooks' `trinity_slack`), with three changes. `trinity_stress` failed its own stress criterion and shared three weeks with `trinity_slack`, so it is dropped.
 
 - Each extract starts at Monday 00:00 America/Denver, the local time at LANL, because the intensity windows start at Monday 00:00 local time in their own zone. The notebooks started at Monday 00:00 UTC, which put the LANL working day six or seven hours later on the grid's clock.
 - Batsched orders jobs submitted at the same time by comparing their IDs as text. The notebooks' IDs put every `ctx_queued` job ahead of every `ctx_run` job, and `ctx_queued10` ahead of `ctx_queued2`, so jobs running at the extract start could wait behind queued ones. The new IDs (`ctx_1run_0001`, `ctx_2queued_0001`, `job_00001`) sort in the intended order.
+- Context jobs carry `"deferrable": false`. Batsched's environmental policies (CATS, green window scheduling, Greenfilling) then never delay them on purpose, because they rebuild the machine state at `T0` and are not part of the measured work. Replay jobs omit the field and are deferrable.
 
 Before writing, the script rebuilds the notebooks' UTC files and requires them to match `original/`. `extracts.csv` lists each extract's start, job counts and use. `--limits` writes `requested_times.csv`, with each job's requested-time limit in the trace, its run time, and `raised` where the run time exceeds the limit and the workload raised the requested time to it. It rebuilds the workloads and requires them to match the files. The campaign that runs them is `experiments/ccgrid27.toml`, made by `experiments/prepare_ccgrid27.py`.
 
