@@ -35,6 +35,18 @@ Footprints include idle nodes and context jobs over 37 days for original campaig
 
 The campaigns ran with PUE 1 and WUE 0, the grid intensities alone. `helpers.load_signals(path, facility=...)` instead gives the intensities per kWh of IT energy of a facility scenario of `intensities/facility/` (`dry`, `continuous` or `economizer`), so `physical_totals` gives the facility footprint without new simulations. Test with `python -m unittest discover -s analysis/scripts`.
 
+## Evaluation metrics
+
+`evaluation_metrics.py` compares every policy run of a campaign with the EASY run of its workload and window, and the policies with each other at equal delay. It reads the campaign TOML, the `runs.csv` its prepare script writes to `experiments/options/<campaign>/`, and the run outputs. Use a new output directory.
+
+```sh
+python analysis/scripts/evaluation_metrics.py \
+  experiments/ccgrid27.toml analysis/outputs/ccgrid27 /tmp/evaluation \
+  --ceiling analysis/ceiling/t3_capacity.csv --min-delay-h 0.1
+```
+
+`runs.csv` has one row per policy run and footprint signal (carbon, water): ΔWRT and its held and queue parts (CATS and EASY-CR, from their decision logs), the share of the replay area with more than 6, 12 and 24 h of extra response time, bounded slowdown, the footprint saving over 37 days in total and by time scale (weeks, days, intraday), the average and marginal exchange rates, and, with `--ceiling`, the fraction of T3 captured at the run's own ΔWRT. `comparisons.csv` has one row per run and other policy curve of the same case and signal, with the gap to that curve at the run's ΔWRT. A curve joins the runs of one policy, forecast and score idle power across delay limits or smoothing factors. Exchange rates are empty below `--min-delay-h`, the ΔWRT noise floor, 0.1 h until the noise-floor campaign measures it. The T3 table must come from the same EASY runs, and the policies must leave context jobs where EASY ran them; the script refuses otherwise. `delay_metrics.py`, `footprint_scales.py` and `frontier_metrics.py` define each metric.
+
 ## CATS and matched-forecast analysis
 
 Recompute metrics using fresh output paths.
