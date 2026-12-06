@@ -42,6 +42,27 @@ def experiments(group):
     return pd.DataFrame(rows)
 
 
+def read_campaign_runs(campaign_path):
+    """Every run of a campaign: its row of runs.csv, which says what the run is, with the inputs its TOML gives it.
+
+    The campaign's prepare script writes runs.csv to experiments/options/<campaign>/.
+    Unlike experiments(group), nothing is read from the run names. The TOML's
+    workload path comes as workload_path, since runs.csv names the workload.
+    Example: read_campaign_runs(Path("experiments/ccgrid27.toml")).
+    """
+    campaign_path = Path(campaign_path)
+    described = pd.read_csv(
+        campaign_path.parent / "options" / campaign_path.stem / "runs.csv", dtype=str, keep_default_na=False
+    )
+    inputs = pd.DataFrame(tomllib.loads(campaign_path.read_text())["experiment"])
+    inputs = inputs[["name", "workload", "platform", "environmental_trace"]]
+    inputs = inputs.rename(columns={"workload": "workload_path"})
+    runs = described.merge(inputs, on="name", validate="one_to_one")
+    if len(runs) != len(described):
+        raise ValueError(f"runs.csv describes runs that {campaign_path} does not list")
+    return runs
+
+
 def platform(path):
     hosts = ET.parse(ROOT / "experiments" / path).getroot().findall(".//host")
     nodes = [

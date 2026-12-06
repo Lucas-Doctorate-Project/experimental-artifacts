@@ -35,8 +35,9 @@ campaign's PUE = 1 and WUE = 0) and on the three facility scenarios of
 intensities/facility, where the intensities are per kWh of IT energy.
 
 T0 to T2 read only tracked inputs: the window extracts, through
-helpers.load_signals, and the workloads the campaign simulates, through
-load_workload. They need no simulation output.
+helpers.load_signals, and the Mustang workloads of a campaign, from the JSON
+and platform its TOML gives them (load_campaign_workloads). They need no
+simulation output.
 
 Terms used throughout:
 
@@ -52,7 +53,7 @@ Terms used throughout:
 
 Usage, from the experimental-artifacts repository root:
 
-    python analysis/ceiling/ladder_results.py
+    python analysis/ceiling/ladder_results.py experiments/ccgrid27.toml
 
 Writes t0_inherent.csv, t1_signal.csv and t2_workload.csv next to this
 script.
@@ -60,6 +61,7 @@ script.
 
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 from dataclasses import dataclass
@@ -80,7 +82,8 @@ DELTA_SECONDS = 900  # the step of the intensity extracts
 INSTANTS_PER_HOUR = 3600 // DELTA_SECONDS
 # Jobs arrive in the first 28 days; the rest of the extract only holds late jobs.
 SCHEDULING_INSTANTS = 28 * 24 * INSTANTS_PER_HOUR
-WORKLOAD_NAMES = ("mustang_slack", "mustang_stress")
+# The workloads of the ladder, as the campaign's runs.csv names them.
+WORKLOAD_NAMES = ("mustang-slack", "mustang-stress")
 SIGNALS = ("carbon", "water")
 FACILITIES = ("grid", *helpers.FACILITY_SCENARIOS)
 LENGTH_HOURS = (0.25, 1, 3, 6, 12, 16, 24)
@@ -143,19 +146,23 @@ def load_trace(window, facility: str | None = None) -> IntensityTrace:
     )
 
 
-def locate_platform(workload_name: str) -> str:
-    """Platform of a workload, relative to experiments/ like the paths of the campaign configurations."""
-    return f"../workloads/platforms/{workload_name.split('_')[0]}.xml"
+def load_campaign_workloads(campaign_path: Path) -> list[Workload]:
+    """The workloads of WORKLOAD_NAMES, from the JSON and platform the campaign's TOML gives each."""
+    runs = helpers.read_campaign_runs(campaign_path)
+    inputs = runs.loc[runs.workload.isin(WORKLOAD_NAMES), ["workload", "workload_path", "platform"]].drop_duplicates()
+    if sorted(inputs.workload) != sorted(WORKLOAD_NAMES):
+        raise ValueError(f"{campaign_path} must run each of {WORKLOAD_NAMES} from one JSON on one platform")
+    return [load_workload(run.workload, run.workload_path, run.platform) for run in inputs.itertuples()]
 
 
-def load_workload(name: str) -> Workload:
-    """The replay jobs of a workload, from the JSON the campaign simulates.
+def load_workload(name: str, workload_path: str, platform_path: str) -> Workload:
+    """The replay jobs of a workload, from the JSON the campaign simulates. Paths are from experiments/, as in a TOML.
 
     The JSON holds the work of each job in flops, so its execution time is that
     work over the speed of a compute node, as in Batsim.
     """
-    machine = helpers.platform(locate_platform(name))
-    raw = json.loads((helpers.ROOT / "workloads" / "original" / f"{name}.json").read_text())
+    machine = helpers.platform(platform_path)
+    raw = json.loads((helpers.ROOT / "experiments" / workload_path).read_text())
     jobs = [job for job in raw["jobs"] if not job["id"].startswith("ctx_")]
     profiles = [raw["profiles"][job["profile"]] for job in jobs]
     if any(profile.get("type") != "parallel_homogeneous" or float(profile.get("com", 0.0)) != 0.0
@@ -412,7 +419,9 @@ def write_rows(rows: list[dict], path: Path) -> None:
 
 
 def main() -> None:
-    workloads = [load_workload(name) for name in WORKLOAD_NAMES]
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("campaign", type=Path, help="the campaign TOML of the workloads, experiments/ccgrid27.toml")
+    workloads = load_campaign_workloads(parser.parse_args().campaign)
 
     inherent_rows, signal_rows, workload_rows = [], [], []
     for window in load_windows().itertuples(index=False):

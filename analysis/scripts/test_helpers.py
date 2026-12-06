@@ -81,5 +81,17 @@ class PlatformTest(unittest.TestCase):
                 self.assertAlmostEqual(machine["speed_flops"], speed)
 
 
+
+class CampaignRunsTest(unittest.TestCase):
+    def test_reads_the_ccgrid27_runs_with_their_inputs(self):
+        runs = helpers.read_campaign_runs(helpers.ROOT / "experiments" / "ccgrid27.toml")
+        easy = runs.loc[(runs.workload == "mustang-slack") & (runs.policy == "EASY")].set_index(["zone", "window"])
+
+        self.assertEqual(len(runs), 1296)
+        self.assertEqual(
+            easy.loc[("DE", "2019-02-04"), "environmental_trace"], "../intensities/traces/DE_2019-02-04.csv"
+        )
+        self.assertEqual(easy.workload_path.unique().tolist(), ["../workloads/ccgrid27/mustang-slack.json"])
+
 if __name__ == "__main__":
     unittest.main()

@@ -59,19 +59,21 @@ Columns of t3_capacity.csv, besides the window labels of T0 to T2:
   nodes always on, only the compute minus idle power moves with a job, so the
   facility footprint falls by (compute - idle) / compute of this.
 
-Unlike T0 to T2, T3 needs simulation output: the EASY runs of the original
-campaign, read with helpers.load_jobs from analysis/outputs/original/.
+Unlike T0 to T2, T3 needs simulation output: the EASY run of each Mustang
+workload in each window of a campaign, found through its runs.csv
+(locate_easy_runs). Its workload column keeps the campaign's names.
 
-Usage, from the experimental-artifacts repository root, with those runs in
-place:
+Usage, from the experimental-artifacts repository root, with the campaign's
+outputs in place:
 
-    python analysis/ceiling/capacity_results.py
+    python analysis/ceiling/capacity_results.py experiments/ccgrid27.toml analysis/outputs/ccgrid27
 
-Writes t3_capacity.csv next to this script.
+Writes t3_capacity.csv next to this script, or to --output.
 """
 
 from __future__ import annotations
 
+import argparse
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
@@ -83,6 +85,7 @@ from scipy.optimize import linprog
 
 import ladder_results as ladder
 from ladder_results import helpers
+import cats  # from analysis/scripts, which importing ladder_results puts on the path
 
 
 SLOT_SECONDS = 3600
@@ -94,7 +97,6 @@ MAX_LATENESS_H = 11 * 24
 DELAY_PRICES = (1e-3, 2e-3, 3e-3, 4e-3, 5e-3, 6e-3, 7.5e-3, 1e-2, 1.5e-2, 3e-2, 1.0)
 # The LP of mustang_slack, about 2.9 million variables, peaks at 3.4 GB of memory per worker.
 WORKERS = 2
-EASY_GROUP = "original"  # the campaign whose EASY runs anchor T3, under analysis/outputs/
 T3_OUTPUT = ladder.CEILING_DIR / "t3_capacity.csv"
 
 
@@ -120,14 +122,34 @@ class CapacityLP:
         return (np.arange(self.slots) + 0.5) * self.slot_seconds / 3600
 
 
-def load_machine_nodes(workload_name: str) -> int:
-    return helpers.platform(ladder.locate_platform(workload_name))["nodes"]
+def locate_easy_runs(campaign_path: Path, outputs: Path) -> pd.DataFrame:
+    """The EASY runs of the ladder's workloads in a campaign, one per workload and window.
+
+    Each row has the run's output folder and the file, season and year of its
+    window in windows.csv, matched by the trace the run used. Refuses a window
+    without an EASY run of every workload, or with two.
+    """
+    runs = helpers.read_campaign_runs(campaign_path)
+    easy = runs.loc[(runs.policy == "EASY") & runs.workload.isin(ladder.WORKLOAD_NAMES)].copy()
+    easy["folder"] = [outputs / name for name in easy.name]
+    windows = ladder.load_windows()
+    windows["environmental_trace"] = "../intensities/" + windows.file
+    easy = easy.merge(windows[["environmental_trace", "file", "season", "year"]], on="environmental_trace", how="left")
+    if easy.file.isna().any():
+        raise ValueError(f"{campaign_path} runs EASY on traces that windows.csv does not list")
+    workloads_per_window = easy.groupby("file").workload.agg(["size", "nunique"])
+    if not (workloads_per_window == len(ladder.WORKLOAD_NAMES)).all(axis=None):
+        raise ValueError(f"{campaign_path} needs one EASY run of each of {ladder.WORKLOAD_NAMES} per window")
+    return easy
 
 
-def load_easy_schedule(workload_name: str, trace_name: str) -> pd.DataFrame:
-    """The EASY run of a workload in a window, as the campaign wrote it."""
-    name = f"easy_bf_{workload_name}_{trace_name}"
-    return helpers.load_jobs(EASY_GROUP, name, load_machine_nodes(workload_name))
+def load_machine_nodes(platform_path: str) -> int:
+    return helpers.platform(platform_path)["nodes"]
+
+
+def load_easy_schedule(folder: Path) -> pd.DataFrame:
+    """The jobs of an EASY run, as the campaign wrote them, read as evaluation_metrics reads them."""
+    return cats.load(folder / "out_jobs.csv")
 
 
 def compute_busy_by_slot(schedule: pd.DataFrame, slots: int, slot_seconds: int) -> np.ndarray:
@@ -241,12 +263,11 @@ Frontier = dict[tuple[str, float], np.ndarray]
 """Busy profile of the LP schedule by workload name and delay price, for one signal."""
 
 
-def build_window_lps(window: pd.Series) -> dict[str, CapacityLP]:
-    """One LP per workload, from the EASY run of the campaign in this window."""
-    trace_name = Path(window.file).stem
+def build_window_lps(window_runs: pd.DataFrame) -> dict[str, CapacityLP]:
+    """One LP per workload, from the EASY runs of one window (locate_easy_runs)."""
     return {
-        workload_name: build_capacity_lp(load_easy_schedule(workload_name, trace_name), load_machine_nodes(workload_name))
-        for workload_name in ladder.WORKLOAD_NAMES
+        run.workload: build_capacity_lp(load_easy_schedule(run.folder), load_machine_nodes(run.platform))
+        for run in window_runs.itertuples()
     }
 
 
@@ -304,9 +325,14 @@ def summarize_frontier(
     return rows
 
 
-def compute_capacity_ceiling(window: pd.Series) -> list[dict]:
-    """T3 rows of one row of windows.csv, one per facility, signal, workload and delay price."""
-    lps = build_window_lps(window)
+def compute_capacity_ceiling(window_runs: pd.DataFrame) -> list[dict]:
+    """T3 rows of one window, one per facility, signal, workload and delay price.
+
+    window_runs holds the EASY runs of the window, from locate_easy_runs. They
+    share its row of windows.csv, so any of them gives the trace.
+    """
+    lps = build_window_lps(window_runs)
+    window = window_runs.iloc[0]
     solved_frontiers: list[tuple[np.ndarray, Frontier]] = []
 
     rows = []
@@ -357,11 +383,17 @@ def bound_reduction_at_delay(curve: pd.DataFrame, budget_h: float) -> tuple[floa
 
 
 def main() -> None:
-    # Rows as Series, since the named tuples of itertuples cannot be sent to the workers.
-    windows = [window for _, window in ladder.load_windows().iterrows()]
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("campaign", type=Path, help="the campaign TOML, such as experiments/ccgrid27.toml")
+    parser.add_argument("outputs", type=Path, help="the folder with one subfolder per run")
+    parser.add_argument("--output", type=Path, default=T3_OUTPUT, help="the CSV to write (default %(default)s)")
+    args = parser.parse_args()
+
+    easy = locate_easy_runs(args.campaign, args.outputs)
+    windows = [window_runs for _, window_runs in easy.groupby("file")]
     with ProcessPoolExecutor(max_workers=WORKERS) as pool:
         rows = [row for window_rows in pool.map(compute_capacity_ceiling, windows) for row in window_rows]
-    ladder.write_rows(rows, T3_OUTPUT)
+    ladder.write_rows(rows, args.output)
 
 
 if __name__ == "__main__":

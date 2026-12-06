@@ -25,7 +25,6 @@ run is, to experiments/options/<campaign>/.
 """
 
 import argparse
-import tomllib
 from pathlib import Path
 
 import numpy as np
@@ -64,27 +63,15 @@ COMPARISON_COLUMNS = [
 
 
 def locate_policy_runs(campaign_path: Path, outputs: Path) -> pd.DataFrame:
-    """One row per policy run: its description in runs.csv, its inputs in the TOML, and its EASY run.
+    """One row per policy run: its row of helpers.read_campaign_runs, delay limit in hours, curve and EASY run.
 
     Example: locate_policy_runs(Path("experiments/ccgrid27.toml"), Path("analysis/outputs/ccgrid27")).
     """
-    described = read_run_descriptions(campaign_path)
-    experiments = tomllib.loads(campaign_path.read_text())["experiment"]
-    inputs = pd.DataFrame(experiments)[["name", "platform", "environmental_trace"]]
-    runs = described.merge(inputs, on="name", validate="one_to_one")
-    if len(runs) != len(described):
-        raise ValueError(f"runs.csv describes runs that {campaign_path} does not list")
+    runs = helpers.read_campaign_runs(campaign_path)
+    runs["delay_limit_h"] = pd.to_numeric(runs.delay_limit_s.replace("", np.nan)) / 3600
+    runs["curve"] = runs.apply(name_policy_curve, axis=1)
     runs["folder"] = [outputs / name for name in runs.name]
     return attach_easy_runs(runs)
-
-
-def read_run_descriptions(campaign_path: Path) -> pd.DataFrame:
-    """runs.csv of a campaign, with each run's delay limit in hours and the name of its policy curve."""
-    path = campaign_path.parent / "options" / campaign_path.stem / "runs.csv"
-    described = pd.read_csv(path, dtype=str, keep_default_na=False)
-    described["delay_limit_h"] = pd.to_numeric(described.delay_limit_s.replace("", np.nan)) / 3600
-    described["curve"] = described.apply(name_policy_curve, axis=1)
-    return described
 
 
 def name_policy_curve(run: pd.Series) -> str:
@@ -206,14 +193,18 @@ def measure_footprint(easy: pd.DataFrame, policy: pd.DataFrame, machine: dict, n
 def select_ceiling_curve(ceiling: pd.DataFrame, run: pd.Series, signal_name: str) -> pd.DataFrame:
     """The rows of t3_capacity.csv for the run's window, workload and signal, on the grid intensities.
 
-    T3 names workloads with underscores (ladder_results.WORKLOAD_NAMES).
+    Empty for a workload T3 does not cover, such as Trinity. Refuses a covered
+    workload without a curve in this window and signal, a table from another campaign.
     """
-    return ceiling.loc[
+    curve = ceiling.loc[
         (ceiling.intensity_trace == f"{run.zone}_{run.window}")
         & (ceiling.facility == "grid")
         & (ceiling.signal == signal_name)
-        & (ceiling.workload == run.workload.replace("-", "_"))
+        & (ceiling.workload == run.workload)
     ]
+    if curve.empty and run.workload in set(ceiling.workload):
+        raise ValueError(f"T3 has no {signal_name} curve for {run.workload} in {run.zone}_{run.window}")
+    return curve
 
 
 def measure_ceiling(easy, policy, hourly_signal: dict, curve: pd.DataFrame, delay_h: float) -> dict:
