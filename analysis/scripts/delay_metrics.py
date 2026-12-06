@@ -13,10 +13,6 @@ The area-weighted response time change (ΔWRT) splits in two parts:
 - queue: the rest, the delay that holding some jobs passed on to the others.
   It is negative when the others started earlier than under EASY.
 
-The noise floor says how large a change must be to count: EASY runs on copies of
-the workload with submissions moved by a few seconds already differ by that much
-(experiments/prepare_noise_floor.py).
-
 Example, for one policy run and its EASY run:
 
     paired = pair_jobs_with_easy(easy_jobs, policy_jobs)
@@ -33,9 +29,6 @@ import pandas as pd
 SECONDS_PER_HOUR = 3600.0
 # Batsim exports times with microsecond rounding.
 TIME_TOLERANCE_SECONDS = 2e-6
-# The noise floor is this quantile of |change| over the perturbed EASY copies,
-# like a one-sided 5% test, without assuming a distribution.
-NOISE_QUANTILE = 0.95
 
 
 # --- Pairing the two schedules ------------------------------------------------
@@ -217,17 +210,3 @@ def split_delay_into_hold_and_queue(paired: pd.DataFrame, hold_h: pd.Series) -> 
     weighted_hold_h = compute_weighted_delay_h(paired, hold_h)
     return {"delay_h": delay_h, "hold_h": weighted_hold_h, "queue_h": delay_h - weighted_hold_h}
 
-
-# --- What counts as noise -----------------------------------------------------
-
-
-def compute_noise_floor(deltas: list[float], quantile: float = NOISE_QUANTILE) -> float:
-    """The change that equivalent EASY runs already show, from the noise-floor campaign.
-
-    deltas holds one change per perturbed copy of a workload against its
-    unperturbed EASY run, such as the change of weighted_response_seconds
-    from helpers.performance, or a footprint change. The floor is a high quantile of their absolute values. A
-    policy's change below it cannot be told apart from what moving submissions
-    by a few seconds already does.
-    """
-    return float(np.quantile(np.abs(deltas), quantile))

@@ -14,4 +14,3 @@ analysis/outputs/
 workloads/resampling/artifacts/
 .ruff_cache/
 .ipynb_checkpoints/
-workloads/noise-floor/
