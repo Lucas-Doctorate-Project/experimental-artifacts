@@ -93,21 +93,21 @@ class CurveTest(unittest.TestCase):
 
 
 class ExchangeRateTest(unittest.TestCase):
-    def test_average_rate_needs_a_delay_above_the_floor(self):
-        self.assertAlmostEqual(fm.compute_average_exchange_rate(1.0, 2.0, min_delay_h=0.1), 0.5)
-        self.assertTrue(np.isnan(fm.compute_average_exchange_rate(0.5, 0.01, min_delay_h=0.1)))
-        self.assertTrue(np.isnan(fm.compute_average_exchange_rate(0.5, 0.0, min_delay_h=0.0)))
+    def test_average_rate_needs_some_delay(self):
+        self.assertAlmostEqual(fm.compute_average_exchange_rate(1.0, 2.0), 0.5)
+        self.assertTrue(np.isnan(fm.compute_average_exchange_rate(0.5, 0.0)))
+        self.assertTrue(np.isnan(fm.compute_average_exchange_rate(0.5, -0.1)))
 
     def test_marginal_rates_fall_on_a_concave_curve(self):
         curve = fm.build_policy_curve(make_policy_points())
-        rates = fm.compute_marginal_exchange_rates(curve, min_delay_h=0.1)
+        rates = fm.compute_marginal_exchange_rates(curve)
 
         self.assertTrue(np.isnan(rates[0]))
         np.testing.assert_allclose(rates[1:], [1.0 / 2, 0.6 / 3, 0.3 / 6])
 
-    def test_marginal_rate_of_a_step_below_the_floor_is_nan(self):
-        curve = pd.DataFrame({"delay_h": [0.0, 2.0, 2.05], "saving_pct": [0.0, 1.0, 1.2]})
-        rates = fm.compute_marginal_exchange_rates(curve, min_delay_h=0.1)
+    def test_marginal_rate_of_a_step_without_delay_is_nan(self):
+        curve = pd.DataFrame({"delay_h": [0.0, 2.0, 2.0], "saving_pct": [0.0, 1.0, 1.2]})
+        rates = fm.compute_marginal_exchange_rates(curve)
 
         self.assertTrue(np.isnan(rates[2]))
 

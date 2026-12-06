@@ -16,7 +16,7 @@ Example, for the runs of one policy in one case:
 
     curve = build_policy_curve(points)  # columns delay_h and saving_pct
     compare_at_equal_delay(curve, other_policy_points)
-    compute_marginal_exchange_rates(curve, min_delay_h=noise_floor_h)
+    compute_marginal_exchange_rates(curve)
 """
 
 import sys
@@ -75,27 +75,26 @@ def compare_at_equal_delay(reference: pd.DataFrame, points: pd.DataFrame) -> pd.
 # --- Exchange rates -----------------------------------------------------------
 
 
-def compute_average_exchange_rate(saving_pct: float, delay_h: float, min_delay_h: float) -> float:
-    """Saving per hour of ΔWRT from EASY, in pp per hour.
+def compute_average_exchange_rate(saving_pct: float, delay_h: float) -> float:
+    """Saving per hour of ΔWRT from EASY, in pp per hour. NaN when the run cost no delay.
 
-    NaN when delay_h is below min_delay_h, the noise floor of ΔWRT, where the
-    ratio would divide noise by noise.
+    Near zero ΔWRT the ratio grows without meaning, so read it next to delay_h.
     """
-    if delay_h < min_delay_h or delay_h <= 0:
+    if delay_h <= 0:
         return np.nan
     return saving_pct / delay_h
 
 
-def compute_marginal_exchange_rates(curve: pd.DataFrame, min_delay_h: float) -> pd.Series:
+def compute_marginal_exchange_rates(curve: pd.DataFrame) -> pd.Series:
     """Saving gained per extra hour of ΔWRT from each point of a curve to the next, in pp per hour.
 
     One value per point, for the step from the previous point to it. NaN for
-    the first point and for steps shorter than min_delay_h. On a concave curve
-    the rates fall: each extra hour of delay buys less saving.
+    the first point and for steps that add no delay. On a concave curve the
+    rates fall: each extra hour of delay buys less saving.
     """
     step_saving = curve.saving_pct.diff()
     step_delay = curve.delay_h.diff()
-    return (step_saving / step_delay).where((step_delay >= min_delay_h) & (step_delay > 0))
+    return (step_saving / step_delay).where(step_delay > 0)
 
 
 # --- Fraction of the ceiling --------------------------------------------------

@@ -42,8 +42,6 @@ HORIZON_SECONDS = 37 * 86400
 TOTAL_KEYS = {"carbon": "carbon_g", "water": "water_l"}
 # The delay limits of the policies (decision 6 of the metrics plan).
 THRESHOLDS_H = (6, 12, 24)
-# Provisional until the noise-floor campaign measures the ΔWRT floor (decision 5).
-DEFAULT_MIN_DELAY_H = 0.1
 DECISION_READERS = {"CATS": dm.read_cats_admissions_from_log, "EASY-CR": dm.read_window_decisions_from_log}
 CASE_KEYS = ["workload", "zone", "window"]
 CURVE_KEYS = [*CASE_KEYS, "signal", "curve"]
@@ -241,22 +239,20 @@ def check_ceiling_matches_easy(curve: pd.DataFrame, easy: pd.DataFrame, hourly_s
 # --- Rates and comparisons, from the runs of each case ------------------------
 
 
-def add_exchange_rates(metrics: pd.DataFrame, min_delay_h: float) -> pd.DataFrame:
+def add_exchange_rates(metrics: pd.DataFrame) -> pd.DataFrame:
     """metrics with each run's average exchange rate and the marginal rate of the step of its curve ending at it."""
     average = [
-        fm.compute_average_exchange_rate(saving, delay_h, min_delay_h)
+        fm.compute_average_exchange_rate(saving, delay_h)
         for saving, delay_h in zip(metrics.saving_pct, metrics.delta_wrt_h)
     ]
-    marginal = pd.concat(
-        [compute_curve_marginal_rates(runs, min_delay_h) for _, runs in metrics.groupby(CURVE_KEYS)]
-    )
+    marginal = pd.concat([compute_curve_marginal_rates(runs) for _, runs in metrics.groupby(CURVE_KEYS)])
     return metrics.assign(average_rate_pp_per_h=average, marginal_rate_pp_per_h=marginal)
 
 
-def compute_curve_marginal_rates(runs: pd.DataFrame, min_delay_h: float) -> pd.Series:
+def compute_curve_marginal_rates(runs: pd.DataFrame) -> pd.Series:
     """Marginal rate of each run of one curve, indexed like runs."""
     curve = fm.build_policy_curve(as_curve_points(runs).assign(row=runs.index))
-    rates = fm.compute_marginal_exchange_rates(curve, min_delay_h)
+    rates = fm.compute_marginal_exchange_rates(curve)
     is_run = curve.row.notna()  # the curve's first point is EASY
     return pd.Series(rates[is_run].to_numpy(), index=curve.row[is_run].astype(int).to_numpy())
 
@@ -295,12 +291,6 @@ def parse_arguments() -> argparse.Namespace:
     parser.add_argument("outputs", type=Path, help="the folder with one subfolder per run")
     parser.add_argument("output_dir", type=Path, help="a new directory for runs.csv and comparisons.csv")
     parser.add_argument("--ceiling", type=Path, help="t3_capacity.csv computed from this campaign's EASY runs")
-    parser.add_argument(
-        "--min-delay-h",
-        type=float,
-        default=DEFAULT_MIN_DELAY_H,
-        help="ΔWRT below which exchange rates are NaN, the noise floor (default %(default)s, provisional)",
-    )
     return parser.parse_args()
 
 
@@ -308,7 +298,7 @@ def main() -> None:
     args = parse_arguments()
     runs = locate_policy_runs(args.campaign, args.outputs)
     ceiling = pd.read_csv(args.ceiling) if args.ceiling else None
-    metrics = add_exchange_rates(compute_run_metrics(runs, ceiling), args.min_delay_h)
+    metrics = add_exchange_rates(compute_run_metrics(runs, ceiling))
     write_tables(metrics, compute_case_comparisons(metrics), args.output_dir)
 
 

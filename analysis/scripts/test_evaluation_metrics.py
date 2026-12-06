@@ -43,7 +43,7 @@ class CurveNameTest(unittest.TestCase):
 
 class ExchangeRateTableTest(unittest.TestCase):
     def test_each_run_gets_the_rates_of_its_own_curve(self):
-        rated = em.add_exchange_rates(make_metrics(), min_delay_h=0.1).set_index("name")
+        rated = em.add_exchange_rates(make_metrics()).set_index("name")
 
         np.testing.assert_allclose(
             rated.loc[["cr_h06", "cr_h12", "cr_h24", "cats_h06"], "marginal_rate_pp_per_h"],
