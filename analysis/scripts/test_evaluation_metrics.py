@@ -15,6 +15,12 @@ import numpy as np
 import pandas as pd
 
 import evaluation_metrics as em
+import helpers
+
+HOUR = 3600.0
+# For the context saving: intensity 10 except 4 from 3 h to 5 h, on a 2-node machine.
+MACHINE = {"busy_w": 110.0, "idle_w": 10.0, "nodes": 2}
+SIGNAL = helpers.build_step_signal(np.arange(24) * 900.0, np.repeat([10.0, 10, 10, 4, 4, 10], 4))
 
 
 def make_metrics() -> pd.DataFrame:
@@ -61,6 +67,42 @@ class ComparisonTableTest(unittest.TestCase):
         self.assertAlmostEqual(comparisons.loc[("cats_h06", "EASY-CR"), "gap_pp"], 0.3)
         # EASY-CR at 2 h and beyond lies past the end of the CATS curve.
         self.assertTrue(np.isnan(comparisons.loc[("cr_h06", "CATS"), "gap_pp"]))
+
+
+class ContextSavingTest(unittest.TestCase):
+    """Context job X and replay jobs A, B, C, 1 node each, on MACHINE under SIGNAL."""
+
+    def make_schedule(self, starts_h: list[float]) -> pd.DataFrame:
+        jobs = pd.DataFrame(
+            {
+                "job_id": ["ctx_X", "A", "B", "C"],
+                "requested_number_of_resources": 1,
+                "starting_time": np.array(starts_h) * HOUR,
+                "execution_time": [HOUR, 2 * HOUR, 2 * HOUR, HOUR],
+            }
+        )
+        return jobs.assign(finish_time=jobs.starting_time + jobs.execution_time, is_context=[True, False, False, False])
+
+    def measure(self, policy_starts_h: list[float]) -> tuple[float, float]:
+        """saving_pct and the context jobs' part of it, against EASY at X 0 h, A 0 h, B 1 h, C 3 h."""
+        easy, policy = self.make_schedule([0.0, 0.0, 1.0, 3.0]), self.make_schedule(policy_starts_h)
+        signals = {"carbon": SIGNAL}
+        easy_total = helpers.physical_totals(easy, MACHINE, signals, 6 * HOUR)["carbon_g"]
+        policy_total = helpers.physical_totals(policy, MACHINE, signals, 6 * HOUR)["carbon_g"]
+        context = em.compute_context_saving_pct(easy, policy, MACHINE, SIGNAL, easy_total)
+        return 100 * (1 - policy_total / easy_total), context
+
+    def test_moving_only_a_context_job_is_all_context_saving(self):
+        saving, context = self.measure([3.0, 0.0, 1.0, 3.0])
+
+        self.assertGreater(saving, 0)
+        self.assertAlmostEqual(context, saving)
+
+    def test_moving_only_replay_jobs_leaves_no_context_saving(self):
+        saving, context = self.measure([0.0, 0.0, 3.0, 2.0])
+
+        self.assertGreater(saving, 0)
+        self.assertEqual(context, 0.0)
 
 
 if __name__ == "__main__":

@@ -121,24 +121,29 @@ def compute_busy_weighted_intensity(jobs: pd.DataFrame, signal: dict) -> float:
     return float(exposure / (nodes @ replay.execution_time.to_numpy()))
 
 
-def check_context_jobs_in_place(easy: pd.DataFrame, policy: pd.DataFrame) -> None:
-    """Refuse a policy run that started a context job at another time than EASY did.
+def compute_context_moved_area_share(easy: pd.DataFrame, policy: pd.DataFrame) -> float:
+    """Share of the context jobs' area that the policy started at another time than EASY did.
 
-    T3's LP keeps the context jobs where EASY ran them. A policy that moved them
-    ran a schedule outside the LP's set, and its fraction of the ceiling would
-    compare different things.
+    T3's LP keeps the context jobs where EASY ran them. Marked "deferrable":
+    false in the workload, no policy delays them on purpose, but nodes held for
+    a displaced job or a different queue can still move them. Above 0, the
+    policy ran a schedule outside the LP's set, so read its fraction of the
+    ceiling as approximate. The reduction on T3's base leaves the context jobs
+    out, and their part of the footprint saving is measured on its own.
     """
-    easy_starts = easy.loc[easy.is_context].set_index("job_id").starting_time.sort_index()
-    policy_starts = policy.loc[policy.is_context].set_index("job_id").starting_time.sort_index()
-    if not easy_starts.index.equals(policy_starts.index) or not np.allclose(
-        easy_starts, policy_starts, rtol=0, atol=TIME_TOLERANCE_SECONDS
-    ):
-        raise ValueError("the policy moved context jobs, which T3 keeps where EASY ran them")
+    easy_context = easy.loc[easy.is_context].set_index("job_id").sort_index()
+    policy_context = policy.loc[policy.is_context].set_index("job_id").sort_index()
+    if not easy_context.index.equals(policy_context.index):
+        raise ValueError("EASY and the policy ran different context jobs")
+    moved = ~np.isclose(
+        easy_context.starting_time, policy_context.starting_time, rtol=0, atol=TIME_TOLERANCE_SECONDS
+    )
+    area = easy_context.requested_number_of_resources * easy_context.execution_time
+    return float(area[moved].sum() / area.sum())
 
 
 def compute_reduction_on_ceiling_base(easy: pd.DataFrame, policy: pd.DataFrame, hourly_signal: dict) -> float:
     """The policy's cut of the busy-weighted intensity against EASY, as a fraction, the measure of T3."""
-    check_context_jobs_in_place(easy, policy)
     policy_intensity = compute_busy_weighted_intensity(policy, hourly_signal)
     return 1 - policy_intensity / compute_busy_weighted_intensity(easy, hourly_signal)
 

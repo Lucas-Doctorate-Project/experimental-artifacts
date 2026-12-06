@@ -4,9 +4,10 @@ Writes two tables to a new directory:
 
 - runs.csv, one row per policy run and footprint signal (carbon, water): the
   delay the run cost (ΔWRT, its held and queue parts, the area with extra
-  delay above 6, 12 and 24 h, bounded slowdown), the footprint it saved (total
-  and by time scale), its exchange rates and, with --ceiling, the fraction of
-  T3 it captured at its own ΔWRT;
+  delay above 6, 12 and 24 h, bounded slowdown), the footprint it saved (total,
+  by time scale and the context jobs' part), its exchange rates, the share of
+  the context jobs' area it moved and, with --ceiling, the fraction of T3 it
+  captured at its own ΔWRT;
 - comparisons.csv, one row per policy run and other policy curve of the same
   case and signal, with the gap to that curve at the run's ΔWRT.
 
@@ -137,6 +138,7 @@ def measure_run(run, easy, policy, machine, signals, ceiling) -> list[dict]:
     """The rows of one policy run, one per footprint signal. The delay is the same in both."""
     description = run[DESCRIPTION_COLUMNS].to_dict()
     delay = measure_delay(easy, policy, read_held_jobs(run))
+    delay["context_moved_area_share"] = fm.compute_context_moved_area_share(easy, policy)
     rows = []
     for name, prepared in signals.items():
         footprint = measure_footprint(easy, policy, machine, name, prepared)
@@ -179,7 +181,7 @@ def measure_delay(easy: pd.DataFrame, policy: pd.DataFrame, held: pd.DataFrame |
 
 
 def measure_footprint(easy: pd.DataFrame, policy: pd.DataFrame, machine: dict, name: str, prepared: dict) -> dict:
-    """Footprint saving of a policy run against EASY, total and by time scale, in % of the EASY footprint."""
+    """Footprint saving of a policy run against EASY, total, by time scale and the context jobs' part, in % of the EASY footprint."""
     signals = {name: prepared["signal"]}
     easy_total = helpers.physical_totals(easy, machine, signals, HORIZON_SECONDS)[TOTAL_KEYS[name]]
     policy_total = helpers.physical_totals(policy, machine, signals, HORIZON_SECONDS)[TOTAL_KEYS[name]]
@@ -187,7 +189,22 @@ def measure_footprint(easy: pd.DataFrame, policy: pd.DataFrame, machine: dict, n
     return {
         "saving_pct": 100 * (1 - policy_total / easy_total),
         **{f"saving_{scale}_pct": saving for scale, saving in by_scale.items()},
+        "context_saving_pct": compute_context_saving_pct(easy, policy, machine, prepared["signal"], easy_total),
     }
+
+
+def compute_context_saving_pct(easy, policy, machine: dict, signal: dict, easy_total: float) -> float:
+    """The part of the saving that came from moving context jobs, in % of the EASY footprint.
+
+    Idle power is the same in both runs, so the saving is the sum of each job's
+    emission change (helpers.emission_change), and saving_pct minus this part is
+    the saving of the replay jobs alone. It does not undo what moving the
+    context jobs did to the replay jobs, which ran on the nodes they left.
+    """
+    if not easy.job_id.equals(policy.job_id):
+        raise ValueError("EASY and the policy list different jobs, or in a different order")
+    change = helpers.emission_change(easy, policy, machine, signal)
+    return float(-100 * change[easy.is_context.to_numpy()].sum() / easy_total)
 
 
 def select_ceiling_curve(ceiling: pd.DataFrame, run: pd.Series, signal_name: str) -> pd.DataFrame:

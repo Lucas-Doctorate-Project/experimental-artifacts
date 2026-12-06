@@ -133,13 +133,18 @@ class CeilingBaseTest(unittest.TestCase):
         # Policy: A 20, B 4 + 4, C 10, so 38 over 5 node-hours against 44 for EASY.
         self.assertAlmostEqual(fm.compute_reduction_on_ceiling_base(easy, policy, hourly_signal), 1 - 38 / 44)
 
-    def test_refuses_a_policy_that_moved_a_context_job(self):
+    def test_measures_the_context_area_the_policy_moved(self):
         easy = make_schedule([0.0, 0.0, 1.0, 3.0])
-        policy = make_schedule([3.0, 0.0, 1.0, 2.0])
+
+        self.assertEqual(fm.compute_context_moved_area_share(easy, make_schedule([0.0, 0.0, 3.0, 2.0])), 0.0)
+        self.assertEqual(fm.compute_context_moved_area_share(easy, make_schedule([3.0, 0.0, 1.0, 2.0])), 1.0)
+
+    def test_reduction_leaves_context_jobs_out(self):
+        easy = make_schedule([0.0, 0.0, 1.0, 3.0])
+        moved_context = make_schedule([3.0, 0.0, 1.0, 3.0])  # only X moves, into the clean hours
         hourly_signal = fm.average_signal_by_hour(make_quarter_hour_signal(self.HOURLY))
 
-        with self.assertRaises(ValueError):
-            fm.compute_reduction_on_ceiling_base(easy, policy, hourly_signal)
+        self.assertAlmostEqual(fm.compute_reduction_on_ceiling_base(easy, moved_context, hourly_signal), 0.0)
 
 
 class CeilingFractionTest(unittest.TestCase):
