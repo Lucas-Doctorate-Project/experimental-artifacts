@@ -141,6 +141,50 @@ def read_window_decisions(folder: Path) -> pd.DataFrame:
     return pd.DataFrame.from_dict(last_choice, orient="index", columns=["decided", "begin"])
 
 
+def read_log_messages(folder: Path, marker: str) -> list[str]:
+    """Every message of the run's batsched.log that holds marker, from the marker to the end of its line.
+
+    batsched logs through loguru, which writes date, uptime, thread and source
+    before each message, so a message is found by the text it starts with.
+    Refuses a log without any, which a run with the decision log turned off or
+    a quieter verbosity would give.
+    """
+    path = folder / "batsched.log"
+    with path.open() as lines:
+        messages = [line[line.index(marker) :].rstrip("\n") for line in lines if marker in line]
+    if not messages:
+        raise ValueError(f"{path} has no {marker!r} messages")
+    return messages
+
+
+def read_cats_admissions_from_log(folder: Path) -> pd.DataFrame:
+    """The table of read_cats_admissions, from the batsched.log of the ccgrid27 binary (batsched 3d61d14).
+
+    That binary writes no admissions.tsv. CATS logs one message per arriving
+    job instead, "cats_admission <job> <submission> <eligible>".
+    """
+    admitted = {}
+    for message in read_log_messages(folder, "cats_admission "):
+        _, job, submission, eligible = message.split()
+        admitted[job.split("!", 1)[1]] = (float(submission), float(eligible))
+    return pd.DataFrame.from_dict(admitted, orient="index", columns=["decided", "begin"])
+
+
+def read_window_decisions_from_log(folder: Path) -> pd.DataFrame:
+    """The table of read_window_decisions, from the batsched.log of the ccgrid27 binary (batsched 3d61d14).
+
+    That binary writes no decisions.txt. With green_window_scheduling_debug, the
+    pricing logs one JSON record per window search instead, with the search
+    date, when the job fits and could start, and the chosen begin. A job
+    searched more than once keeps its last choice, as in read_window_decisions.
+    """
+    last_choice = {}
+    for message in read_log_messages(folder, '{"event":"green_window_selected"'):
+        choice = json.loads(message)
+        last_choice[choice["job"].split("!", 1)[1]] = (choice["date"], choice["begin"])
+    return pd.DataFrame.from_dict(last_choice, orient="index", columns=["decided", "begin"])
+
+
 def select_held_jobs(decisions: pd.DataFrame) -> pd.DataFrame:
     """The decided jobs whose chosen start is later than the date they could have started."""
     return decisions.loc[decisions.begin > decisions.decided + TIME_TOLERANCE_SECONDS]

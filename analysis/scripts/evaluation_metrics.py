@@ -44,7 +44,7 @@ TOTAL_KEYS = {"carbon": "carbon_g", "water": "water_l"}
 THRESHOLDS_H = (6, 12, 24)
 # Provisional until the noise-floor campaign measures the ΔWRT floor (decision 5).
 DEFAULT_MIN_DELAY_H = 0.1
-DECISION_READERS = {"CATS": dm.read_cats_admissions, "EASY-CR": dm.read_window_decisions}
+DECISION_READERS = {"CATS": dm.read_cats_admissions_from_log, "EASY-CR": dm.read_window_decisions_from_log}
 CASE_KEYS = ["workload", "zone", "window"]
 CURVE_KEYS = [*CASE_KEYS, "signal", "curve"]
 DESCRIPTION_COLUMNS = [

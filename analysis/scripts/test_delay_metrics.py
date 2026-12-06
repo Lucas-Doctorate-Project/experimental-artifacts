@@ -164,6 +164,35 @@ class DecisionReaderTest(unittest.TestCase):
         self.assertEqual(decisions.loc["A"].tolist(), [1800.0, 7200.0])
         self.assertEqual(dm.select_held_jobs(decisions).index.tolist(), ["A"])
 
+    # The loguru preamble is illustrative. The readers only look for the message.
+    def write_log(self, *messages):
+        preamble = "2026-12-06 10:00:00.000 (   0.001s) [main thread     ]    algo.cpp:1     INFO| "
+        (self.folder / "batsched.log").write_text("".join(preamble + m + "\n" for m in messages))
+
+    def test_reads_cats_admissions_from_the_log(self):
+        self.write_log("cats_admission w0!A 0 7200", "an unrelated message", "cats_admission w0!B 100 100")
+        held = dm.select_held_jobs(dm.read_cats_admissions_from_log(self.folder))
+
+        self.assertEqual(held.index.tolist(), ["A"])
+        self.assertEqual(held.loc["A"].tolist(), [0.0, 7200.0])
+
+    def test_reads_the_last_window_choice_from_the_log(self):
+        self.write_log(
+            '{"event":"green_window_selected","job":"w0!A","date":0,"t0":0,"begin":3600}',
+            '{"event":"green_window_selected","job":"w0!A","date":1800,"t0":0,"begin":7200}',
+            '{"event":"green_window_selected","job":"w0!B","date":1800,"t0":1800,"begin":1800}',
+        )
+        decisions = dm.read_window_decisions_from_log(self.folder)
+
+        self.assertEqual(decisions.loc["A"].tolist(), [1800.0, 7200.0])
+        self.assertEqual(dm.select_held_jobs(decisions).index.tolist(), ["A"])
+
+    def test_refuses_a_log_without_decisions(self):
+        self.write_log("an unrelated message")
+
+        with self.assertRaises(ValueError):
+            dm.read_window_decisions_from_log(self.folder)
+
 
 if __name__ == "__main__":
     unittest.main()
