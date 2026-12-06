@@ -2,7 +2,7 @@
 
 Applies the conversion of notebooks/mustang.ipynb and notebooks/trinity.ipynb (trace
 hygiene, requested times raised to the actual run time, context jobs at time zero) with
-two changes:
+three changes:
 
 - Each extract starts at Monday 00:00 America/Denver, as the intensity windows start at
   Monday 00:00 local time. The notebooks started extracts at Monday 00:00 UTC, which put
@@ -10,6 +10,9 @@ two changes:
 - Job IDs sort as text in the intended queue order, because Batsched breaks ties between
   equal submission times by comparing IDs as text. With the notebooks' IDs, every
   ctx_queued job came before every ctx_run job and ctx_queued10 before ctx_queued2.
+- Context jobs are marked "deferrable": false, so Batsched's environmental policies never
+  delay them on purpose. They rebuild the machine state at the extract start and are not
+  part of the measured work.
 
 The extracts keep the weeks the notebooks selected, and trinity_stress is not rebuilt.
 sources/trinity.csv is the raw Moab log; renaming four columns gives the formatted schema
@@ -119,7 +122,7 @@ def ordered_ids(kind, i, count):
 
 
 def build_workload(ran, machine, t0, t1, make_id, sort_kind, limits=None):
-    """Batsim workload for [t0, t1): context jobs at time zero, then replay jobs.
+    """Batsim workload for [t0, t1): non-deferrable context jobs at time zero, then replay jobs.
 
     If `limits` is a list, each job's requested-time limit in the trace and its full
     run time are appended to it, to find the jobs whose requested time was raised.
@@ -129,7 +132,7 @@ def build_workload(ran, machine, t0, t1, make_id, sort_kind, limits=None):
     replay = ran[(ran["submit_time"] >= t0) & (ran["submit_time"] < t1)]
     jobs, profiles = [], {}
 
-    def add(job_id, subtime, res, runtime_sec, walltime_sec, row):
+    def add(job_id, subtime, res, runtime_sec, walltime_sec, row, deferrable=True):
         if limits is not None:
             limits.append({"job_id": job_id, "limit_s": row.limit_sec,
                            "runtime_s": row.runtime_sec, "nodes": int(res)})
@@ -149,17 +152,19 @@ def build_workload(ran, machine, t0, t1, make_id, sort_kind, limits=None):
                 "profile": job_id,
             }
         )
+        if not deferrable:
+            jobs[-1]["deferrable"] = False
 
     rows = running.sort_values("start_time", kind=sort_kind)
     for i, row in enumerate(rows.itertuples(), start=1):
         elapsed = (t0 - row.start_time).total_seconds()
         remaining = max((row.end_time - t0).total_seconds(), 1.0)
         add(make_id("run", i, len(rows)), 0.0, row.node_count, remaining,
-            row.walltime_sec - elapsed, row)
+            row.walltime_sec - elapsed, row, deferrable=False)
     rows = waiting.sort_values("submit_time", kind=sort_kind)
     for i, row in enumerate(rows.itertuples(), start=1):
         add(make_id("queued", i, len(rows)), 0.0, row.node_count, row.runtime_sec,
-            row.walltime_sec, row)
+            row.walltime_sec, row, deferrable=False)
     rows = replay.sort_values("submit_time", kind=sort_kind)
     for i, row in enumerate(rows.itertuples(), start=1):
         add(make_id("replay", i, len(rows)), (row.submit_time - t0).total_seconds(),
@@ -226,6 +231,8 @@ def check_originals(traces):
             traces[extract.machine.name], extract.machine, t0, t0 + WINDOW,
             notebook_ids, "quicksort",
         )
+        for job in rebuilt["jobs"]:
+            job.pop("deferrable", None)  # the notebooks predate the field
         path = WORKLOADS / "original" / extract.original
         original = json.loads(path.read_text())
         if extract.machine is TRINITY and tie_groups(rebuilt) == tie_groups(original):

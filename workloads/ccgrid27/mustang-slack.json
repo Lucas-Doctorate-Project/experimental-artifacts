@@ -6,497 +6,568 @@
       "subtime": 0.0,
       "res": 50,
       "walltime": 17950,
-      "profile": "ctx_1run_0001"
+      "profile": "ctx_1run_0001",
+      "deferrable": false
     },
     {
       "id": "ctx_1run_0002",
       "subtime": 0.0,
       "res": 5,
       "walltime": 21132,
-      "profile": "ctx_1run_0002"
+      "profile": "ctx_1run_0002",
+      "deferrable": false
     },
     {
       "id": "ctx_1run_0003",
       "subtime": 0.0,
       "res": 128,
       "walltime": 24260,
-      "profile": "ctx_1run_0003"
+      "profile": "ctx_1run_0003",
+      "deferrable": false
     },
     {
       "id": "ctx_1run_0004",
       "subtime": 0.0,
       "res": 56,
       "walltime": 24261,
-      "profile": "ctx_1run_0004"
+      "profile": "ctx_1run_0004",
+      "deferrable": false
     },
     {
       "id": "ctx_1run_0005",
       "subtime": 0.0,
       "res": 5,
       "walltime": 6253,
-      "profile": "ctx_1run_0005"
+      "profile": "ctx_1run_0005",
+      "deferrable": false
     },
     {
       "id": "ctx_1run_0006",
       "subtime": 0.0,
       "res": 5,
       "walltime": 6343,
-      "profile": "ctx_1run_0006"
+      "profile": "ctx_1run_0006",
+      "deferrable": false
     },
     {
       "id": "ctx_1run_0007",
       "subtime": 0.0,
       "res": 1,
       "walltime": 11220,
-      "profile": "ctx_1run_0007"
+      "profile": "ctx_1run_0007",
+      "deferrable": false
     },
     {
       "id": "ctx_1run_0008",
       "subtime": 0.0,
       "res": 5,
       "walltime": 11830,
-      "profile": "ctx_1run_0008"
+      "profile": "ctx_1run_0008",
+      "deferrable": false
     },
     {
       "id": "ctx_1run_0009",
       "subtime": 0.0,
       "res": 20,
       "walltime": 3619,
-      "profile": "ctx_1run_0009"
+      "profile": "ctx_1run_0009",
+      "deferrable": false
     },
     {
       "id": "ctx_1run_0010",
       "subtime": 0.0,
       "res": 5,
       "walltime": 14924,
-      "profile": "ctx_1run_0010"
+      "profile": "ctx_1run_0010",
+      "deferrable": false
     },
     {
       "id": "ctx_1run_0011",
       "subtime": 0.0,
       "res": 5,
       "walltime": 43894,
-      "profile": "ctx_1run_0011"
+      "profile": "ctx_1run_0011",
+      "deferrable": false
     },
     {
       "id": "ctx_1run_0012",
       "subtime": 0.0,
       "res": 67,
       "walltime": 3531,
-      "profile": "ctx_1run_0012"
+      "profile": "ctx_1run_0012",
+      "deferrable": false
     },
     {
       "id": "ctx_1run_0013",
       "subtime": 0.0,
       "res": 20,
       "walltime": 3226,
-      "profile": "ctx_1run_0013"
+      "profile": "ctx_1run_0013",
+      "deferrable": false
     },
     {
       "id": "ctx_1run_0014",
       "subtime": 0.0,
       "res": 20,
       "walltime": 3249,
-      "profile": "ctx_1run_0014"
+      "profile": "ctx_1run_0014",
+      "deferrable": false
     },
     {
       "id": "ctx_1run_0015",
       "subtime": 0.0,
       "res": 20,
       "walltime": 3273,
-      "profile": "ctx_1run_0015"
+      "profile": "ctx_1run_0015",
+      "deferrable": false
     },
     {
       "id": "ctx_1run_0016",
       "subtime": 0.0,
       "res": 256,
       "walltime": 48510,
-      "profile": "ctx_1run_0016"
+      "profile": "ctx_1run_0016",
+      "deferrable": false
     },
     {
       "id": "ctx_1run_0017",
       "subtime": 0.0,
       "res": 4,
       "walltime": 49430,
-      "profile": "ctx_1run_0017"
+      "profile": "ctx_1run_0017",
+      "deferrable": false
     },
     {
       "id": "ctx_1run_0018",
       "subtime": 0.0,
       "res": 200,
       "walltime": 2915,
-      "profile": "ctx_1run_0018"
+      "profile": "ctx_1run_0018",
+      "deferrable": false
     },
     {
       "id": "ctx_1run_0019",
       "subtime": 0.0,
       "res": 300,
       "walltime": 3516,
-      "profile": "ctx_1run_0019"
+      "profile": "ctx_1run_0019",
+      "deferrable": false
     },
     {
       "id": "ctx_1run_0020",
       "subtime": 0.0,
       "res": 1,
       "walltime": 27442,
-      "profile": "ctx_1run_0020"
+      "profile": "ctx_1run_0020",
+      "deferrable": false
     },
     {
       "id": "ctx_1run_0021",
       "subtime": 0.0,
       "res": 22,
       "walltime": 56279,
-      "profile": "ctx_1run_0021"
+      "profile": "ctx_1run_0021",
+      "deferrable": false
     },
     {
       "id": "ctx_2queued_0001",
       "subtime": 0.0,
       "res": 128,
       "walltime": 57600,
-      "profile": "ctx_2queued_0001"
+      "profile": "ctx_2queued_0001",
+      "deferrable": false
     },
     {
       "id": "ctx_2queued_0002",
       "subtime": 0.0,
       "res": 128,
       "walltime": 57600,
-      "profile": "ctx_2queued_0002"
+      "profile": "ctx_2queued_0002",
+      "deferrable": false
     },
     {
       "id": "ctx_2queued_0003",
       "subtime": 0.0,
       "res": 128,
       "walltime": 57600,
-      "profile": "ctx_2queued_0003"
+      "profile": "ctx_2queued_0003",
+      "deferrable": false
     },
     {
       "id": "ctx_2queued_0004",
       "subtime": 0.0,
       "res": 972,
       "walltime": 57600,
-      "profile": "ctx_2queued_0004"
+      "profile": "ctx_2queued_0004",
+      "deferrable": false
     },
     {
       "id": "ctx_2queued_0005",
       "subtime": 0.0,
       "res": 63,
       "walltime": 57600,
-      "profile": "ctx_2queued_0005"
+      "profile": "ctx_2queued_0005",
+      "deferrable": false
     },
     {
       "id": "ctx_2queued_0006",
       "subtime": 0.0,
       "res": 105,
       "walltime": 40200,
-      "profile": "ctx_2queued_0006"
+      "profile": "ctx_2queued_0006",
+      "deferrable": false
     },
     {
       "id": "ctx_2queued_0007",
       "subtime": 0.0,
       "res": 89,
       "walltime": 43227,
-      "profile": "ctx_2queued_0007"
+      "profile": "ctx_2queued_0007",
+      "deferrable": false
     },
     {
       "id": "ctx_2queued_0008",
       "subtime": 0.0,
       "res": 100,
       "walltime": 43201,
-      "profile": "ctx_2queued_0008"
+      "profile": "ctx_2queued_0008",
+      "deferrable": false
     },
     {
       "id": "ctx_2queued_0009",
       "subtime": 0.0,
       "res": 40,
       "walltime": 43200,
-      "profile": "ctx_2queued_0009"
+      "profile": "ctx_2queued_0009",
+      "deferrable": false
     },
     {
       "id": "ctx_2queued_0010",
       "subtime": 0.0,
       "res": 171,
       "walltime": 57600,
-      "profile": "ctx_2queued_0010"
+      "profile": "ctx_2queued_0010",
+      "deferrable": false
     },
     {
       "id": "ctx_2queued_0011",
       "subtime": 0.0,
       "res": 171,
       "walltime": 57629,
-      "profile": "ctx_2queued_0011"
+      "profile": "ctx_2queued_0011",
+      "deferrable": false
     },
     {
       "id": "ctx_2queued_0012",
       "subtime": 0.0,
       "res": 64,
       "walltime": 57600,
-      "profile": "ctx_2queued_0012"
+      "profile": "ctx_2queued_0012",
+      "deferrable": false
     },
     {
       "id": "ctx_2queued_0013",
       "subtime": 0.0,
       "res": 36,
       "walltime": 57600,
-      "profile": "ctx_2queued_0013"
+      "profile": "ctx_2queued_0013",
+      "deferrable": false
     },
     {
       "id": "ctx_2queued_0014",
       "subtime": 0.0,
       "res": 36,
       "walltime": 57600,
-      "profile": "ctx_2queued_0014"
+      "profile": "ctx_2queued_0014",
+      "deferrable": false
     },
     {
       "id": "ctx_2queued_0015",
       "subtime": 0.0,
       "res": 128,
       "walltime": 57600,
-      "profile": "ctx_2queued_0015"
+      "profile": "ctx_2queued_0015",
+      "deferrable": false
     },
     {
       "id": "ctx_2queued_0016",
       "subtime": 0.0,
       "res": 250,
       "walltime": 57600,
-      "profile": "ctx_2queued_0016"
+      "profile": "ctx_2queued_0016",
+      "deferrable": false
     },
     {
       "id": "ctx_2queued_0017",
       "subtime": 0.0,
       "res": 256,
       "walltime": 57600,
-      "profile": "ctx_2queued_0017"
+      "profile": "ctx_2queued_0017",
+      "deferrable": false
     },
     {
       "id": "ctx_2queued_0018",
       "subtime": 0.0,
       "res": 20,
       "walltime": 43200,
-      "profile": "ctx_2queued_0018"
+      "profile": "ctx_2queued_0018",
+      "deferrable": false
     },
     {
       "id": "ctx_2queued_0019",
       "subtime": 0.0,
       "res": 20,
       "walltime": 43209,
-      "profile": "ctx_2queued_0019"
+      "profile": "ctx_2queued_0019",
+      "deferrable": false
     },
     {
       "id": "ctx_2queued_0020",
       "subtime": 0.0,
       "res": 21,
       "walltime": 43201,
-      "profile": "ctx_2queued_0020"
+      "profile": "ctx_2queued_0020",
+      "deferrable": false
     },
     {
       "id": "ctx_2queued_0021",
       "subtime": 0.0,
       "res": 6,
       "walltime": 7201,
-      "profile": "ctx_2queued_0021"
+      "profile": "ctx_2queued_0021",
+      "deferrable": false
     },
     {
       "id": "ctx_2queued_0022",
       "subtime": 0.0,
       "res": 5,
       "walltime": 7203,
-      "profile": "ctx_2queued_0022"
+      "profile": "ctx_2queued_0022",
+      "deferrable": false
     },
     {
       "id": "ctx_2queued_0023",
       "subtime": 0.0,
       "res": 25,
       "walltime": 7201,
-      "profile": "ctx_2queued_0023"
+      "profile": "ctx_2queued_0023",
+      "deferrable": false
     },
     {
       "id": "ctx_2queued_0024",
       "subtime": 0.0,
       "res": 11,
       "walltime": 7201,
-      "profile": "ctx_2queued_0024"
+      "profile": "ctx_2queued_0024",
+      "deferrable": false
     },
     {
       "id": "ctx_2queued_0025",
       "subtime": 0.0,
       "res": 16,
       "walltime": 7201,
-      "profile": "ctx_2queued_0025"
+      "profile": "ctx_2queued_0025",
+      "deferrable": false
     },
     {
       "id": "ctx_2queued_0026",
       "subtime": 0.0,
       "res": 40,
       "walltime": 43212,
-      "profile": "ctx_2queued_0026"
+      "profile": "ctx_2queued_0026",
+      "deferrable": false
     },
     {
       "id": "ctx_2queued_0027",
       "subtime": 0.0,
       "res": 7,
       "walltime": 7200,
-      "profile": "ctx_2queued_0027"
+      "profile": "ctx_2queued_0027",
+      "deferrable": false
     },
     {
       "id": "ctx_2queued_0028",
       "subtime": 0.0,
       "res": 58,
       "walltime": 43201,
-      "profile": "ctx_2queued_0028"
+      "profile": "ctx_2queued_0028",
+      "deferrable": false
     },
     {
       "id": "ctx_2queued_0029",
       "subtime": 0.0,
       "res": 11,
       "walltime": 7211,
-      "profile": "ctx_2queued_0029"
+      "profile": "ctx_2queued_0029",
+      "deferrable": false
     },
     {
       "id": "ctx_2queued_0030",
       "subtime": 0.0,
       "res": 7,
       "walltime": 7200,
-      "profile": "ctx_2queued_0030"
+      "profile": "ctx_2queued_0030",
+      "deferrable": false
     },
     {
       "id": "ctx_2queued_0031",
       "subtime": 0.0,
       "res": 64,
       "walltime": 50400,
-      "profile": "ctx_2queued_0031"
+      "profile": "ctx_2queued_0031",
+      "deferrable": false
     },
     {
       "id": "ctx_2queued_0032",
       "subtime": 0.0,
       "res": 16,
       "walltime": 43200,
-      "profile": "ctx_2queued_0032"
+      "profile": "ctx_2queued_0032",
+      "deferrable": false
     },
     {
       "id": "ctx_2queued_0033",
       "subtime": 0.0,
       "res": 150,
       "walltime": 14401,
-      "profile": "ctx_2queued_0033"
+      "profile": "ctx_2queued_0033",
+      "deferrable": false
     },
     {
       "id": "ctx_2queued_0034",
       "subtime": 0.0,
       "res": 150,
       "walltime": 18000,
-      "profile": "ctx_2queued_0034"
+      "profile": "ctx_2queued_0034",
+      "deferrable": false
     },
     {
       "id": "ctx_2queued_0035",
       "subtime": 0.0,
       "res": 20,
       "walltime": 18035,
-      "profile": "ctx_2queued_0035"
+      "profile": "ctx_2queued_0035",
+      "deferrable": false
     },
     {
       "id": "ctx_2queued_0036",
       "subtime": 0.0,
       "res": 20,
       "walltime": 18044,
-      "profile": "ctx_2queued_0036"
+      "profile": "ctx_2queued_0036",
+      "deferrable": false
     },
     {
       "id": "ctx_2queued_0037",
       "subtime": 0.0,
       "res": 20,
       "walltime": 18044,
-      "profile": "ctx_2queued_0037"
+      "profile": "ctx_2queued_0037",
+      "deferrable": false
     },
     {
       "id": "ctx_2queued_0038",
       "subtime": 0.0,
       "res": 1,
       "walltime": 28800,
-      "profile": "ctx_2queued_0038"
+      "profile": "ctx_2queued_0038",
+      "deferrable": false
     },
     {
       "id": "ctx_2queued_0039",
       "subtime": 0.0,
       "res": 128,
       "walltime": 36002,
-      "profile": "ctx_2queued_0039"
+      "profile": "ctx_2queued_0039",
+      "deferrable": false
     },
     {
       "id": "ctx_2queued_0040",
       "subtime": 0.0,
       "res": 50,
       "walltime": 57601,
-      "profile": "ctx_2queued_0040"
+      "profile": "ctx_2queued_0040",
+      "deferrable": false
     },
     {
       "id": "ctx_2queued_0041",
       "subtime": 0.0,
       "res": 16,
       "walltime": 57611,
-      "profile": "ctx_2queued_0041"
+      "profile": "ctx_2queued_0041",
+      "deferrable": false
     },
     {
       "id": "ctx_2queued_0042",
       "subtime": 0.0,
       "res": 15,
       "walltime": 57601,
-      "profile": "ctx_2queued_0042"
+      "profile": "ctx_2queued_0042",
+      "deferrable": false
     },
     {
       "id": "ctx_2queued_0043",
       "subtime": 0.0,
       "res": 15,
       "walltime": 57614,
-      "profile": "ctx_2queued_0043"
+      "profile": "ctx_2queued_0043",
+      "deferrable": false
     },
     {
       "id": "ctx_2queued_0044",
       "subtime": 0.0,
       "res": 15,
       "walltime": 57614,
-      "profile": "ctx_2queued_0044"
+      "profile": "ctx_2queued_0044",
+      "deferrable": false
     },
     {
       "id": "ctx_2queued_0045",
       "subtime": 0.0,
       "res": 15,
       "walltime": 57614,
-      "profile": "ctx_2queued_0045"
+      "profile": "ctx_2queued_0045",
+      "deferrable": false
     },
     {
       "id": "ctx_2queued_0046",
       "subtime": 0.0,
       "res": 15,
       "walltime": 57613,
-      "profile": "ctx_2queued_0046"
+      "profile": "ctx_2queued_0046",
+      "deferrable": false
     },
     {
       "id": "ctx_2queued_0047",
       "subtime": 0.0,
       "res": 12,
       "walltime": 57635,
-      "profile": "ctx_2queued_0047"
+      "profile": "ctx_2queued_0047",
+      "deferrable": false
     },
     {
       "id": "ctx_2queued_0048",
       "subtime": 0.0,
       "res": 256,
       "walltime": 57600,
-      "profile": "ctx_2queued_0048"
+      "profile": "ctx_2queued_0048",
+      "deferrable": false
     },
     {
       "id": "ctx_2queued_0049",
       "subtime": 0.0,
       "res": 20,
       "walltime": 18044,
-      "profile": "ctx_2queued_0049"
+      "profile": "ctx_2queued_0049",
+      "deferrable": false
     },
     {
       "id": "ctx_2queued_0050",
       "subtime": 0.0,
       "res": 1,
       "walltime": 28800,
-      "profile": "ctx_2queued_0050"
+      "profile": "ctx_2queued_0050",
+      "deferrable": false
     },
     {
       "id": "job_00001",
