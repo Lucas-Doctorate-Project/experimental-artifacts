@@ -21,6 +21,7 @@ Example, for one policy run and its EASY run:
 """
 
 import json
+import re
 from pathlib import Path
 
 import numpy as np
@@ -134,6 +135,9 @@ def read_window_decisions(folder: Path) -> pd.DataFrame:
     return pd.DataFrame.from_dict(last_choice, orient="index", columns=["decided", "begin"])
 
 
+ANSI_COLOR = re.compile(r"\x1b\[[0-9;]*m")
+
+
 def read_log_messages(folder: Path, marker: str) -> list[str]:
     """Every message of the run's batsched.log that holds marker, from the marker to the end of its line.
 
@@ -143,7 +147,9 @@ def read_log_messages(folder: Path, marker: str) -> list[str]:
     a quieter verbosity would give.
     """
     path = folder / "batsched.log"
-    with path.open() as lines:
+    with path.open() as log:
+        # loguru colors the log when TERM is set, and the reset code after a message breaks its JSON.
+        lines = (ANSI_COLOR.sub("", line) for line in log)
         messages = [line[line.index(marker) :].rstrip("\n") for line in lines if marker in line]
     if not messages:
         raise ValueError(f"{path} has no {marker!r} messages")
