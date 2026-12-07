@@ -47,6 +47,15 @@ python analysis/scripts/evaluation_metrics.py \
 
 `runs.csv` has one row per policy run and footprint signal (carbon, water): ΔWRT and its held and queue parts (CATS and EASY-CR, from the decisions they write to `batsched.log`; EASY-CR needs `green_window_scheduling_debug`), the share of the replay area with more than 6, 12 and 24 h of extra response time, bounded slowdown, the footprint saving over 37 days in total, by time scale (weeks, days, intraday) and the part that came from moving context jobs (`context_saving_pct`, so `saving_pct - context_saving_pct` is the replay jobs' saving), the average and marginal exchange rates, the share of the context jobs' area the run started at another time than EASY (`context_moved_area_share`), and, with `--ceiling`, the fraction of T3 captured at the run's own ΔWRT. `comparisons.csv` has one row per run and other policy curve of the same case and signal, with the gap to that curve at the run's ΔWRT. A curve joins the runs of one policy, forecast and score idle power across delay limits or smoothing factors. Exchange rates are empty for runs that cost no delay, and grow without meaning near zero ΔWRT, so read them next to it. The T3 table must come from the same EASY runs, `python analysis/ceiling/capacity_results.py experiments/ccgrid27.toml analysis/outputs/ccgrid27`. T3 keeps context jobs where EASY ran them, so read the fraction of T3 as approximate where `context_moved_area_share` is above 0. `python analysis/ceiling/ladder_results.py experiments/ccgrid27.toml` writes T0 to T2 for the same workloads. `delay_metrics.py`, `footprint_scales.py` and `frontier_metrics.py` define each metric.
 
+`window_aggregates.py` summarizes those tables over the windows of each workload, zone and signal, never pooling zones. Give it the same T3 table, which it checks against `runs.csv`.
+
+```sh
+python analysis/scripts/window_aggregates.py /tmp/evaluation /tmp/aggregates \
+  --ceiling analysis/ceiling/t3_capacity.csv
+```
+
+Each row has the windows with a row and the `n` where the value is defined, the median and quartiles over those `n`, the order-statistic 95% interval of the median (the 3rd and 10th of 12 values, empty under 6) and how many windows are above 0. Values are paired within a window before summarizing. `points.csv` has every metric of `runs.csv` per run setting of each curve, so the exchange rates are medians of each window's rate. `gaps.csv` has the gap to each other curve at the run's ΔWRT, and its `positive` column counts the windows the run wins, out of `n`. `curves.csv` reads every curve, and T3, at ΔWRT of 1, 2, 4, 8 and 16 h in each window, without extrapolating, and gives no statistics where fewer than 3/4 of the windows reach that ΔWRT. A run setting is its delay limit or smoothing factor. The script refuses two runs of one curve and setting in a window.
+
 ## CATS and matched-forecast analysis
 
 Recompute metrics using fresh output paths.
