@@ -31,6 +31,7 @@ def make_metrics() -> pd.DataFrame:
             "zone": "DE",
             "window": "2019-02-04",
             "signal": "carbon",
+            "facility": "grid",
             "curve": ["EASY-CR", "CATS", "EASY-CR", "EASY-CR"],
             "delta_wrt_h": [11.0, 1.0, 2.0, 5.0],
             "saving_pct": [1.9, 0.8, 1.0, 1.6],
@@ -67,6 +68,22 @@ class ComparisonTableTest(unittest.TestCase):
         self.assertAlmostEqual(comparisons.loc[("cats_h06", "EASY-CR"), "gap_pp"], 0.3)
         # EASY-CR at 2 h and beyond lies past the end of the CATS curve.
         self.assertTrue(np.isnan(comparisons.loc[("cr_h06", "CATS"), "gap_pp"]))
+
+
+class CeilingCurveTest(unittest.TestCase):
+    def test_takes_t3_of_the_facility_the_footprint_is_measured_in(self):
+        ceiling = pd.DataFrame(
+            {
+                "intensity_trace": "DE_2019-02-04",
+                "signal": "water",
+                "workload": "mustang-slack",
+                "facility": ["grid", "economizer"],
+                "at_easy": [1.4, 2.1],
+            }
+        )
+        run = pd.Series({"zone": "DE", "window": "2019-02-04", "workload": "mustang-slack", "facility": "economizer"})
+
+        self.assertEqual(em.select_ceiling_curve(ceiling, run, "water").at_easy.tolist(), [2.1])
 
 
 class ContextSavingTest(unittest.TestCase):

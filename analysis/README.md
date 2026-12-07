@@ -39,6 +39,8 @@ The campaigns ran with PUE 1 and WUE 0, the grid intensities alone. `helpers.loa
 
 `evaluation_metrics.py` compares every policy run of a campaign with the EASY run of its workload and window, and the policies with each other at equal delay. It reads the campaign TOML, the `runs.csv` its prepare script writes to `experiments/options/<campaign>/`, and the run outputs. Use a new output directory.
 
+Footprints are those of the grid, as the campaigns simulated them. With `--facility dry`, `continuous` or `economizer` they are those of the facility, per kWh of IT energy with the country's PUE and on-site WUE (`helpers.load_signals`, `intensities/facility/README.md`), and the fraction of T3 uses T3's curve of the same facility. Run once per facility, into separate directories. Both tables name the facility. A constant PUE leaves savings in % as on the grid, a constant WUE (`continuous`) dilutes water savings by the on-site share, and only the economizer's WUE varies in time.
+
 ```sh
 python analysis/scripts/evaluation_metrics.py \
   experiments/ccgrid27.toml analysis/outputs/ccgrid27 /tmp/evaluation \
@@ -47,7 +49,7 @@ python analysis/scripts/evaluation_metrics.py \
 
 `runs.csv` has one row per policy run and footprint signal (carbon, water): ΔWRT and its held and queue parts (CATS and EASY-CR, from the decisions they write to `batsched.log`; EASY-CR needs `green_window_scheduling_debug`), the share of the replay area with more than 6, 12 and 24 h of extra response time, bounded slowdown, the footprint saving over 37 days in total, by time scale (weeks, days, intraday) and the part that came from moving context jobs (`context_saving_pct`, so `saving_pct - context_saving_pct` is the replay jobs' saving), the average and marginal exchange rates, the share of the context jobs' area the run started at another time than EASY (`context_moved_area_share`), and, with `--ceiling`, the fraction of T3 captured at the run's own ΔWRT. `comparisons.csv` has one row per run and other policy curve of the same case and signal, with the gap to that curve at the run's ΔWRT. A curve joins the runs of one policy, forecast and score idle power across delay limits or smoothing factors. Exchange rates are empty for runs that cost no delay, and grow without meaning near zero ΔWRT, so read them next to it. The T3 table must come from the same EASY runs, `python analysis/ceiling/capacity_results.py experiments/ccgrid27.toml analysis/outputs/ccgrid27`. T3 keeps context jobs where EASY ran them, so read the fraction of T3 as approximate where `context_moved_area_share` is above 0. `python analysis/ceiling/ladder_results.py experiments/ccgrid27.toml` writes T0 to T2 for the same workloads. `delay_metrics.py`, `footprint_scales.py` and `frontier_metrics.py` define each metric.
 
-`window_aggregates.py` summarizes those tables over the windows of each workload, zone and signal, never pooling zones. Give it the same T3 table, which it checks against `runs.csv`.
+`window_aggregates.py` summarizes those tables over the windows of each workload, zone, signal and facility, never pooling zones. Give it the same T3 table, which it checks against `runs.csv`.
 
 ```sh
 python analysis/scripts/window_aggregates.py /tmp/evaluation /tmp/aggregates \

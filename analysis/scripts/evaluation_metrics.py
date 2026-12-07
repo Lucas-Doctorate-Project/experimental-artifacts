@@ -11,6 +11,12 @@ Writes two tables to a new directory:
 - comparisons.csv, one row per policy run and other policy curve of the same
   case and signal, with the gap to that curve at the run's ΔWRT.
 
+Footprints are those of the grid, as the campaigns simulated them (PUE 1, WUE
+0). With --facility they are those of a facility scenario of
+helpers.load_signals, per kWh of IT energy with the country's PUE and on-site
+WUE, and the fraction of T3 uses T3's curve of the same facility. Both tables
+name the facility, so run once per facility, into separate directories.
+
 A case is a workload in a window. A curve joins the runs of one policy that
 differ only in how much delay they allow, the delay limit or the smoothing
 factor. delay_metrics, footprint_scales and frontier_metrics define the metrics.
@@ -19,7 +25,7 @@ Usage, from the repository root, with a new output directory:
 
     python analysis/scripts/evaluation_metrics.py \\
       experiments/ccgrid27.toml analysis/outputs/ccgrid27 /tmp/evaluation \\
-      --ceiling analysis/ceiling/t3_capacity.csv
+      --ceiling analysis/ceiling/t3_capacity.csv --facility economizer
 
 The campaign's prepare script writes runs.csv, which says which policy each
 run is, to experiments/options/<campaign>/.
@@ -47,7 +53,7 @@ CASE_KEYS = ["workload", "zone", "window"]
 CURVE_KEYS = [*CASE_KEYS, "signal", "curve"]
 DESCRIPTION_COLUMNS = [
     "name", "easy_name", "config", "policy", "curve", "forecast",
-    "delay_limit_h", "smoothing_factor", "score_idle_watts", *CASE_KEYS,
+    "delay_limit_h", "smoothing_factor", "score_idle_watts", *CASE_KEYS, "facility",
 ]  # fmt: skip
 NO_CEILING = {
     "ceiling_reduction": np.nan,
@@ -55,7 +61,7 @@ NO_CEILING = {
     "ceiling_fraction_guaranteed": np.nan,
 }
 COMPARISON_COLUMNS = [
-    "name", *CASE_KEYS, "signal", "curve", "reference_curve",
+    "name", *CASE_KEYS, "signal", "facility", "curve", "reference_curve",
     "delta_wrt_h", "saving_pct", "reference_saving_pct", "gap_pp",
 ]  # fmt: skip
 
@@ -114,7 +120,7 @@ def measure_case(case_runs: pd.DataFrame, ceiling: pd.DataFrame | None) -> list[
     first = case_runs.iloc[0]
     machine = helpers.platform(first.platform)
     easy = cats.load(first.easy_folder / "out_jobs.csv")
-    signals = prepare_signals(first.environmental_trace)
+    signals = prepare_signals(first.environmental_trace, first.facility)
     rows = []
     for _, run in case_runs.iterrows():
         policy = cats.load(run.folder / "out_jobs.csv")
@@ -122,15 +128,15 @@ def measure_case(case_runs: pd.DataFrame, ceiling: pd.DataFrame | None) -> list[
     return rows
 
 
-def prepare_signals(trace_path: str) -> dict[str, dict]:
-    """Per footprint signal of a window: the 15-minute signal, its time-scale parts and its hourly means."""
+def prepare_signals(trace_path: str, facility: str) -> dict[str, dict]:
+    """Per footprint signal of a window in a facility: the 15-minute signal, its time-scale parts and its hourly means."""
     return {
         name: {
             "signal": signal,
             "parts": fs.split_signal_by_time_scale(signal),
             "hourly": fm.average_signal_by_hour(signal),
         }
-        for name, signal in helpers.load_signals(trace_path).items()
+        for name, signal in helpers.load_signals(trace_path, None if facility == "grid" else facility).items()
     }
 
 
@@ -208,19 +214,19 @@ def compute_context_saving_pct(easy, policy, machine: dict, signal: dict, easy_t
 
 
 def select_ceiling_curve(ceiling: pd.DataFrame, run: pd.Series, signal_name: str) -> pd.DataFrame:
-    """The rows of t3_capacity.csv for the run's window, workload and signal, on the grid intensities.
+    """The rows of t3_capacity.csv for the run's window, workload, signal and facility.
 
     Empty for a workload T3 does not cover, such as Trinity. Refuses a covered
     workload without a curve in this window and signal, a table from another campaign.
     """
     curve = ceiling.loc[
         (ceiling.intensity_trace == f"{run.zone}_{run.window}")
-        & (ceiling.facility == "grid")
+        & (ceiling.facility == run.facility)
         & (ceiling.signal == signal_name)
         & (ceiling.workload == run.workload)
     ]
     if curve.empty and run.workload in set(ceiling.workload):
-        raise ValueError(f"T3 has no {signal_name} curve for {run.workload} in {run.zone}_{run.window}")
+        raise ValueError(f"T3 has no {run.facility} {signal_name} curve for {run.workload} in {run.zone}_{run.window}")
     return curve
 
 
@@ -299,12 +305,18 @@ def parse_arguments() -> argparse.Namespace:
     parser.add_argument("outputs", type=Path, help="the folder with one subfolder per run")
     parser.add_argument("output_dir", type=Path, help="a new directory for runs.csv and comparisons.csv")
     parser.add_argument("--ceiling", type=Path, help="t3_capacity.csv computed from this campaign's EASY runs")
+    parser.add_argument(
+        "--facility",
+        choices=("grid", *helpers.FACILITY_SCENARIOS),
+        default="grid",
+        help="the footprint's facility scenario (default %(default)s, the grid as simulated)",
+    )
     return parser.parse_args()
 
 
 def main() -> None:
     args = parse_arguments()
-    runs = locate_policy_runs(args.campaign, args.outputs)
+    runs = locate_policy_runs(args.campaign, args.outputs).assign(facility=args.facility)
     ceiling = pd.read_csv(args.ceiling) if args.ceiling else None
     metrics = add_exchange_rates(compute_run_metrics(runs, ceiling))
     write_tables(metrics, compute_case_comparisons(metrics), args.output_dir)

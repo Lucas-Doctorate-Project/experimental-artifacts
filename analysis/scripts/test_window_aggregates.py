@@ -26,6 +26,7 @@ def make_runs() -> pd.DataFrame:
             "zone": "DE",
             "window": ["w1"] * 3 + ["w2"] * 3,
             "signal": "carbon",
+            "facility": "grid",
             "curve": ["EASY-CR", "EASY-CR", "CATS"] * 2,
             "delay_limit_h": [6.0, 12.0, 6.0] * 2,
             "smoothing_factor": np.nan,

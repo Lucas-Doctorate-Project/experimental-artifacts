@@ -2,7 +2,7 @@
 
 Reads the runs.csv and comparisons.csv that evaluation_metrics.py writes, and
 writes three tables to a new directory. Each row summarizes one value over the
-windows of one workload, zone and signal:
+windows of one workload, zone, signal and facility:
 
 - windows: the windows with a row, and n: those where the value is defined;
 - median, q1 and q3 (quartiles) over the n windows;
@@ -47,7 +47,7 @@ DELAY_GRID_H = (1, 2, 4, 8, 16)
 # Below it, only the windows whose curves reach far would remain, which biases the median.
 MIN_WINDOW_SHARE = 0.75
 CONFIDENCE = 0.95
-GROUP_KEYS = ["workload", "zone", "signal"]
+GROUP_KEYS = ["workload", "zone", "signal", "facility"]
 # What moves a run along its curve, which evaluation_metrics.name_policy_curve leaves out of the curve's name.
 POINT_KEYS = ["delay_limit_h", "smoothing_factor"]
 STATISTICS = ["median", "q1", "q3", "ci_low", "ci_high"]
@@ -129,8 +129,8 @@ def summarize_gaps(comparisons: pd.DataFrame, runs: pd.DataFrame) -> pd.DataFram
 def read_curves_on_delay_grid(runs: pd.DataFrame, ceiling: pd.DataFrame | None) -> pd.DataFrame:
     """Every curve of every window read at DELAY_GRID_H, one row per window, curve, measure and grid delay."""
     rows = []
-    for (workload, zone, window, signal), case in runs.groupby([*em.CASE_KEYS, "signal"]):
-        where = {"workload": workload, "zone": zone, "window": window, "signal": signal}
+    for (workload, zone, window, signal, facility), case in runs.groupby([*em.CASE_KEYS, "signal", "facility"]):
+        where = {"workload": workload, "zone": zone, "window": window, "signal": signal, "facility": facility}
         measures = [measure for measure in CURVE_MEASURES if case[measure].notna().any()]
         for curve_name, curve_runs in case.groupby("curve"):
             for measure in measures:
