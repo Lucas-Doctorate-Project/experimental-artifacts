@@ -68,4 +68,14 @@ The paper's results come from `experiments/ccgrid27.toml`: 12 configurations on 
 | `ccgrid27_plots.py` | The paper's figures, `ccgrid27_*` in `analysis/figures/{pdf,png}/` or `--output-dir`, and `runtime_shares.csv` |
 | `ccgrid27_numbers.py` | `numbers.txt`, every number the paper quotes |
 
+Five later scripts read the same outputs offline, with no new simulations. All but `ccgrid27_swing.py` take the testbed root and an output directory, and the three that write tables refuse an existing one. `ccgrid27_swing.py` runs from the testbed root and prints its tables.
+
+| Script | Output |
+| --- | --- |
+| `ccgrid27_absolute_heatmap.py` | The paper's heatmap of median savings per machine and country at 6 h |
+| `ccgrid27_swing.py` | Savings by third of windows ranked by mean daily swing, and the AWRT split |
+| `ccgrid27_whatif.py` | `whatif.csv`: offline shifting with more nodes, both offline baselines with the previous-day forecast, and the suspend-and-resume bound |
+| `ccgrid27_ccs.py` | Window traces rebuilt with the `non_ccs` factors of `intensities/validation/factors.csv`, `windows.csv`, and `ccs.csv` with both offline baselines and the EASY-CR and CATS savings rescored under each factor profile |
+| `ccgrid27_drain.py` | `drain.csv`: savings with the accounting ending at each pair's last completion, at both idle powers |
+
 `ccgrid27_data.py` holds the shared loading and accounting. The unrelated-window control scores a run on the next window of the same country in date order, the last followed by the first. Idle sensitivity accounts the same schedules with idle power at a third of busy power.
