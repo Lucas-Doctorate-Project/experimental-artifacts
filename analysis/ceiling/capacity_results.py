@@ -96,7 +96,7 @@ MAX_LATENESS_H = 11 * 24
 # the delay falls from about 80 h to 0 between 2e-3 and 1.5e-2, so the prices are densest there.
 DELAY_PRICES = (1e-3, 2e-3, 3e-3, 4e-3, 5e-3, 6e-3, 7.5e-3, 1e-2, 1.5e-2, 3e-2, 1.0)
 # The LP of mustang_slack, about 2.9 million variables, peaks at 3.4 GB of memory per worker.
-WORKERS = 2
+DEFAULT_WORKERS = 2
 T3_OUTPUT = ladder.CEILING_DIR / "t3_capacity.csv"
 
 
@@ -387,11 +387,19 @@ def main() -> None:
     parser.add_argument("campaign", type=Path, help="the campaign TOML, such as experiments/ccgrid27.toml")
     parser.add_argument("outputs", type=Path, help="the folder with one subfolder per run")
     parser.add_argument("--output", type=Path, default=T3_OUTPUT, help="the CSV to write (default %(default)s)")
+    parser.add_argument(
+        "--workers",
+        type=int,
+        default=DEFAULT_WORKERS,
+        help="processes solving one window each, each peaking at about 3.4 GB of memory (default %(default)s)",
+    )
     args = parser.parse_args()
+    if args.workers < 1:
+        parser.error("--workers must be at least 1")
 
     easy = locate_easy_runs(args.campaign, args.outputs)
     windows = [window_runs for _, window_runs in easy.groupby("file")]
-    with ProcessPoolExecutor(max_workers=WORKERS) as pool:
+    with ProcessPoolExecutor(max_workers=args.workers) as pool:
         rows = [row for window_rows in pool.map(compute_capacity_ceiling, windows) for row in window_rows]
     ladder.write_rows(rows, args.output)
 
