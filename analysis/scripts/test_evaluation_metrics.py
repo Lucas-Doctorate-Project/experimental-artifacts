@@ -15,6 +15,8 @@ import numpy as np
 import pandas as pd
 
 import evaluation_metrics as em
+import footprint_scales as fs
+import frontier_metrics as fm
 import helpers
 
 HOUR = 3600.0
@@ -120,6 +122,61 @@ class ContextSavingTest(unittest.TestCase):
 
         self.assertGreater(saving, 0)
         self.assertEqual(context, 0.0)
+
+
+class OfflineCurveTest(unittest.TestCase):
+    """Context job X at 0 h and replay job A at 1 h, 1 node each for 1 h, on MACHINE over 37 days.
+
+    Carbon is clean from 3 h to 5 h and water from 6 h to 8 h of every day, and
+    the rest is dirty, so A gains by moving to 3 h in carbon but only to 6 h in water.
+    """
+
+    def build_daily_signal(self, clean_from_h: int) -> dict:
+        hours = np.arange(37 * 24 * 4) / 4 % 24
+        clean = (hours >= clean_from_h) & (hours < clean_from_h + 2)
+        return helpers.build_step_signal(np.arange(37 * 96) * 900.0, np.where(clean, 4.0, 10.0))
+
+    def measure(self) -> pd.DataFrame:
+        easy = pd.DataFrame(
+            {
+                "job_id": ["ctx_X", "A"],
+                "requested_number_of_resources": 1,
+                "submission_time": 0.0,
+                "starting_time": [0.0, HOUR],
+                "execution_time": HOUR,
+                "waiting_time": [0.0, HOUR],
+                "is_context": [True, False],
+            }
+        )
+        easy["finish_time"] = easy.starting_time + easy.execution_time
+        signals = {
+            name: {
+                "signal": signal,
+                "parts": fs.split_signal_by_time_scale(signal),
+                "hourly": fm.average_signal_by_hour(signal),
+            }
+            for name, signal in {"carbon": self.build_daily_signal(3), "water": self.build_daily_signal(6)}.items()
+        }
+        first = pd.Series(
+            {"workload": "w", "zone": "DE", "window": "2019-02-04", "facility": "grid", "easy_name": "easy_w"}
+        )
+        return pd.DataFrame(em.measure_offline(first, easy, MACHINE, signals, None))
+
+    def test_each_signal_gets_the_offline_curve_at_every_budget_shifted_on_that_signal(self):
+        rows = self.measure().set_index(["signal", "delay_limit_h"])
+
+        self.assertEqual(set(rows.curve), {"offline"})
+        self.assertEqual(rows.loc["carbon"].index.tolist(), [3.0, 6.0, 12.0, 24.0])
+        self.assertEqual(rows.loc[("carbon", 3.0), "name"], "offline_03h_easy_w")
+        # A waits 2 h more to start at 3 h in carbon at any budget, and in water only from the 6 h budget (start at 6 h).
+        self.assertAlmostEqual(rows.loc[("carbon", 3.0), "delta_wrt_h"], 2.0)
+        self.assertEqual(rows.loc[("water", 3.0), "delta_wrt_h"], 0.0)
+        self.assertAlmostEqual(rows.loc[("water", 6.0), "delta_wrt_h"], 5.0)
+        self.assertTrue((rows.saving_pct[[("carbon", 3.0), ("water", 6.0)]] > 0).all())
+        self.assertTrue(rows.hold_h.isna().all())
+
+    def test_context_jobs_stay_where_easy_ran_them(self):
+        self.assertEqual(self.measure().context_moved_area_share.max(), 0.0)
 
 
 if __name__ == "__main__":

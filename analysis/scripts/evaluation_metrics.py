@@ -11,6 +11,14 @@ Writes two tables to a new directory:
 - comparisons.csv, one row per policy run and other policy curve of the same
   case and signal, with the gap to that curve at the run's ΔWRT.
 
+With --offline, every case also gets the "offline" curve, one run per budget of
+offline_shifting.BUDGET_HOURS (delay_limit_h is the budget). It is the EASY
+schedule with its replay jobs moved after the fact, with their real runtimes,
+into cleaner free capacity, each by at most the budget and context jobs fixed.
+The shift is optimized on the signal measured, so carbon and water rows come
+from different schedules. It has no decision log, so its hold and queue are NaN.
+Comparisons and aggregates read it like any policy curve.
+
 Footprints are those of the grid, as the campaigns simulated them (PUE 1, WUE
 0). With --facility they are those of a facility scenario of
 helpers.load_signals, per kWh of IT energy with the country's PUE and on-site
@@ -42,6 +50,7 @@ import delay_metrics as dm
 import footprint_scales as fs
 import frontier_metrics as fm
 import helpers
+import offline_shifting as osh
 
 # Footprints over 37 days, as for the original campaigns and in ccgrid27_data.py.
 HORIZON_SECONDS = 37 * 86400
@@ -104,16 +113,19 @@ def attach_easy_runs(runs: pd.DataFrame) -> pd.DataFrame:
 # --- Metrics of each run ------------------------------------------------------
 
 
-def compute_run_metrics(runs: pd.DataFrame, ceiling: pd.DataFrame | None) -> pd.DataFrame:
-    """One row per policy run and footprint signal. ceiling is t3_capacity.csv, or None to skip T3."""
+def compute_run_metrics(runs: pd.DataFrame, ceiling: pd.DataFrame | None, offline: bool = False) -> pd.DataFrame:
+    """One row per policy run and footprint signal. ceiling is t3_capacity.csv, or None to skip T3.
+
+    With offline, each case also gets the rows of the offline shift of its EASY run.
+    """
     rows = []
     for _, case_runs in runs.groupby(CASE_KEYS):
-        rows += measure_case(case_runs, ceiling)
+        rows += measure_case(case_runs, ceiling, offline)
         print(case_runs.easy_name.iloc[0], flush=True)
     return pd.DataFrame(rows)
 
 
-def measure_case(case_runs: pd.DataFrame, ceiling: pd.DataFrame | None) -> list[dict]:
+def measure_case(case_runs: pd.DataFrame, ceiling: pd.DataFrame | None, offline: bool = False) -> list[dict]:
     """Metrics of the policy runs of one workload in one window, all against the same EASY run."""
     if case_runs[["platform", "environmental_trace", "easy_name"]].nunique().max() > 1:
         raise ValueError(f"the runs of {case_runs.easy_name.iloc[0]} use different inputs")
@@ -125,7 +137,43 @@ def measure_case(case_runs: pd.DataFrame, ceiling: pd.DataFrame | None) -> list[
     for _, run in case_runs.iterrows():
         policy = cats.load(run.folder / "out_jobs.csv")
         rows += measure_run(run, easy, policy, machine, signals, ceiling)
+    if offline:
+        rows += measure_offline(first, easy, machine, signals, ceiling)
     return rows
+
+
+def measure_offline(first: pd.Series, easy, machine: dict, signals: dict, ceiling: pd.DataFrame | None) -> list[dict]:
+    """The rows of the offline curve of a case, one per signal and budget, each from the schedule shifted on that signal.
+
+    first is any policy run of the case, which gives its workload, window and facility.
+    """
+    rows = []
+    for name, prepared in signals.items():
+        for budget in osh.BUDGET_HOURS:
+            starts, _ = osh.shift_jobs(easy, prepared["signal"], machine, HORIZON_SECONDS, budget)
+            shifted = easy.assign(
+                starting_time=starts,
+                finish_time=starts + easy.execution_time,
+                waiting_time=starts - easy.submission_time,
+            )
+            run = describe_offline_run(first, budget)
+            rows += measure_run(run, easy, shifted, machine, {name: prepared}, ceiling)
+    return rows
+
+
+def describe_offline_run(first: pd.Series, budget_h: int) -> pd.Series:
+    """The description of an offline run, as locate_policy_runs describes a policy run. The budget is its delay limit."""
+    description = dict.fromkeys(DESCRIPTION_COLUMNS, "")
+    description |= first[[*CASE_KEYS, "facility", "easy_name"]].to_dict()
+    return pd.Series(
+        description
+        | {
+            "name": f"offline_{budget_h:02d}h_{first.easy_name}",
+            "policy": "offline",
+            "curve": "offline",
+            "delay_limit_h": float(budget_h),
+        }
+    )
 
 
 def prepare_signals(trace_path: str, facility: str) -> dict[str, dict]:
@@ -311,6 +359,11 @@ def parse_arguments() -> argparse.Namespace:
         default="grid",
         help="the footprint's facility scenario (default %(default)s, the grid as simulated)",
     )
+    parser.add_argument(
+        "--offline",
+        action="store_true",
+        help="add the offline shift of each EASY run as a curve, one run per budget (slow)",
+    )
     return parser.parse_args()
 
 
@@ -318,7 +371,7 @@ def main() -> None:
     args = parse_arguments()
     runs = locate_policy_runs(args.campaign, args.outputs).assign(facility=args.facility)
     ceiling = pd.read_csv(args.ceiling) if args.ceiling else None
-    metrics = add_exchange_rates(compute_run_metrics(runs, ceiling))
+    metrics = add_exchange_rates(compute_run_metrics(runs, ceiling, args.offline))
     write_tables(metrics, compute_case_comparisons(metrics), args.output_dir)
 
 
