@@ -62,6 +62,16 @@ class FacilityScenarioTest(unittest.TestCase):
             helpers.load_signals(f"../intensities/{load_windows().file.iloc[0]}", facility="wet")
 
 
+class StepSignalTest(unittest.TestCase):
+    def test_integral_covers_partial_steps_and_the_last_step(self):
+        # 100 per second during [0, 10), then 300 per second during [10, 20).
+        signal = helpers.build_step_signal([0.0, 10.0], [100.0, 300.0])
+
+        self.assertAlmostEqual(helpers.integral(signal, 5.0, 15.0), 5 * 100 + 5 * 300)
+        # The last value holds for one more step, up to t = 20.
+        self.assertAlmostEqual(helpers.integral(signal, 0.0, 20.0), 10 * 100 + 10 * 300)
+
+
 class PlatformTest(unittest.TestCase):
     def test_compute_nodes_and_their_speed(self):
         for name, nodes, speed in (("mustang", 1600, 110.4e9), ("trinity", 9408, 1177.6e9)):
@@ -70,6 +80,18 @@ class PlatformTest(unittest.TestCase):
                 self.assertEqual(machine["nodes"], nodes)
                 self.assertAlmostEqual(machine["speed_flops"], speed)
 
+
+
+class CampaignRunsTest(unittest.TestCase):
+    def test_reads_the_ccgrid27_runs_with_their_inputs(self):
+        runs = helpers.read_campaign_runs(helpers.ROOT / "experiments" / "ccgrid27.toml")
+        easy = runs.loc[(runs.workload == "mustang-slack") & (runs.policy == "EASY")].set_index(["zone", "window"])
+
+        self.assertEqual(len(runs), 1296)
+        self.assertEqual(
+            easy.loc[("DE", "2019-02-04"), "environmental_trace"], "../intensities/traces/DE_2019-02-04.csv"
+        )
+        self.assertEqual(easy.workload_path.unique().tolist(), ["../workloads/ccgrid27/mustang-slack.json"])
 
 if __name__ == "__main__":
     unittest.main()

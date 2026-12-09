@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 
 import helpers
-from delayed_jobs import delayed_on_purpose, easy_emissions, emission_change, load_pair, policy_tasks
+from delayed_jobs import delayed_on_purpose, easy_emissions, load_pair, policy_tasks
 from held_jobs_plots import save_held_jobs_figure
 
 WORKERS = 8
@@ -25,7 +25,7 @@ def split_pair(task: dict) -> list[dict]:
     rows = []
     for scoring, path in (("real", task["environmental_trace"]), ("unrelated", task["unrelated_trace"])):
         signal = helpers.load_signals(path)["carbon"]
-        change = emission_change(easy, policy, machine, signal)
+        change = helpers.emission_change(easy, policy, machine, signal)
         total = easy_emissions(easy, machine, signal)
         rows.append(
             {

@@ -35,6 +35,29 @@ Footprints include idle nodes and context jobs over 37 days for original campaig
 
 The campaigns ran with PUE 1 and WUE 0, the grid intensities alone. `helpers.load_signals(path, facility=...)` instead gives the intensities per kWh of IT energy of a facility scenario of `intensities/facility/` (`dry`, `continuous` or `economizer`), so `physical_totals` gives the facility footprint without new simulations. Test with `python -m unittest discover -s analysis/scripts`.
 
+## Evaluation metrics
+
+`evaluation_metrics.py` compares every policy run of a campaign with the EASY run of its workload and window, and the policies with each other at equal delay. It reads the campaign TOML, the `runs.csv` its prepare script writes to `experiments/options/<campaign>/`, and the run outputs. Use a new output directory.
+
+Footprints are those of the grid, as the campaigns simulated them. With `--facility dry`, `continuous` or `economizer` they are those of the facility, per kWh of IT energy with the country's PUE and on-site WUE (`helpers.load_signals`, `intensities/facility/README.md`), and the fraction of T3 uses T3's curve of the same facility. Run once per facility, into separate directories. Both tables name the facility. A constant PUE leaves savings in % as on the grid, a constant WUE (`continuous`) dilutes water savings by the on-site share, and only the economizer's WUE varies in time.
+
+```sh
+python analysis/scripts/evaluation_metrics.py \
+  experiments/ccgrid27.toml analysis/outputs/ccgrid27 /tmp/evaluation \
+  --ceiling analysis/ceiling/t3_capacity.csv
+```
+
+`runs.csv` has one row per policy run and footprint signal (carbon, water): ΔWRT and its held and queue parts (CATS and EASY-CR, from the decisions they write to `batsched.log`; EASY-CR needs `green_window_scheduling_debug`), the share of the replay area with more than 6, 12 and 24 h of extra response time, bounded slowdown, the footprint saving over 37 days in total, by time scale (weeks, days, intraday) and the part that came from moving context jobs (`context_saving_pct`, so `saving_pct - context_saving_pct` is the replay jobs' saving), the average and marginal exchange rates, the share of the context jobs' area the run started at another time than EASY (`context_moved_area_share`), and, with `--ceiling`, the fraction of T3 captured at the run's own ΔWRT. `comparisons.csv` has one row per run and other policy curve of the same case and signal, with the gap to that curve at the run's ΔWRT. A curve joins the runs of one policy, forecast and score idle power across delay limits or smoothing factors. With `--offline`, every case also gets the curve `offline`, one run per budget of 3, 6, 12 and 24 h (its `delay_limit_h`): the EASY schedule with its replay jobs moved after the fact, with their real runtimes, into cleaner free capacity (`offline_shifting.shift_jobs`), each by at most the budget and context jobs fixed. It is a clairvoyant reference, optimized on the signal and facility measured, so carbon and water rows come from different schedules, and it has no decision log (held and queue are empty). It is compared and aggregated like any policy curve. It is slow, so leave it out unless needed. Exchange rates are empty for runs that cost no delay, and grow without meaning near zero ΔWRT, so read them next to it. The T3 table must come from the same EASY runs, `python analysis/ceiling/capacity_results.py experiments/ccgrid27.toml analysis/outputs/ccgrid27`. T3 keeps context jobs where EASY ran them, so read the fraction of T3 as approximate where `context_moved_area_share` is above 0. `python analysis/ceiling/ladder_results.py experiments/ccgrid27.toml` writes T0 to T2 for the same workloads. `delay_metrics.py`, `footprint_scales.py` and `frontier_metrics.py` define each metric.
+
+`window_aggregates.py` summarizes those tables over the windows of each workload, zone, signal and facility, never pooling zones. Give it the same T3 table, which it checks against `runs.csv`.
+
+```sh
+python analysis/scripts/window_aggregates.py /tmp/evaluation /tmp/aggregates \
+  --ceiling analysis/ceiling/t3_capacity.csv
+```
+
+Each row has the windows with a row and the `n` where the value is defined, the median and quartiles over those `n`, the order-statistic 95% interval of the median (the 3rd and 10th of 12 values, empty under 6) and how many windows are above 0. Values are paired within a window before summarizing. `points.csv` has every metric of `runs.csv` per run setting of each curve, so the exchange rates are medians of each window's rate. `gaps.csv` has the gap to each other curve at the run's ΔWRT, and its `positive` column counts the windows the run wins, out of `n`. `curves.csv` reads every curve, and T3, at ΔWRT of 1, 2, 4, 8 and 16 h in each window, without extrapolating, and gives no statistics where fewer than 3/4 of the windows reach that ΔWRT. A run setting is its delay limit or smoothing factor. The script refuses two runs of one curve and setting in a window.
+
 ## CATS and matched-forecast analysis
 
 Recompute metrics using fresh output paths.
