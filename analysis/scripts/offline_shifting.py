@@ -4,9 +4,6 @@ import argparse
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
-import matplotlib
-
-matplotlib.use("Agg")
 import numpy as np
 import pandas as pd
 
@@ -176,6 +173,9 @@ def main() -> None:
     )
     arguments = parser.parse_args()
     if arguments.figure_dir:
+        import matplotlib
+
+        matplotlib.use("Agg")
         from policy_comparison import generate_figures
 
         generate_figures(arguments.figure_dir, arguments.output_dir / "results.csv")

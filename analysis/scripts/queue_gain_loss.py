@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 
 import helpers
-from delayed_jobs import easy_emissions, emission_change, load_pair, policy_tasks
+from delayed_jobs import easy_emissions, load_pair, policy_tasks
 from queue_gain_loss_plots import SIZES, save_queue_gain_loss_figure
 
 WORKERS = 8
@@ -52,7 +52,7 @@ def score_pair(task: dict) -> list[dict]:
     rows = []
     for scoring, path in (("real", task["environmental_trace"]), ("unrelated", task["unrelated_trace"])):
         signal = helpers.load_signals(path)["carbon"]
-        change = emission_change(easy, policy, machine, signal)
+        change = helpers.emission_change(easy, policy, machine, signal)
         total = easy_emissions(easy, machine, signal)
         rows.append(labels | {"scoring": scoring, "size": "all"} | gain_and_loss(change, total))
         if scoring == "real":

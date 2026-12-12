@@ -20,12 +20,19 @@ import pandas as pd
 import ladder_results as ladder
 from ladder_results import helpers
 
+CAMPAIGN = helpers.ROOT / "experiments" / "ccgrid27.toml"
+MUSTANG_PLATFORM = "../workloads/platforms/mustang.xml"
+
+
+def load_campaign_workload(name: str) -> ladder.Workload:
+    return next(workload for workload in ladder.load_campaign_workloads(CAMPAIGN) if workload.name == name)
+
 
 class InherentFootprintTest(unittest.TestCase):
     """T0: the grid means are the window descriptors of windows.csv."""
 
     def test_grid_means_match_the_window_descriptors(self) -> None:
-        workload = ladder.load_workload("mustang_slack")
+        workload = load_campaign_workload("mustang-slack")
         for row in ladder.load_windows().itertuples(index=False):
             with self.subTest(trace=row.file):
                 inherent = ladder.compute_inherent_footprint(ladder.load_trace(row), [workload])
@@ -80,7 +87,7 @@ class WorkloadCeilingTest(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.window = next(ladder.load_windows().itertuples(index=False))
         cls.trace = ladder.load_trace(cls.window)
-        cls.workload = ladder.load_workload("mustang_stress")
+        cls.workload = load_campaign_workload("mustang-stress")
 
     def test_uniform_arrivals_of_one_length_are_the_signal_ceiling(self) -> None:
         six_hour_jobs = dataclasses.replace(
@@ -103,7 +110,7 @@ class WorkloadCeilingTest(unittest.TestCase):
             is_context=False,
         ))
         signal = helpers.load_signals(f"../intensities/{self.window.file}")["carbon"]
-        machine = helpers.platform(ladder.locate_platform(self.workload.name))
+        machine = helpers.platform(MUSTANG_PLATFORM)
         exact = helpers.relaxed_opportunity(
             at_submission, signal, machine, signal["times"][-1], "carbon",
             delay_hours=ladder.SLACK_HOURS, allow_advance=False,

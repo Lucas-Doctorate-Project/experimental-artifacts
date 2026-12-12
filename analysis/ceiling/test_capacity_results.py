@@ -6,7 +6,8 @@ Run from the ``experimental-artifacts`` repository root with::
 
 Besides the tracked extracts and workloads, the real-window tests read the
 EASY runs of analysis/outputs/original/ and the pricing runs of
-analysis/outputs/green-window-scheduling/.
+analysis/outputs/green-window-scheduling/, and the campaign test the ccgrid27
+EASY runs of analysis/outputs/ccgrid27/, skipped where they are absent.
 """
 
 from __future__ import annotations
@@ -22,6 +23,9 @@ import ladder_results as ladder
 from ladder_results import helpers
 
 PRICING_GROUP = "green-window-scheduling"
+CAMPAIGN = helpers.ROOT / "experiments" / "ccgrid27.toml"
+CAMPAIGN_OUTPUTS = helpers.ROOT / "analysis" / "outputs" / "ccgrid27"
+MUSTANG_PLATFORM = "../workloads/platforms/mustang.xml"
 
 
 def make_toy_schedule() -> pd.DataFrame:
@@ -123,16 +127,29 @@ class ToyBoundTest(unittest.TestCase):
             capacity.bound_reduction_at_delay(pd.concat([self.curve, other_curve]), 1.0)
 
 
+class CampaignEasyRunsTest(unittest.TestCase):
+    """T3 finds one EASY run per workload and window of the campaign, without reading its outputs."""
+
+    def test_finds_the_easy_run_of_each_workload_in_each_window(self) -> None:
+        easy = capacity.locate_easy_runs(CAMPAIGN, Path("outputs"))
+
+        self.assertEqual(len(easy), 36 * len(ladder.WORKLOAD_NAMES))
+        run = easy.set_index("name").loc["easy_mustang-stress_PL_2020-07-20"]
+        self.assertEqual((run.file, run.season, run.year), ("traces/PL_2020-07-20.csv", "summer", 2020))
+        self.assertEqual(run.folder, Path("outputs") / "easy_mustang-stress_PL_2020-07-20")
+
+
+@unittest.skipUnless(CAMPAIGN_OUTPUTS.is_dir(), "needs the ccgrid27 runs in analysis/outputs/ccgrid27")
 class EasyRunMatchesWorkloadTest(unittest.TestCase):
     """T0 to T2 read the workload JSON and T3 the EASY runs, so both must hold the same jobs."""
 
     def test_easy_runs_replay_the_workload_jobs(self) -> None:
-        for workload_name in ladder.WORKLOAD_NAMES:
-            workload = ladder.load_workload(workload_name)
+        easy_runs = capacity.locate_easy_runs(CAMPAIGN, CAMPAIGN_OUTPUTS)
+        for workload in ladder.load_campaign_workloads(CAMPAIGN):
             order = np.argsort(workload.job_ids)
-            for window in ladder.load_windows().itertuples(index=False):
-                with self.subTest(workload=workload_name, window=window.file):
-                    easy = capacity.load_easy_schedule(workload_name, Path(window.file).stem)
+            for run in easy_runs.loc[easy_runs.workload == workload.name].itertuples():
+                with self.subTest(run=run.name):
+                    easy = capacity.load_easy_schedule(run.folder)
                     replay = easy[~easy.is_context].sort_values("job_id")
 
                     np.testing.assert_array_equal(replay.job_id, workload.job_ids[order])
@@ -143,7 +160,11 @@ class EasyRunMatchesWorkloadTest(unittest.TestCase):
 
 
 class RealWindowTest(unittest.TestCase):
-    """One Mustang window, on the jobs submitted in its first two days to keep the LPs small."""
+    """One Mustang window of the original campaign, on the jobs submitted in its first two days to keep the LPs small.
+
+    They test the LP on real jobs, not how T3 finds its runs, so they keep the
+    runs of the campaign that was here when they were written.
+    """
 
     TRACE_NAME = "PL_2020-07-20"
     WORKLOAD_NAME = "mustang_stress"
@@ -152,8 +173,8 @@ class RealWindowTest(unittest.TestCase):
     def setUpClass(cls) -> None:
         window = next(row for _, row in ladder.load_windows().iterrows() if row.file.endswith(f"{cls.TRACE_NAME}.csv"))
         cls.carbon_by_instant = ladder.load_trace(window).carbon
-        cls.machine_nodes = capacity.load_machine_nodes(cls.WORKLOAD_NAME)
-        cls.easy = capacity.load_easy_schedule(cls.WORKLOAD_NAME, cls.TRACE_NAME)
+        cls.machine_nodes = capacity.load_machine_nodes(MUSTANG_PLATFORM)
+        cls.easy = helpers.load_jobs("original", f"easy_bf_{cls.WORKLOAD_NAME}_{cls.TRACE_NAME}", cls.machine_nodes)
         cls.early_easy = cls.easy[cls.easy.submission_time < 2 * 86400]
 
     def test_delay_matches_the_response_time_change_of_a_campaign_run(self) -> None:

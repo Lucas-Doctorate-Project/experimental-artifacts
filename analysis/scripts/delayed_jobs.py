@@ -1,11 +1,9 @@
 """Jobs that job shifting and CATS delayed on purpose, at the 6 h limit with known future intensity."""
 
-import json
-
-import numpy as np
 import pandas as pd
 
 import helpers
+from delay_metrics import read_cats_admissions, read_window_decisions, select_held_jobs
 from opportunity import BASELINE_GROUP, HORIZON
 
 POLICIES = ("Job shifting", "CATS")
@@ -59,31 +57,18 @@ def policy_tasks() -> list[dict]:
 def decisions(task: dict) -> pd.DataFrame:
     """Each decided job's decision date and chosen start, indexed by job ID. Example: decisions(task).
 
-    Job shifting: the last window choice in decisions.txt. Its date is the last
-    `now` line before it, the date the job could have started without the delay.
-    CATS: admissions.tsv, decided at submission and released at eligible_time.
+    Job shifting: the last window choice in decisions.txt. CATS: admissions.tsv.
+    delay_metrics documents both readers.
     """
     folder = helpers.ROOT / "analysis/outputs" / task["group"] / task["name"]
     if task["policy"] == "CATS":
-        admitted = pd.read_csv(folder / "admissions.tsv", sep="\t", dtype={"job_id": str})
-        return admitted.set_index("job_id").rename(
-            columns={"submission_time": "decided", "eligible_time": "begin"}
-        )[["decided", "begin"]]
-    date, last = 0.0, {}
-    with (folder / "decisions.txt").open() as lines:
-        for line in lines:
-            if line.startswith("now "):
-                date = float(line[4:])
-                continue
-            choice = json.loads(line)
-            last[choice["job"].split("!", 1)[1]] = (date, choice["begin"])
-    return pd.DataFrame.from_dict(last, orient="index", columns=["decided", "begin"])
+        return read_cats_admissions(folder)
+    return read_window_decisions(folder)
 
 
 def delayed_on_purpose(task: dict) -> pd.DataFrame:
     """Decided jobs whose chosen start is later than the decision date. Example: delayed_on_purpose(task)."""
-    decided = decisions(task)
-    return decided.loc[decided.begin > decided.decided + 1e-6]
+    return select_held_jobs(decisions(task))
 
 
 def load_pair(task: dict) -> tuple[dict, pd.DataFrame, pd.DataFrame]:
@@ -99,21 +84,3 @@ def load_pair(task: dict) -> tuple[dict, pd.DataFrame, pd.DataFrame]:
 def easy_emissions(easy: pd.DataFrame, machine: dict, signal: dict) -> float:
     """Total emissions of the EASY run over the accounting horizon, idle nodes included."""
     return helpers.physical_totals(easy, machine, {"scored": signal}, HORIZON)["scored_l"]
-
-
-def emission_change(easy: pd.DataFrame, policy: pd.DataFrame, machine: dict, signal: dict) -> np.ndarray:
-    """Each job's emission change from EASY to the policy. Example: emission_change(easy, policy, machine, signal).
-
-    A job's change is its nodes times the busy power above idle times the change
-    in its intensity integral. Idle power is fixed, so the changes sum to the pair's
-    change in total emissions.
-    """
-    increment = (machine["busy_w"] - machine["idle_w"]) / helpers.J_PER_KWH
-    return (
-        increment
-        * easy.requested_number_of_resources.to_numpy()
-        * (
-            helpers.integral(signal, policy.starting_time.to_numpy(), policy.finish_time.to_numpy())
-            - helpers.integral(signal, easy.starting_time.to_numpy(), easy.finish_time.to_numpy())
-        )
-    )
