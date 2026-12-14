@@ -34,8 +34,6 @@ from prepare_ccgrid27 import BUSY_WATTS, CONFIGS as CCGRID27_CONFIGS, DAY, IDLE_
 from prepare_ccgrid27 import write_campaign
 
 NAME = "victor-masters-final"
-OPTIONS = Path("options") / NAME
-HISTORY = OPTIONS / "history"
 SIGNALS = ("carbon", "water")
 MUSTANG = ("mustang-slack", "mustang-stress")
 HOURS = {6: 21600, 12: 43200, 24: 86400}
@@ -43,8 +41,9 @@ HOURS = {6: 21600, 12: 43200, 24: 86400}
 # Still to choose (smoke tests until 20/12). Each entry adds one configuration on the Mustang workloads.
 # EASY-CC: (forecast, withheld nodes, dirty fraction), such as ("known_future", 200, 0.25).
 EASY_CC_SETTINGS: tuple[tuple[str, int, float], ...] = ()
-# M1: λ of delay_price = λ σ for EASY-CR, known future, 6 h, σ as in prepare_capacity_smoke.py.
-DELAY_PRICE_LAMBDAS: tuple[float, ...] = ()
+# M1, EASY-CR, known future, 6 h: (λ, price_queue_delay), delay_price = λ σ with σ as in prepare_capacity_smoke.py.
+# To choose from the m1-sweep campaign (prepare_m1_sweep.py).
+DELAY_PRICE_SETTINGS: tuple[tuple[float, bool], ...] = ()
 # EASY-CP: no batsched variant yet.
 
 
@@ -71,10 +70,19 @@ def describe_configs() -> dict[str, dict]:
         short = "kf" if forecast == "known_future" else "pd"
         add(f"easy-cc_{short}_r{nodes}_q{fraction}", policy="EASY-CC", variant="capacity_withholding",
             forecast=forecast, limit=None, nodes=nodes, fraction=fraction)
-    for price in DELAY_PRICE_LAMBDAS:
-        add(f"easy-cr_kf_h06_l{price}", policy="EASY-CR", variant="green_window_scheduling", forecast="known_future",
-            limit=HOURS[6], idle=IDLE_WATTS, price=price)
+    for price, queue in DELAY_PRICE_SETTINGS:
+        add(name_delay_price_config(price, queue), **describe_delay_price(price, queue))
     return configs
+
+
+def name_delay_price_config(price: float, queue: bool) -> str:
+    return f"easy-cr_kf_h06_l{price}" + ("_queue" if queue else "")
+
+
+def describe_delay_price(price: float, queue: bool) -> dict:
+    """The settings of EASY-CR with the M1 delay price λ, known future, 6 h, with or without the queue term."""
+    return dict(policy="EASY-CR", variant="green_window_scheduling", forecast="known_future", limit=HOURS[6],
+                idle=IDLE_WATTS, price=price, queue=queue)
 
 
 def read_signals(path: Path) -> dict[str, dict[int, str]]:
@@ -88,7 +96,7 @@ def read_signals(path: Path) -> dict[str, dict[int, str]]:
     return signals
 
 
-def write_history(window: dict) -> Path:
+def write_history(window: dict, history_dir: Path) -> Path:
     """The window's carbon and water traces with the 24 h before them, checked against the regional trace."""
     zone, start = window["zone"], window["start_date"]
     tz = ZoneInfo(ZONES[zone])
@@ -96,7 +104,7 @@ def write_history(window: dict) -> Path:
     origin = datetime(2018, 1, 1, tzinfo=tz).timestamp()
     offset = int(datetime.fromisoformat(start).replace(tzinfo=tz).timestamp() - origin)
     actual = read_signals(INTENSITIES / window["file"])
-    path = HISTORY / f"{zone}_{start}.csv"
+    path = history_dir / f"{zone}_{start}.csv"
     with (EXPERIMENTS / path).open("x") as stream:
         stream.write("timestamp,zone,property,value\n")
         for signal in SIGNALS:
@@ -138,11 +146,14 @@ def build_options(settings: dict, machine: str, trace: str, history: str, sigma:
     }
     if "price" in settings:
         options["delay_price"] = settings["price"] * sigma
+        if settings["queue"]:
+            options["price_queue_delay"] = True
     return options
 
 
 def describe_run(name: str, config: str, settings: dict, options: dict | None, workload: str, window: dict) -> dict:
-    """The run's row of runs.csv, with the columns of ccgrid27 and capacity-smoke plus score_signal."""
+    """The run's row of runs.csv: the columns of ccgrid27 and capacity-smoke plus score_signal, and the M1 λ
+    (delay_price_lambda, constant along a curve, unlike delay_price = λ σ) and price_queue_delay."""
     machine, idle = WORKLOADS[workload], settings["idle"]
     return {
         "name": name,
@@ -154,6 +165,8 @@ def describe_run(name: str, config: str, settings: dict, options: dict | None, w
         "score_idle_watts": (idle(machine) if callable(idle) else idle) or "",
         "score_signal": settings["signal"] if settings["policy"] != "EASY" else "",
         "delay_price": options["delay_price"] if options and "delay_price" in options else "",
+        "delay_price_lambda": settings.get("price", ""),
+        "price_queue_delay": "true" if settings.get("queue") else "",
         "withheld_nodes": settings.get("nodes", ""),
         "dirty_fraction": settings.get("fraction", ""),
         "workload": workload,
@@ -163,57 +176,58 @@ def describe_run(name: str, config: str, settings: dict, options: dict | None, w
     }
 
 
-def prepare() -> None:
-    for path in (EXPERIMENTS / f"{NAME}.toml", EXPERIMENTS / f"{NAME}-pilot.toml"):
+def write_campaign_files(name: str, configs: dict[str, dict]) -> None:
+    """<name>.toml, <name>-pilot.toml and options/<name>/ for configs, refusing to overwrite them."""
+    options_dir, history_dir = Path("options") / name, Path("options") / name / "history"
+    for path in (EXPERIMENTS / f"{name}.toml", EXPERIMENTS / f"{name}-pilot.toml"):
         if path.exists():
             raise FileExistsError(path)
-    (EXPERIMENTS / HISTORY).mkdir(parents=True, exist_ok=False)
+    (EXPERIMENTS / history_dir).mkdir(parents=True, exist_ok=False)
     with (INTENSITIES / "windows.csv").open() as stream:
         windows = list(csv.DictReader(stream))
     if len(windows) != 36:
         raise ValueError(f"expected 36 windows, got {len(windows)}")
-    configs = describe_configs()
 
     rows, described, written = [], [], set()
     for window in windows:
         key = f"{window['zone']}_{window['start_date']}"
-        history = str(write_history(window))
+        history = str(write_history(window, history_dir))
         trace = f"../intensities/{window['file']}"
         sigma = compute_hourly_std(INTENSITIES / window["file"])
         for workload, machine in WORKLOADS.items():
             for config, settings in configs.items():
                 if workload not in settings["workloads"]:
                     continue
-                name = f"{config}_{workload}_{key}"
+                run_name = f"{config}_{workload}_{key}"
                 options = build_options(settings, machine, trace, history, sigma)
                 option_file = ""
                 if options is not None:
                     # EASY-CR's options depend on the machine, the others' only on the window
                     scope = f"{machine}_" if settings["variant"] == "green_window_scheduling" else ""
-                    option_file = str(OPTIONS / f"{config}_{scope}{key}.json")
+                    option_file = str(options_dir / f"{config}_{scope}{key}.json")
                     if option_file not in written:
                         (EXPERIMENTS / option_file).write_text(json.dumps(options, indent=2) + "\n")
                         written.add(option_file)
                 rows.append({
-                    "name": name,
+                    "name": run_name,
                     "workload": f"../workloads/ccgrid27/{workload}.json",
                     "platform": f"../workloads/platforms/{machine}.xml",
                     "environmental_trace": trace,
                     "variant_name": settings["variant"],
                     "variant_options": option_file,
                 })
-                described.append(describe_run(name, config, settings, options, workload, window))
+                described.append(describe_run(run_name, config, settings, options, workload, window))
 
     expected = 36 * sum(len(settings["workloads"]) for settings in configs.values())
     if len(rows) != expected:
         raise ValueError(f"expected {expected} runs, got {len(rows)}")
-    with (EXPERIMENTS / OPTIONS / "runs.csv").open("x", newline="") as stream:
+    with (EXPERIMENTS / options_dir / "runs.csv").open("x", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=list(described[0]))
         writer.writeheader()
         writer.writerows(described)
-    write_campaign(NAME, rows)
-    write_campaign(f"{NAME}-pilot", [row for row in rows if row["name"].endswith(PILOT_WINDOW)])
+    write_campaign(name, rows)
+    write_campaign(f"{name}-pilot", [row for row in rows if row["name"].endswith(PILOT_WINDOW)])
 
 
 if __name__ == "__main__":
-    prepare()
+    write_campaign_files(NAME, describe_configs())
