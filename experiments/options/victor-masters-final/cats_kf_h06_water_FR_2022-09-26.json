@@ -1,0 +1,6 @@
+{
+  "history_file": "options/victor-masters-final/history/FR_2022-09-26.csv",
+  "max_delay_seconds": 21600,
+  "forecast": "known_future",
+  "signal": "water"
+}

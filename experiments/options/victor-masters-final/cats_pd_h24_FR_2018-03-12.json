@@ -1,0 +1,6 @@
+{
+  "history_file": "options/victor-masters-final/history/FR_2018-03-12.csv",
+  "max_delay_seconds": 86400,
+  "forecast": "previous_day",
+  "signal": "carbon"
+}

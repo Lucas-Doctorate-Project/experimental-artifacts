@@ -1,0 +1,6 @@
+{
+  "history_file": "options/victor-masters-final/history/DE_2019-11-25.csv",
+  "max_delay_seconds": 21600,
+  "forecast": "previous_day",
+  "signal": "carbon"
+}

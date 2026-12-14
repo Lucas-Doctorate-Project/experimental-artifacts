@@ -1,0 +1,6 @@
+{
+  "history_file": "options/victor-masters-final/history/PL_2019-07-01.csv",
+  "max_delay_seconds": 21600,
+  "forecast": "known_future",
+  "signal": "water"
+}

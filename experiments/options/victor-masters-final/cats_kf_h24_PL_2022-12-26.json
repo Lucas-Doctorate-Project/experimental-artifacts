@@ -1,0 +1,6 @@
+{
+  "history_file": "options/victor-masters-final/history/PL_2022-12-26.csv",
+  "max_delay_seconds": 86400,
+  "forecast": "known_future",
+  "signal": "carbon"
+}
