@@ -184,6 +184,45 @@ def read_window_decisions_from_log(folder: Path) -> pd.DataFrame:
     return pd.DataFrame.from_dict(last_choice, orient="index", columns=["decided", "begin"])
 
 
+def read_capacity_blocks_from_log(folder: Path) -> pd.DataFrame:
+    """The dirty blocks of every plan EASY-CC issued, from batsched.log: columns issued, begin and end (seconds).
+
+    capacity_withholding logs one JSON record per plan, issued at a midnight for
+    that day and the next, with the blocks where it withheld nodes. A plan stays
+    in force until the next one.
+    """
+    rows = []
+    for message in read_log_messages(folder, '{"event":"capacity_blocks"'):
+        plan = json.loads(message)
+        rows += [(plan["issued"], begin, end) for begin, end in plan["blocks"]]
+    return pd.DataFrame(rows, columns=["issued", "begin", "end"], dtype=float)
+
+
+def select_capacity_holds(paired: pd.DataFrame, blocks: pd.DataFrame) -> pd.DataFrame:
+    """What the cap of EASY-CC held, in the form of read_window_decisions, from the blocks of its log.
+
+    A job whose EASY start falls in a dirty block of the plan in force at that
+    start was held by the cap from its EASY start (decided) until it started
+    under EASY-CC or the block ended, whichever came first (begin). The rest of
+    its delay is queue. Feed the result to select_held_jobs.
+    """
+    start = paired.easy_start.to_numpy()
+    plans = np.sort(blocks.issued.unique())
+    plan_index = np.searchsorted(plans, start, side="right") - 1
+    in_force = np.where(plan_index >= 0, plans[np.maximum(plan_index, 0)], np.nan)
+    block_end = np.full(len(start), np.nan)
+    for issued, begin, end in blocks.itertuples(index=False):
+        block_end[(in_force == issued) & (start >= begin) & (start < end)] = end
+    held = ~np.isnan(block_end)
+    return pd.DataFrame(
+        {
+            "decided": start[held],
+            "begin": np.minimum(paired.policy_start.to_numpy()[held], block_end[held]),
+        },
+        index=paired.index[held],
+    )
+
+
 def select_held_jobs(decisions: pd.DataFrame) -> pd.DataFrame:
     """The decided jobs whose chosen start is later than the date they could have started."""
     return decisions.loc[decisions.begin > decisions.decided + TIME_TOLERANCE_SECONDS]

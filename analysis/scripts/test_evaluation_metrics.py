@@ -49,6 +49,11 @@ class CurveNameTest(unittest.TestCase):
         run = pd.Series({"policy": "EASY-CB", "forecast": "", "score_idle_watts": ""})
         self.assertEqual(em.name_policy_curve(run), "EASY-CB")
 
+        run = pd.Series(
+            {"policy": "EASY-CC", "forecast": "previous_day", "score_idle_watts": "", "dirty_fraction": "0.5"}
+        )
+        self.assertEqual(em.name_policy_curve(run), "EASY-CC previous_day q 0.5")
+
 
 class ExchangeRateTableTest(unittest.TestCase):
     def test_each_run_gets_the_rates_of_its_own_curve(self):

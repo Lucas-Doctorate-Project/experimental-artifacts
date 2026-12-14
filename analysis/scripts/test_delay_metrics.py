@@ -179,6 +179,22 @@ class DecisionReaderTest(unittest.TestCase):
         self.assertEqual(decisions.loc["A"].tolist(), [1800.0, 7200.0])
         self.assertEqual(dm.select_held_jobs(decisions).index.tolist(), ["A"])
 
+    def test_capacity_cap_holds_a_job_starting_in_a_block_until_it_ends(self):
+        # Plan at 0 h: blocks [1, 2) h and [3, 5) h. Plan at 4 h: only [6, 7) h, so [3, 5) h is no longer in force.
+        self.write_log(
+            '{"event":"capacity_blocks","issued":0,"withheld_nodes":1,"blocks":[[3600,7200],[10800,18000]]}',
+            '{"event":"capacity_blocks","issued":14400,"withheld_nodes":1,"blocks":[[21600,25200]]}',
+        )
+        easy = make_jobs([("A", 1, 1.0, 0.0, 1.5), ("B", 1, 1.0, 0.0, 1.5), ("C", 1, 1.0, 0.0, 4.5)])
+        policy = make_jobs([("A", 1, 1.0, 0.0, 3.0), ("B", 1, 1.0, 0.0, 1.8), ("C", 1, 1.0, 0.0, 6.0)])
+        paired = dm.pair_jobs_with_easy(easy, policy)
+        holds = dm.select_capacity_holds(paired, dm.read_capacity_blocks_from_log(self.folder))
+
+        # A waited past its block's end, which bounds the hold. B started inside the block.
+        # C's block was replanned away.
+        self.assertEqual(holds.index.tolist(), ["A", "B"])
+        self.assertEqual((holds / HOUR).values.tolist(), [[1.5, 2.0], [1.5, 1.8]])
+
     def test_refuses_a_log_without_decisions(self):
         self.write_log("an unrelated message")
 

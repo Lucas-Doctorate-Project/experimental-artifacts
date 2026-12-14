@@ -26,8 +26,9 @@ WUE, and the fraction of T3 uses T3's curve of the same facility. Both tables
 name the facility, so run once per facility, into separate directories.
 
 A case is a workload in a window. A curve joins the runs of one policy that
-differ only in how much delay they allow, the delay limit or the smoothing
-factor. delay_metrics, footprint_scales and frontier_metrics define the metrics.
+differ only in how much delay they allow: the delay limit, the delay price,
+the smoothing factor or, for EASY-CC, the withheld nodes. delay_metrics,
+footprint_scales and frontier_metrics define the metrics.
 
 Usage, from the repository root, with a new output directory:
 
@@ -60,9 +61,11 @@ THRESHOLDS_H = (6, 12, 24)
 DECISION_READERS = {"CATS": dm.read_cats_admissions_from_log, "EASY-CR": dm.read_window_decisions_from_log}
 CASE_KEYS = ["workload", "zone", "window"]
 CURVE_KEYS = [*CASE_KEYS, "signal", "curve"]
+# Settings only some campaigns describe, empty in the others' runs.csv.
+OPTIONAL_COLUMNS = ["delay_price", "withheld_nodes", "dirty_fraction"]
 DESCRIPTION_COLUMNS = [
     "name", "easy_name", "config", "policy", "curve", "forecast",
-    "delay_limit_h", "smoothing_factor", "score_idle_watts", *CASE_KEYS, "facility",
+    "delay_limit_h", "smoothing_factor", "score_idle_watts", *OPTIONAL_COLUMNS, *CASE_KEYS, "facility",
 ]  # fmt: skip
 NO_CEILING = {
     "ceiling_reduction": np.nan,
@@ -84,6 +87,7 @@ def locate_policy_runs(campaign_path: Path, outputs: Path) -> pd.DataFrame:
     Example: locate_policy_runs(Path("experiments/ccgrid27.toml"), Path("analysis/outputs/ccgrid27")).
     """
     runs = helpers.read_campaign_runs(campaign_path)
+    runs = runs.assign(**{column: runs.get(column, "") for column in OPTIONAL_COLUMNS})
     runs["delay_limit_h"] = pd.to_numeric(runs.delay_limit_s.replace("", np.nan)) / 3600
     runs["curve"] = runs.apply(name_policy_curve, axis=1)
     runs["folder"] = [outputs / name for name in runs.name]
@@ -91,13 +95,15 @@ def locate_policy_runs(campaign_path: Path, outputs: Path) -> pd.DataFrame:
 
 
 def name_policy_curve(run: pd.Series) -> str:
-    """The curve of a run, from its policy, forecast and score idle power. Example: 'EASY-CR known_future idle 10 W'.
+    """The curve of a run, from its policy, forecast, score idle power and dirty fraction.
 
-    The delay limit and the smoothing factor are left out, because they move a
-    run along its policy's curve.
+    Example: 'EASY-CR known_future idle 10 W', 'EASY-CC known_future q 0.25'.
+    The delay limit, the delay price, the smoothing factor and the withheld
+    nodes are left out, because they move a run along its policy's curve.
     """
     idle = f"idle {run.score_idle_watts} W" if run.score_idle_watts else ""
-    return " ".join(part for part in (run.policy, run.forecast, idle) if part)
+    dirty = f"q {run.dirty_fraction}" if run.get("dirty_fraction") else ""
+    return " ".join(part for part in (run.policy, run.forecast, idle, dirty) if part)
 
 
 def attach_easy_runs(runs: pd.DataFrame) -> pd.DataFrame:
@@ -191,7 +197,7 @@ def prepare_signals(trace_path: str, facility: str) -> dict[str, dict]:
 def measure_run(run, easy, policy, machine, signals, ceiling) -> list[dict]:
     """The rows of one policy run, one per footprint signal. The delay is the same in both."""
     description = run[DESCRIPTION_COLUMNS].to_dict()
-    delay = measure_delay(easy, policy, read_held_jobs(run))
+    delay = measure_delay(easy, policy, read_held_jobs(run, easy, policy))
     delay["context_moved_area_share"] = fm.compute_context_moved_area_share(easy, policy)
     rows = []
     for name, prepared in signals.items():
@@ -205,8 +211,14 @@ def measure_run(run, easy, policy, machine, signals, ceiling) -> list[dict]:
     return rows
 
 
-def read_held_jobs(run: pd.Series) -> pd.DataFrame | None:
-    """Jobs the policy held on purpose, from its decision log. None for a policy without a log, such as EASY-CB."""
+def read_held_jobs(run: pd.Series, easy: pd.DataFrame, policy: pd.DataFrame) -> pd.DataFrame | None:
+    """Jobs the policy held on purpose, from its decision log. None for a policy without a log, such as EASY-CB.
+
+    EASY-CC logs where it withheld nodes, not whom it held, so its holds also need both schedules.
+    """
+    if run.policy == "EASY-CC":
+        blocks = dm.read_capacity_blocks_from_log(run.folder)
+        return dm.select_held_jobs(dm.select_capacity_holds(dm.pair_jobs_with_easy(easy, policy), blocks))
     reader = DECISION_READERS.get(run.policy)
     return None if reader is None else dm.select_held_jobs(reader(run.folder))
 
