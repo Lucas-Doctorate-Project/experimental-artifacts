@@ -177,6 +177,22 @@ variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_DE_2019-02-04.json"
 
 [[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-slack_DE_2019-02-04"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_DE_2019-02-04.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-slack_DE_2019-02-04"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_DE_2019-02-04.json"
+
+[[experiment]]
 name = "easy_mustang-stress_DE_2019-02-04"
 workload = "../workloads/ccgrid27/mustang-stress.json"
 platform = "../workloads/platforms/mustang.xml"
@@ -351,6 +367,22 @@ platform = "../workloads/platforms/mustang.xml"
 environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
 variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_DE_2019-02-04.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-stress_DE_2019-02-04"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_DE_2019-02-04.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-stress_DE_2019-02-04"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_DE_2019-02-04.json"
 
 [[experiment]]
 name = "easy_trinity_DE_2019-02-04"
@@ -625,6 +657,22 @@ variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_DE_2019-07-01.json"
 
 [[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-slack_DE_2019-07-01"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-07-01.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_DE_2019-07-01.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-slack_DE_2019-07-01"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-07-01.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_DE_2019-07-01.json"
+
+[[experiment]]
 name = "easy_mustang-stress_DE_2019-07-01"
 workload = "../workloads/ccgrid27/mustang-stress.json"
 platform = "../workloads/platforms/mustang.xml"
@@ -799,6 +847,22 @@ platform = "../workloads/platforms/mustang.xml"
 environmental_trace = "../intensities/traces/DE_2019-07-01.csv"
 variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_DE_2019-07-01.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-stress_DE_2019-07-01"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-07-01.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_DE_2019-07-01.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-stress_DE_2019-07-01"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-07-01.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_DE_2019-07-01.json"
 
 [[experiment]]
 name = "easy_trinity_DE_2019-07-01"
@@ -1073,6 +1137,22 @@ variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_DE_2019-11-25.json"
 
 [[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-slack_DE_2019-11-25"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-11-25.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_DE_2019-11-25.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-slack_DE_2019-11-25"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-11-25.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_DE_2019-11-25.json"
+
+[[experiment]]
 name = "easy_mustang-stress_DE_2019-11-25"
 workload = "../workloads/ccgrid27/mustang-stress.json"
 platform = "../workloads/platforms/mustang.xml"
@@ -1247,6 +1327,22 @@ platform = "../workloads/platforms/mustang.xml"
 environmental_trace = "../intensities/traces/DE_2019-11-25.csv"
 variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_DE_2019-11-25.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-stress_DE_2019-11-25"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-11-25.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_DE_2019-11-25.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-stress_DE_2019-11-25"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-11-25.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_DE_2019-11-25.json"
 
 [[experiment]]
 name = "easy_trinity_DE_2019-11-25"
@@ -1521,6 +1617,22 @@ variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_DE_2021-04-05.json"
 
 [[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-slack_DE_2021-04-05"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2021-04-05.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_DE_2021-04-05.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-slack_DE_2021-04-05"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2021-04-05.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_DE_2021-04-05.json"
+
+[[experiment]]
 name = "easy_mustang-stress_DE_2021-04-05"
 workload = "../workloads/ccgrid27/mustang-stress.json"
 platform = "../workloads/platforms/mustang.xml"
@@ -1695,6 +1807,22 @@ platform = "../workloads/platforms/mustang.xml"
 environmental_trace = "../intensities/traces/DE_2021-04-05.csv"
 variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_DE_2021-04-05.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-stress_DE_2021-04-05"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2021-04-05.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_DE_2021-04-05.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-stress_DE_2021-04-05"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2021-04-05.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_DE_2021-04-05.json"
 
 [[experiment]]
 name = "easy_trinity_DE_2021-04-05"
@@ -1969,6 +2097,22 @@ variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_DE_2021-06-07.json"
 
 [[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-slack_DE_2021-06-07"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2021-06-07.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_DE_2021-06-07.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-slack_DE_2021-06-07"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2021-06-07.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_DE_2021-06-07.json"
+
+[[experiment]]
 name = "easy_mustang-stress_DE_2021-06-07"
 workload = "../workloads/ccgrid27/mustang-stress.json"
 platform = "../workloads/platforms/mustang.xml"
@@ -2143,6 +2287,22 @@ platform = "../workloads/platforms/mustang.xml"
 environmental_trace = "../intensities/traces/DE_2021-06-07.csv"
 variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_DE_2021-06-07.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-stress_DE_2021-06-07"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2021-06-07.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_DE_2021-06-07.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-stress_DE_2021-06-07"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2021-06-07.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_DE_2021-06-07.json"
 
 [[experiment]]
 name = "easy_trinity_DE_2021-06-07"
@@ -2417,6 +2577,22 @@ variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_DE_2021-10-25.json"
 
 [[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-slack_DE_2021-10-25"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2021-10-25.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_DE_2021-10-25.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-slack_DE_2021-10-25"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2021-10-25.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_DE_2021-10-25.json"
+
+[[experiment]]
 name = "easy_mustang-stress_DE_2021-10-25"
 workload = "../workloads/ccgrid27/mustang-stress.json"
 platform = "../workloads/platforms/mustang.xml"
@@ -2591,6 +2767,22 @@ platform = "../workloads/platforms/mustang.xml"
 environmental_trace = "../intensities/traces/DE_2021-10-25.csv"
 variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_DE_2021-10-25.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-stress_DE_2021-10-25"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2021-10-25.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_DE_2021-10-25.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-stress_DE_2021-10-25"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2021-10-25.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_DE_2021-10-25.json"
 
 [[experiment]]
 name = "easy_trinity_DE_2021-10-25"
@@ -2865,6 +3057,22 @@ variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_DE_2021-12-13.json"
 
 [[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-slack_DE_2021-12-13"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2021-12-13.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_DE_2021-12-13.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-slack_DE_2021-12-13"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2021-12-13.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_DE_2021-12-13.json"
+
+[[experiment]]
 name = "easy_mustang-stress_DE_2021-12-13"
 workload = "../workloads/ccgrid27/mustang-stress.json"
 platform = "../workloads/platforms/mustang.xml"
@@ -3039,6 +3247,22 @@ platform = "../workloads/platforms/mustang.xml"
 environmental_trace = "../intensities/traces/DE_2021-12-13.csv"
 variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_DE_2021-12-13.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-stress_DE_2021-12-13"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2021-12-13.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_DE_2021-12-13.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-stress_DE_2021-12-13"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2021-12-13.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_DE_2021-12-13.json"
 
 [[experiment]]
 name = "easy_trinity_DE_2021-12-13"
@@ -3313,6 +3537,22 @@ variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_DE_2023-01-16.json"
 
 [[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-slack_DE_2023-01-16"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2023-01-16.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_DE_2023-01-16.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-slack_DE_2023-01-16"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2023-01-16.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_DE_2023-01-16.json"
+
+[[experiment]]
 name = "easy_mustang-stress_DE_2023-01-16"
 workload = "../workloads/ccgrid27/mustang-stress.json"
 platform = "../workloads/platforms/mustang.xml"
@@ -3487,6 +3727,22 @@ platform = "../workloads/platforms/mustang.xml"
 environmental_trace = "../intensities/traces/DE_2023-01-16.csv"
 variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_DE_2023-01-16.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-stress_DE_2023-01-16"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2023-01-16.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_DE_2023-01-16.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-stress_DE_2023-01-16"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2023-01-16.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_DE_2023-01-16.json"
 
 [[experiment]]
 name = "easy_trinity_DE_2023-01-16"
@@ -3761,6 +4017,22 @@ variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_DE_2023-05-29.json"
 
 [[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-slack_DE_2023-05-29"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2023-05-29.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_DE_2023-05-29.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-slack_DE_2023-05-29"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2023-05-29.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_DE_2023-05-29.json"
+
+[[experiment]]
 name = "easy_mustang-stress_DE_2023-05-29"
 workload = "../workloads/ccgrid27/mustang-stress.json"
 platform = "../workloads/platforms/mustang.xml"
@@ -3935,6 +4207,22 @@ platform = "../workloads/platforms/mustang.xml"
 environmental_trace = "../intensities/traces/DE_2023-05-29.csv"
 variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_DE_2023-05-29.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-stress_DE_2023-05-29"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2023-05-29.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_DE_2023-05-29.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-stress_DE_2023-05-29"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2023-05-29.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_DE_2023-05-29.json"
 
 [[experiment]]
 name = "easy_trinity_DE_2023-05-29"
@@ -4209,6 +4497,22 @@ variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_DE_2023-08-14.json"
 
 [[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-slack_DE_2023-08-14"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2023-08-14.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_DE_2023-08-14.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-slack_DE_2023-08-14"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2023-08-14.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_DE_2023-08-14.json"
+
+[[experiment]]
 name = "easy_mustang-stress_DE_2023-08-14"
 workload = "../workloads/ccgrid27/mustang-stress.json"
 platform = "../workloads/platforms/mustang.xml"
@@ -4383,6 +4687,22 @@ platform = "../workloads/platforms/mustang.xml"
 environmental_trace = "../intensities/traces/DE_2023-08-14.csv"
 variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_DE_2023-08-14.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-stress_DE_2023-08-14"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2023-08-14.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_DE_2023-08-14.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-stress_DE_2023-08-14"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2023-08-14.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_DE_2023-08-14.json"
 
 [[experiment]]
 name = "easy_trinity_DE_2023-08-14"
@@ -4657,6 +4977,22 @@ variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_DE_2023-11-27.json"
 
 [[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-slack_DE_2023-11-27"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2023-11-27.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_DE_2023-11-27.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-slack_DE_2023-11-27"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2023-11-27.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_DE_2023-11-27.json"
+
+[[experiment]]
 name = "easy_mustang-stress_DE_2023-11-27"
 workload = "../workloads/ccgrid27/mustang-stress.json"
 platform = "../workloads/platforms/mustang.xml"
@@ -4831,6 +5167,22 @@ platform = "../workloads/platforms/mustang.xml"
 environmental_trace = "../intensities/traces/DE_2023-11-27.csv"
 variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_DE_2023-11-27.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-stress_DE_2023-11-27"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2023-11-27.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_DE_2023-11-27.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-stress_DE_2023-11-27"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2023-11-27.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_DE_2023-11-27.json"
 
 [[experiment]]
 name = "easy_trinity_DE_2023-11-27"
@@ -5105,6 +5457,22 @@ variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_DE_2025-03-24.json"
 
 [[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-slack_DE_2025-03-24"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2025-03-24.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_DE_2025-03-24.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-slack_DE_2025-03-24"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2025-03-24.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_DE_2025-03-24.json"
+
+[[experiment]]
 name = "easy_mustang-stress_DE_2025-03-24"
 workload = "../workloads/ccgrid27/mustang-stress.json"
 platform = "../workloads/platforms/mustang.xml"
@@ -5279,6 +5647,22 @@ platform = "../workloads/platforms/mustang.xml"
 environmental_trace = "../intensities/traces/DE_2025-03-24.csv"
 variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_DE_2025-03-24.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-stress_DE_2025-03-24"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2025-03-24.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_DE_2025-03-24.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-stress_DE_2025-03-24"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2025-03-24.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_DE_2025-03-24.json"
 
 [[experiment]]
 name = "easy_trinity_DE_2025-03-24"
@@ -5553,6 +5937,22 @@ variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_FR_2018-03-12.json"
 
 [[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-slack_FR_2018-03-12"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/FR_2018-03-12.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_FR_2018-03-12.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-slack_FR_2018-03-12"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/FR_2018-03-12.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_FR_2018-03-12.json"
+
+[[experiment]]
 name = "easy_mustang-stress_FR_2018-03-12"
 workload = "../workloads/ccgrid27/mustang-stress.json"
 platform = "../workloads/platforms/mustang.xml"
@@ -5727,6 +6127,22 @@ platform = "../workloads/platforms/mustang.xml"
 environmental_trace = "../intensities/traces/FR_2018-03-12.csv"
 variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_FR_2018-03-12.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-stress_FR_2018-03-12"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/FR_2018-03-12.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_FR_2018-03-12.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-stress_FR_2018-03-12"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/FR_2018-03-12.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_FR_2018-03-12.json"
 
 [[experiment]]
 name = "easy_trinity_FR_2018-03-12"
@@ -6001,6 +6417,22 @@ variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_FR_2019-09-23.json"
 
 [[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-slack_FR_2019-09-23"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/FR_2019-09-23.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_FR_2019-09-23.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-slack_FR_2019-09-23"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/FR_2019-09-23.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_FR_2019-09-23.json"
+
+[[experiment]]
 name = "easy_mustang-stress_FR_2019-09-23"
 workload = "../workloads/ccgrid27/mustang-stress.json"
 platform = "../workloads/platforms/mustang.xml"
@@ -6175,6 +6607,22 @@ platform = "../workloads/platforms/mustang.xml"
 environmental_trace = "../intensities/traces/FR_2019-09-23.csv"
 variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_FR_2019-09-23.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-stress_FR_2019-09-23"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/FR_2019-09-23.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_FR_2019-09-23.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-stress_FR_2019-09-23"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/FR_2019-09-23.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_FR_2019-09-23.json"
 
 [[experiment]]
 name = "easy_trinity_FR_2019-09-23"
@@ -6449,6 +6897,22 @@ variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_FR_2020-01-27.json"
 
 [[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-slack_FR_2020-01-27"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/FR_2020-01-27.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_FR_2020-01-27.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-slack_FR_2020-01-27"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/FR_2020-01-27.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_FR_2020-01-27.json"
+
+[[experiment]]
 name = "easy_mustang-stress_FR_2020-01-27"
 workload = "../workloads/ccgrid27/mustang-stress.json"
 platform = "../workloads/platforms/mustang.xml"
@@ -6623,6 +7087,22 @@ platform = "../workloads/platforms/mustang.xml"
 environmental_trace = "../intensities/traces/FR_2020-01-27.csv"
 variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_FR_2020-01-27.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-stress_FR_2020-01-27"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/FR_2020-01-27.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_FR_2020-01-27.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-stress_FR_2020-01-27"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/FR_2020-01-27.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_FR_2020-01-27.json"
 
 [[experiment]]
 name = "easy_trinity_FR_2020-01-27"
@@ -6897,6 +7377,22 @@ variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_FR_2021-01-18.json"
 
 [[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-slack_FR_2021-01-18"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/FR_2021-01-18.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_FR_2021-01-18.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-slack_FR_2021-01-18"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/FR_2021-01-18.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_FR_2021-01-18.json"
+
+[[experiment]]
 name = "easy_mustang-stress_FR_2021-01-18"
 workload = "../workloads/ccgrid27/mustang-stress.json"
 platform = "../workloads/platforms/mustang.xml"
@@ -7071,6 +7567,22 @@ platform = "../workloads/platforms/mustang.xml"
 environmental_trace = "../intensities/traces/FR_2021-01-18.csv"
 variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_FR_2021-01-18.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-stress_FR_2021-01-18"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/FR_2021-01-18.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_FR_2021-01-18.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-stress_FR_2021-01-18"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/FR_2021-01-18.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_FR_2021-01-18.json"
 
 [[experiment]]
 name = "easy_trinity_FR_2021-01-18"
@@ -7345,6 +7857,22 @@ variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_FR_2021-03-29.json"
 
 [[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-slack_FR_2021-03-29"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/FR_2021-03-29.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_FR_2021-03-29.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-slack_FR_2021-03-29"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/FR_2021-03-29.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_FR_2021-03-29.json"
+
+[[experiment]]
 name = "easy_mustang-stress_FR_2021-03-29"
 workload = "../workloads/ccgrid27/mustang-stress.json"
 platform = "../workloads/platforms/mustang.xml"
@@ -7519,6 +8047,22 @@ platform = "../workloads/platforms/mustang.xml"
 environmental_trace = "../intensities/traces/FR_2021-03-29.csv"
 variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_FR_2021-03-29.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-stress_FR_2021-03-29"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/FR_2021-03-29.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_FR_2021-03-29.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-stress_FR_2021-03-29"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/FR_2021-03-29.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_FR_2021-03-29.json"
 
 [[experiment]]
 name = "easy_trinity_FR_2021-03-29"
@@ -7793,6 +8337,22 @@ variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_FR_2021-07-26.json"
 
 [[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-slack_FR_2021-07-26"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/FR_2021-07-26.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_FR_2021-07-26.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-slack_FR_2021-07-26"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/FR_2021-07-26.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_FR_2021-07-26.json"
+
+[[experiment]]
 name = "easy_mustang-stress_FR_2021-07-26"
 workload = "../workloads/ccgrid27/mustang-stress.json"
 platform = "../workloads/platforms/mustang.xml"
@@ -7967,6 +8527,22 @@ platform = "../workloads/platforms/mustang.xml"
 environmental_trace = "../intensities/traces/FR_2021-07-26.csv"
 variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_FR_2021-07-26.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-stress_FR_2021-07-26"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/FR_2021-07-26.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_FR_2021-07-26.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-stress_FR_2021-07-26"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/FR_2021-07-26.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_FR_2021-07-26.json"
 
 [[experiment]]
 name = "easy_trinity_FR_2021-07-26"
@@ -8241,6 +8817,22 @@ variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_FR_2021-09-13.json"
 
 [[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-slack_FR_2021-09-13"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/FR_2021-09-13.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_FR_2021-09-13.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-slack_FR_2021-09-13"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/FR_2021-09-13.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_FR_2021-09-13.json"
+
+[[experiment]]
 name = "easy_mustang-stress_FR_2021-09-13"
 workload = "../workloads/ccgrid27/mustang-stress.json"
 platform = "../workloads/platforms/mustang.xml"
@@ -8415,6 +9007,22 @@ platform = "../workloads/platforms/mustang.xml"
 environmental_trace = "../intensities/traces/FR_2021-09-13.csv"
 variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_FR_2021-09-13.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-stress_FR_2021-09-13"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/FR_2021-09-13.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_FR_2021-09-13.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-stress_FR_2021-09-13"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/FR_2021-09-13.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_FR_2021-09-13.json"
 
 [[experiment]]
 name = "easy_trinity_FR_2021-09-13"
@@ -8689,6 +9297,22 @@ variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_FR_2022-08-01.json"
 
 [[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-slack_FR_2022-08-01"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/FR_2022-08-01.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_FR_2022-08-01.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-slack_FR_2022-08-01"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/FR_2022-08-01.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_FR_2022-08-01.json"
+
+[[experiment]]
 name = "easy_mustang-stress_FR_2022-08-01"
 workload = "../workloads/ccgrid27/mustang-stress.json"
 platform = "../workloads/platforms/mustang.xml"
@@ -8863,6 +9487,22 @@ platform = "../workloads/platforms/mustang.xml"
 environmental_trace = "../intensities/traces/FR_2022-08-01.csv"
 variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_FR_2022-08-01.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-stress_FR_2022-08-01"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/FR_2022-08-01.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_FR_2022-08-01.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-stress_FR_2022-08-01"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/FR_2022-08-01.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_FR_2022-08-01.json"
 
 [[experiment]]
 name = "easy_trinity_FR_2022-08-01"
@@ -9137,6 +9777,22 @@ variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_FR_2022-09-26.json"
 
 [[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-slack_FR_2022-09-26"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/FR_2022-09-26.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_FR_2022-09-26.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-slack_FR_2022-09-26"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/FR_2022-09-26.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_FR_2022-09-26.json"
+
+[[experiment]]
 name = "easy_mustang-stress_FR_2022-09-26"
 workload = "../workloads/ccgrid27/mustang-stress.json"
 platform = "../workloads/platforms/mustang.xml"
@@ -9311,6 +9967,22 @@ platform = "../workloads/platforms/mustang.xml"
 environmental_trace = "../intensities/traces/FR_2022-09-26.csv"
 variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_FR_2022-09-26.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-stress_FR_2022-09-26"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/FR_2022-09-26.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_FR_2022-09-26.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-stress_FR_2022-09-26"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/FR_2022-09-26.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_FR_2022-09-26.json"
 
 [[experiment]]
 name = "easy_trinity_FR_2022-09-26"
@@ -9585,6 +10257,22 @@ variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_FR_2024-03-04.json"
 
 [[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-slack_FR_2024-03-04"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/FR_2024-03-04.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_FR_2024-03-04.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-slack_FR_2024-03-04"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/FR_2024-03-04.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_FR_2024-03-04.json"
+
+[[experiment]]
 name = "easy_mustang-stress_FR_2024-03-04"
 workload = "../workloads/ccgrid27/mustang-stress.json"
 platform = "../workloads/platforms/mustang.xml"
@@ -9759,6 +10447,22 @@ platform = "../workloads/platforms/mustang.xml"
 environmental_trace = "../intensities/traces/FR_2024-03-04.csv"
 variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_FR_2024-03-04.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-stress_FR_2024-03-04"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/FR_2024-03-04.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_FR_2024-03-04.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-stress_FR_2024-03-04"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/FR_2024-03-04.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_FR_2024-03-04.json"
 
 [[experiment]]
 name = "easy_trinity_FR_2024-03-04"
@@ -10033,6 +10737,22 @@ variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_FR_2024-06-03.json"
 
 [[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-slack_FR_2024-06-03"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/FR_2024-06-03.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_FR_2024-06-03.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-slack_FR_2024-06-03"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/FR_2024-06-03.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_FR_2024-06-03.json"
+
+[[experiment]]
 name = "easy_mustang-stress_FR_2024-06-03"
 workload = "../workloads/ccgrid27/mustang-stress.json"
 platform = "../workloads/platforms/mustang.xml"
@@ -10207,6 +10927,22 @@ platform = "../workloads/platforms/mustang.xml"
 environmental_trace = "../intensities/traces/FR_2024-06-03.csv"
 variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_FR_2024-06-03.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-stress_FR_2024-06-03"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/FR_2024-06-03.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_FR_2024-06-03.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-stress_FR_2024-06-03"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/FR_2024-06-03.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_FR_2024-06-03.json"
 
 [[experiment]]
 name = "easy_trinity_FR_2024-06-03"
@@ -10481,6 +11217,22 @@ variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_FR_2024-12-16.json"
 
 [[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-slack_FR_2024-12-16"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/FR_2024-12-16.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_FR_2024-12-16.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-slack_FR_2024-12-16"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/FR_2024-12-16.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_FR_2024-12-16.json"
+
+[[experiment]]
 name = "easy_mustang-stress_FR_2024-12-16"
 workload = "../workloads/ccgrid27/mustang-stress.json"
 platform = "../workloads/platforms/mustang.xml"
@@ -10655,6 +11407,22 @@ platform = "../workloads/platforms/mustang.xml"
 environmental_trace = "../intensities/traces/FR_2024-12-16.csv"
 variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_FR_2024-12-16.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-stress_FR_2024-12-16"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/FR_2024-12-16.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_FR_2024-12-16.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-stress_FR_2024-12-16"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/FR_2024-12-16.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_FR_2024-12-16.json"
 
 [[experiment]]
 name = "easy_trinity_FR_2024-12-16"
@@ -10929,6 +11697,22 @@ variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_PL_2018-06-18.json"
 
 [[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-slack_PL_2018-06-18"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/PL_2018-06-18.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_PL_2018-06-18.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-slack_PL_2018-06-18"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/PL_2018-06-18.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_PL_2018-06-18.json"
+
+[[experiment]]
 name = "easy_mustang-stress_PL_2018-06-18"
 workload = "../workloads/ccgrid27/mustang-stress.json"
 platform = "../workloads/platforms/mustang.xml"
@@ -11103,6 +11887,22 @@ platform = "../workloads/platforms/mustang.xml"
 environmental_trace = "../intensities/traces/PL_2018-06-18.csv"
 variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_PL_2018-06-18.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-stress_PL_2018-06-18"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/PL_2018-06-18.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_PL_2018-06-18.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-stress_PL_2018-06-18"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/PL_2018-06-18.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_PL_2018-06-18.json"
 
 [[experiment]]
 name = "easy_trinity_PL_2018-06-18"
@@ -11377,6 +12177,22 @@ variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_PL_2019-07-01.json"
 
 [[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-slack_PL_2019-07-01"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/PL_2019-07-01.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_PL_2019-07-01.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-slack_PL_2019-07-01"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/PL_2019-07-01.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_PL_2019-07-01.json"
+
+[[experiment]]
 name = "easy_mustang-stress_PL_2019-07-01"
 workload = "../workloads/ccgrid27/mustang-stress.json"
 platform = "../workloads/platforms/mustang.xml"
@@ -11551,6 +12367,22 @@ platform = "../workloads/platforms/mustang.xml"
 environmental_trace = "../intensities/traces/PL_2019-07-01.csv"
 variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_PL_2019-07-01.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-stress_PL_2019-07-01"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/PL_2019-07-01.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_PL_2019-07-01.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-stress_PL_2019-07-01"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/PL_2019-07-01.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_PL_2019-07-01.json"
 
 [[experiment]]
 name = "easy_trinity_PL_2019-07-01"
@@ -11825,6 +12657,22 @@ variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_PL_2019-10-14.json"
 
 [[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-slack_PL_2019-10-14"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/PL_2019-10-14.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_PL_2019-10-14.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-slack_PL_2019-10-14"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/PL_2019-10-14.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_PL_2019-10-14.json"
+
+[[experiment]]
 name = "easy_mustang-stress_PL_2019-10-14"
 workload = "../workloads/ccgrid27/mustang-stress.json"
 platform = "../workloads/platforms/mustang.xml"
@@ -11999,6 +12847,22 @@ platform = "../workloads/platforms/mustang.xml"
 environmental_trace = "../intensities/traces/PL_2019-10-14.csv"
 variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_PL_2019-10-14.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-stress_PL_2019-10-14"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/PL_2019-10-14.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_PL_2019-10-14.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-stress_PL_2019-10-14"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/PL_2019-10-14.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_PL_2019-10-14.json"
 
 [[experiment]]
 name = "easy_trinity_PL_2019-10-14"
@@ -12273,6 +13137,22 @@ variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_PL_2020-02-24.json"
 
 [[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-slack_PL_2020-02-24"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/PL_2020-02-24.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_PL_2020-02-24.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-slack_PL_2020-02-24"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/PL_2020-02-24.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_PL_2020-02-24.json"
+
+[[experiment]]
 name = "easy_mustang-stress_PL_2020-02-24"
 workload = "../workloads/ccgrid27/mustang-stress.json"
 platform = "../workloads/platforms/mustang.xml"
@@ -12447,6 +13327,22 @@ platform = "../workloads/platforms/mustang.xml"
 environmental_trace = "../intensities/traces/PL_2020-02-24.csv"
 variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_PL_2020-02-24.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-stress_PL_2020-02-24"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/PL_2020-02-24.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_PL_2020-02-24.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-stress_PL_2020-02-24"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/PL_2020-02-24.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_PL_2020-02-24.json"
 
 [[experiment]]
 name = "easy_trinity_PL_2020-02-24"
@@ -12721,6 +13617,22 @@ variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_PL_2020-07-20.json"
 
 [[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-slack_PL_2020-07-20"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/PL_2020-07-20.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_PL_2020-07-20.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-slack_PL_2020-07-20"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/PL_2020-07-20.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_PL_2020-07-20.json"
+
+[[experiment]]
 name = "easy_mustang-stress_PL_2020-07-20"
 workload = "../workloads/ccgrid27/mustang-stress.json"
 platform = "../workloads/platforms/mustang.xml"
@@ -12895,6 +13807,22 @@ platform = "../workloads/platforms/mustang.xml"
 environmental_trace = "../intensities/traces/PL_2020-07-20.csv"
 variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_PL_2020-07-20.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-stress_PL_2020-07-20"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/PL_2020-07-20.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_PL_2020-07-20.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-stress_PL_2020-07-20"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/PL_2020-07-20.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_PL_2020-07-20.json"
 
 [[experiment]]
 name = "easy_trinity_PL_2020-07-20"
@@ -13169,6 +14097,22 @@ variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_PL_2021-05-03.json"
 
 [[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-slack_PL_2021-05-03"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/PL_2021-05-03.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_PL_2021-05-03.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-slack_PL_2021-05-03"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/PL_2021-05-03.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_PL_2021-05-03.json"
+
+[[experiment]]
 name = "easy_mustang-stress_PL_2021-05-03"
 workload = "../workloads/ccgrid27/mustang-stress.json"
 platform = "../workloads/platforms/mustang.xml"
@@ -13343,6 +14287,22 @@ platform = "../workloads/platforms/mustang.xml"
 environmental_trace = "../intensities/traces/PL_2021-05-03.csv"
 variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_PL_2021-05-03.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-stress_PL_2021-05-03"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/PL_2021-05-03.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_PL_2021-05-03.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-stress_PL_2021-05-03"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/PL_2021-05-03.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_PL_2021-05-03.json"
 
 [[experiment]]
 name = "easy_trinity_PL_2021-05-03"
@@ -13617,6 +14577,22 @@ variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_PL_2021-12-13.json"
 
 [[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-slack_PL_2021-12-13"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/PL_2021-12-13.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_PL_2021-12-13.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-slack_PL_2021-12-13"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/PL_2021-12-13.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_PL_2021-12-13.json"
+
+[[experiment]]
 name = "easy_mustang-stress_PL_2021-12-13"
 workload = "../workloads/ccgrid27/mustang-stress.json"
 platform = "../workloads/platforms/mustang.xml"
@@ -13791,6 +14767,22 @@ platform = "../workloads/platforms/mustang.xml"
 environmental_trace = "../intensities/traces/PL_2021-12-13.csv"
 variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_PL_2021-12-13.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-stress_PL_2021-12-13"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/PL_2021-12-13.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_PL_2021-12-13.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-stress_PL_2021-12-13"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/PL_2021-12-13.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_PL_2021-12-13.json"
 
 [[experiment]]
 name = "easy_trinity_PL_2021-12-13"
@@ -14065,6 +15057,22 @@ variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_PL_2022-09-05.json"
 
 [[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-slack_PL_2022-09-05"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/PL_2022-09-05.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_PL_2022-09-05.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-slack_PL_2022-09-05"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/PL_2022-09-05.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_PL_2022-09-05.json"
+
+[[experiment]]
 name = "easy_mustang-stress_PL_2022-09-05"
 workload = "../workloads/ccgrid27/mustang-stress.json"
 platform = "../workloads/platforms/mustang.xml"
@@ -14239,6 +15247,22 @@ platform = "../workloads/platforms/mustang.xml"
 environmental_trace = "../intensities/traces/PL_2022-09-05.csv"
 variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_PL_2022-09-05.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-stress_PL_2022-09-05"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/PL_2022-09-05.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_PL_2022-09-05.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-stress_PL_2022-09-05"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/PL_2022-09-05.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_PL_2022-09-05.json"
 
 [[experiment]]
 name = "easy_trinity_PL_2022-09-05"
@@ -14513,6 +15537,22 @@ variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_PL_2022-12-26.json"
 
 [[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-slack_PL_2022-12-26"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/PL_2022-12-26.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_PL_2022-12-26.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-slack_PL_2022-12-26"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/PL_2022-12-26.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_PL_2022-12-26.json"
+
+[[experiment]]
 name = "easy_mustang-stress_PL_2022-12-26"
 workload = "../workloads/ccgrid27/mustang-stress.json"
 platform = "../workloads/platforms/mustang.xml"
@@ -14687,6 +15727,22 @@ platform = "../workloads/platforms/mustang.xml"
 environmental_trace = "../intensities/traces/PL_2022-12-26.csv"
 variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_PL_2022-12-26.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-stress_PL_2022-12-26"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/PL_2022-12-26.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_PL_2022-12-26.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-stress_PL_2022-12-26"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/PL_2022-12-26.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_PL_2022-12-26.json"
 
 [[experiment]]
 name = "easy_trinity_PL_2022-12-26"
@@ -14961,6 +16017,22 @@ variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_PL_2023-05-01.json"
 
 [[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-slack_PL_2023-05-01"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/PL_2023-05-01.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_PL_2023-05-01.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-slack_PL_2023-05-01"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/PL_2023-05-01.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_PL_2023-05-01.json"
+
+[[experiment]]
 name = "easy_mustang-stress_PL_2023-05-01"
 workload = "../workloads/ccgrid27/mustang-stress.json"
 platform = "../workloads/platforms/mustang.xml"
@@ -15135,6 +16207,22 @@ platform = "../workloads/platforms/mustang.xml"
 environmental_trace = "../intensities/traces/PL_2023-05-01.csv"
 variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_PL_2023-05-01.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-stress_PL_2023-05-01"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/PL_2023-05-01.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_PL_2023-05-01.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-stress_PL_2023-05-01"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/PL_2023-05-01.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_PL_2023-05-01.json"
 
 [[experiment]]
 name = "easy_trinity_PL_2023-05-01"
@@ -15409,6 +16497,22 @@ variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_PL_2023-10-23.json"
 
 [[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-slack_PL_2023-10-23"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/PL_2023-10-23.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_PL_2023-10-23.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-slack_PL_2023-10-23"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/PL_2023-10-23.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_PL_2023-10-23.json"
+
+[[experiment]]
 name = "easy_mustang-stress_PL_2023-10-23"
 workload = "../workloads/ccgrid27/mustang-stress.json"
 platform = "../workloads/platforms/mustang.xml"
@@ -15583,6 +16687,22 @@ platform = "../workloads/platforms/mustang.xml"
 environmental_trace = "../intensities/traces/PL_2023-10-23.csv"
 variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_PL_2023-10-23.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-stress_PL_2023-10-23"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/PL_2023-10-23.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_PL_2023-10-23.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-stress_PL_2023-10-23"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/PL_2023-10-23.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_PL_2023-10-23.json"
 
 [[experiment]]
 name = "easy_trinity_PL_2023-10-23"
@@ -15857,6 +16977,22 @@ variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_PL_2024-05-20.json"
 
 [[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-slack_PL_2024-05-20"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/PL_2024-05-20.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_PL_2024-05-20.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-slack_PL_2024-05-20"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/PL_2024-05-20.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_PL_2024-05-20.json"
+
+[[experiment]]
 name = "easy_mustang-stress_PL_2024-05-20"
 workload = "../workloads/ccgrid27/mustang-stress.json"
 platform = "../workloads/platforms/mustang.xml"
@@ -16031,6 +17167,22 @@ platform = "../workloads/platforms/mustang.xml"
 environmental_trace = "../intensities/traces/PL_2024-05-20.csv"
 variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_PL_2024-05-20.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-stress_PL_2024-05-20"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/PL_2024-05-20.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_PL_2024-05-20.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-stress_PL_2024-05-20"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/PL_2024-05-20.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_PL_2024-05-20.json"
 
 [[experiment]]
 name = "easy_trinity_PL_2024-05-20"

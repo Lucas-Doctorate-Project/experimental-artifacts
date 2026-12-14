@@ -43,7 +43,7 @@ HOURS = {6: 21600, 12: 43200, 24: 86400}
 EASY_CC_SETTINGS: tuple[tuple[str, int, float], ...] = ()
 # M1, EASY-CR, known future, 6 h: (λ, price_queue_delay), delay_price = λ σ with σ as in prepare_capacity_smoke.py.
 # To choose from the m1-sweep campaign (prepare_m1_sweep.py).
-DELAY_PRICE_SETTINGS: tuple[tuple[float, bool], ...] = ()
+DELAY_PRICE_SETTINGS: tuple[tuple[float, bool], ...] = ((0.03, True), (0.1, True))  # chosen from m1-sweep, 14/12
 # EASY-CP: no batsched variant yet.
 
 

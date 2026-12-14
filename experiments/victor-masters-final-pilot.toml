@@ -177,6 +177,22 @@ variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_DE_2019-02-04.json"
 
 [[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-slack_DE_2019-02-04"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_DE_2019-02-04.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-slack_DE_2019-02-04"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_DE_2019-02-04.json"
+
+[[experiment]]
 name = "easy_mustang-stress_DE_2019-02-04"
 workload = "../workloads/ccgrid27/mustang-stress.json"
 platform = "../workloads/platforms/mustang.xml"
@@ -351,6 +367,22 @@ platform = "../workloads/platforms/mustang.xml"
 environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
 variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_DE_2019-02-04.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.03_queue_mustang-stress_DE_2019-02-04"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.03_queue_mustang_DE_2019-02-04.json"
+
+[[experiment]]
+name = "easy-cr_kf_h06_l0.1_queue_mustang-stress_DE_2019-02-04"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "green_window_scheduling"
+variant_options = "options/victor-masters-final/easy-cr_kf_h06_l0.1_queue_mustang_DE_2019-02-04.json"
 
 [[experiment]]
 name = "easy_trinity_DE_2019-02-04"
