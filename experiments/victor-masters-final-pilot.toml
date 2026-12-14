@@ -177,6 +177,54 @@ variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_DE_2019-02-04.json"
 
 [[experiment]]
+name = "easy-cc_kf_r50_q0.25_mustang-slack_DE_2019-02-04"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "capacity_withholding"
+variant_options = "options/victor-masters-final/easy-cc_kf_r50_q0.25_DE_2019-02-04.json"
+
+[[experiment]]
+name = "easy-cc_kf_r100_q0.25_mustang-slack_DE_2019-02-04"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "capacity_withholding"
+variant_options = "options/victor-masters-final/easy-cc_kf_r100_q0.25_DE_2019-02-04.json"
+
+[[experiment]]
+name = "easy-cc_kf_r200_q0.25_mustang-slack_DE_2019-02-04"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "capacity_withholding"
+variant_options = "options/victor-masters-final/easy-cc_kf_r200_q0.25_DE_2019-02-04.json"
+
+[[experiment]]
+name = "easy-cc_pd_r50_q0.25_mustang-slack_DE_2019-02-04"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "capacity_withholding"
+variant_options = "options/victor-masters-final/easy-cc_pd_r50_q0.25_DE_2019-02-04.json"
+
+[[experiment]]
+name = "easy-cc_pd_r100_q0.25_mustang-slack_DE_2019-02-04"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "capacity_withholding"
+variant_options = "options/victor-masters-final/easy-cc_pd_r100_q0.25_DE_2019-02-04.json"
+
+[[experiment]]
+name = "easy-cc_pd_r200_q0.25_mustang-slack_DE_2019-02-04"
+workload = "../workloads/ccgrid27/mustang-slack.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "capacity_withholding"
+variant_options = "options/victor-masters-final/easy-cc_pd_r200_q0.25_DE_2019-02-04.json"
+
+[[experiment]]
 name = "easy-cr_kf_h06_l0.03_queue_mustang-slack_DE_2019-02-04"
 workload = "../workloads/ccgrid27/mustang-slack.json"
 platform = "../workloads/platforms/mustang.xml"
@@ -367,6 +415,54 @@ platform = "../workloads/platforms/mustang.xml"
 environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
 variant_name = "cats"
 variant_options = "options/victor-masters-final/cats_pd_h06_water_DE_2019-02-04.json"
+
+[[experiment]]
+name = "easy-cc_kf_r50_q0.25_mustang-stress_DE_2019-02-04"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "capacity_withholding"
+variant_options = "options/victor-masters-final/easy-cc_kf_r50_q0.25_DE_2019-02-04.json"
+
+[[experiment]]
+name = "easy-cc_kf_r100_q0.25_mustang-stress_DE_2019-02-04"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "capacity_withholding"
+variant_options = "options/victor-masters-final/easy-cc_kf_r100_q0.25_DE_2019-02-04.json"
+
+[[experiment]]
+name = "easy-cc_kf_r200_q0.25_mustang-stress_DE_2019-02-04"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "capacity_withholding"
+variant_options = "options/victor-masters-final/easy-cc_kf_r200_q0.25_DE_2019-02-04.json"
+
+[[experiment]]
+name = "easy-cc_pd_r50_q0.25_mustang-stress_DE_2019-02-04"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "capacity_withholding"
+variant_options = "options/victor-masters-final/easy-cc_pd_r50_q0.25_DE_2019-02-04.json"
+
+[[experiment]]
+name = "easy-cc_pd_r100_q0.25_mustang-stress_DE_2019-02-04"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "capacity_withholding"
+variant_options = "options/victor-masters-final/easy-cc_pd_r100_q0.25_DE_2019-02-04.json"
+
+[[experiment]]
+name = "easy-cc_pd_r200_q0.25_mustang-stress_DE_2019-02-04"
+workload = "../workloads/ccgrid27/mustang-stress.json"
+platform = "../workloads/platforms/mustang.xml"
+environmental_trace = "../intensities/traces/DE_2019-02-04.csv"
+variant_name = "capacity_withholding"
+variant_options = "options/victor-masters-final/easy-cc_pd_r200_q0.25_DE_2019-02-04.json"
 
 [[experiment]]
 name = "easy-cr_kf_h06_l0.03_queue_mustang-stress_DE_2019-02-04"

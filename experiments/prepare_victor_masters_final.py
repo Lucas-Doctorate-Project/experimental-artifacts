@@ -8,8 +8,10 @@ Every window of intensities/windows.csv runs:
   - EASY-CR with the previous-day forecast at 12 and 24 h, and CATS with both forecasts at 12
     and 24 h, which complete the forecast x delay limit grid of the carbon runs;
   - EASY-CR and CATS at 6 h with both forecasts scoring water instead of carbon;
-  - the settings still to choose, empty until their smoke tests close: EASY-CC
-    (capacity_withholding), the M1 delay price of EASY-CR and EASY-CP.
+  - EASY-CC (capacity_withholding) with both forecasts, chosen from the capacity-smoke campaign;
+  - the M1 delay price of EASY-CR, chosen from the m1-sweep campaign;
+  - EASY-CP, still to choose. Adding settings and regenerating only adds runs, so the runs
+    already made stay valid and only the new ones need to run.
 
 Context jobs are non-deferrable in the workloads, so no policy delays them. The history files
 hold the window's carbon and water traces with the previous day prepended, for the
@@ -40,7 +42,10 @@ HOURS = {6: 21600, 12: 43200, 24: 86400}
 
 # Still to choose (smoke tests until 20/12). Each entry adds one configuration on the Mustang workloads.
 # EASY-CC: (forecast, withheld nodes, dirty fraction), such as ("known_future", 200, 0.25).
-EASY_CC_SETTINGS: tuple[tuple[str, int, float], ...] = ()
+# Chosen from the capacity-smoke campaign: r = 400 only stretched the makespan, and no dirty fraction beat 0.25.
+EASY_CC_SETTINGS: tuple[tuple[str, int, float], ...] = tuple(
+    (forecast, nodes, 0.25) for forecast in ("known_future", "previous_day") for nodes in (50, 100, 200)
+)
 # M1, EASY-CR, known future, 6 h: (λ, price_queue_delay), delay_price = λ σ with σ as in prepare_capacity_smoke.py.
 # To choose from the m1-sweep campaign (prepare_m1_sweep.py).
 DELAY_PRICE_SETTINGS: tuple[tuple[float, bool], ...] = ((0.03, True), (0.1, True))  # chosen from m1-sweep, 14/12

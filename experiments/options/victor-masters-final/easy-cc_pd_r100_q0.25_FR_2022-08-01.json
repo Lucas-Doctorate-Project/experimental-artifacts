@@ -1,0 +1,8 @@
+{
+  "intensity_trace": "options/victor-masters-final/history/FR_2022-08-01.csv",
+  "intensity_zone": "AS0",
+  "signal": "carbon",
+  "forecast": "previous_day",
+  "withheld_nodes": 100,
+  "dirty_fraction": 0.25
+}

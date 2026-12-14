@@ -1,0 +1,8 @@
+{
+  "intensity_trace": "../intensities/traces/PL_2022-09-05.csv",
+  "intensity_zone": "AS0",
+  "signal": "carbon",
+  "forecast": "known_future",
+  "withheld_nodes": 200,
+  "dirty_fraction": 0.25
+}

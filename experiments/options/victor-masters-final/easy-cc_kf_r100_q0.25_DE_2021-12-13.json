@@ -1,0 +1,8 @@
+{
+  "intensity_trace": "../intensities/traces/DE_2021-12-13.csv",
+  "intensity_zone": "AS0",
+  "signal": "carbon",
+  "forecast": "known_future",
+  "withheld_nodes": 100,
+  "dirty_fraction": 0.25
+}
