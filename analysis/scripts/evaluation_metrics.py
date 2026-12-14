@@ -95,15 +95,17 @@ def locate_policy_runs(campaign_path: Path, outputs: Path) -> pd.DataFrame:
 
 
 def name_policy_curve(run: pd.Series) -> str:
-    """The curve of a run, from its policy, forecast, score idle power and dirty fraction.
+    """The curve of a run, from its policy, forecast, score idle power, dirty fraction and score signal.
 
-    Example: 'EASY-CR known_future idle 10 W', 'EASY-CC known_future q 0.25'.
+    Example: 'EASY-CR known_future idle 10 W', 'EASY-CC known_future q 0.25',
+    'CATS previous_day water' (a policy scheduling on water; carbon, the default, is not named).
     The delay limit, the delay price, the smoothing factor and the withheld
     nodes are left out, because they move a run along its policy's curve.
     """
     idle = f"idle {run.score_idle_watts} W" if run.score_idle_watts else ""
     dirty = f"q {run.dirty_fraction}" if run.get("dirty_fraction") else ""
-    return " ".join(part for part in (run.policy, run.forecast, idle, dirty) if part)
+    signal = run.get("score_signal") if run.get("score_signal") == "water" else ""
+    return " ".join(part for part in (run.policy, run.forecast, idle, dirty, signal) if part)
 
 
 def attach_easy_runs(runs: pd.DataFrame) -> pd.DataFrame:
