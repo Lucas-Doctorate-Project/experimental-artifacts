@@ -7,11 +7,11 @@
         "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "lastModified": 1796612082,
-        "narHash": "sha256-jzJkPjtd/SDreWKEgLsRk6/VbgIh0Si2A8Iy/3fB9b8=",
+        "lastModified": 1797286069,
+        "narHash": "sha256-vRTs8+xKi1GYyuj6NC9H7EWdAsKIxB1sBPSCsSIrxbw=",
         "owner": "Lucas-Doctorate-Project",
         "repo": "batsched",
-        "rev": "a85c15ed1231df6d758818ace1f7dac95cc13bba",
+        "rev": "a809cf3aafcdfe9a95a0d416877b21960bef8453",
         "type": "github"
       },
       "original": {
