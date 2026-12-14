@@ -57,6 +57,13 @@ class CurveNameTest(unittest.TestCase):
         run = pd.Series({"policy": "CATS", "forecast": "previous_day", "score_idle_watts": "", "score_signal": "water"})
         self.assertEqual(em.name_policy_curve(run), "CATS previous_day water")
 
+        run = pd.Series({"policy": "EASY-CR", "forecast": "known_future", "score_idle_watts": "10",
+                         "delay_price": "9.17", "delay_price_lambda": "0.1", "price_queue_delay": "true"})
+        self.assertEqual(em.name_policy_curve(run), "EASY-CR known_future idle 10 W delay price queue price")
+
+        run = run.drop(["price_queue_delay"])
+        self.assertEqual(em.name_policy_curve(run), "EASY-CR known_future idle 10 W delay price")
+
 
 class ExchangeRateTableTest(unittest.TestCase):
     def test_each_run_gets_the_rates_of_its_own_curve(self):

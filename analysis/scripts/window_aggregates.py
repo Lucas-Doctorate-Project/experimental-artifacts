@@ -49,7 +49,7 @@ MIN_WINDOW_SHARE = 0.75
 CONFIDENCE = 0.95
 GROUP_KEYS = ["workload", "zone", "signal", "facility"]
 # What moves a run along its curve, which evaluation_metrics.name_policy_curve leaves out of the curve's name.
-POINT_KEYS = ["delay_limit_h", "smoothing_factor"]
+POINT_KEYS = ["delay_limit_h", "smoothing_factor", "delay_price_lambda", "withheld_nodes"]
 STATISTICS = ["median", "q1", "q3", "ci_low", "ci_high"]
 CURVE_MEASURES = ["saving_pct", "ceiling_reduction"]
 
@@ -112,8 +112,14 @@ def summarize_groups(
 # --- The three tables ---------------------------------------------------------
 
 
+def fill_point_keys(runs: pd.DataFrame) -> pd.DataFrame:
+    """runs with every POINT_KEYS column, empty where an older runs.csv lacks it."""
+    return runs.assign(**{key: runs.get(key, np.nan) for key in POINT_KEYS})
+
+
 def summarize_points(runs: pd.DataFrame) -> pd.DataFrame:
     """Every metric of runs.csv over the windows, per curve and run setting, one row per metric."""
+    runs = fill_point_keys(runs)
     keys = [*GROUP_KEYS, "curve", *POINT_KEYS]
     metrics = [column for column in runs.select_dtypes("number") if column not in em.DESCRIPTION_COLUMNS]
     long = runs.melt(id_vars=[*keys, "window"], value_vars=metrics, var_name="metric")
@@ -122,7 +128,8 @@ def summarize_points(runs: pd.DataFrame) -> pd.DataFrame:
 
 def summarize_gaps(comparisons: pd.DataFrame, runs: pd.DataFrame) -> pd.DataFrame:
     """The gap of each run setting to each other curve over the windows. positive counts the windows it wins."""
-    gaps = comparisons.merge(runs[["name", "signal", *POINT_KEYS]], on=["name", "signal"], validate="many_to_one")
+    gaps = comparisons.merge(fill_point_keys(runs)[["name", "signal", *POINT_KEYS]], on=["name", "signal"],
+                             validate="many_to_one")
     return summarize_groups(gaps, [*GROUP_KEYS, "curve", "reference_curve", *POINT_KEYS], "gap_pp")
 
 

@@ -62,7 +62,7 @@ DECISION_READERS = {"CATS": dm.read_cats_admissions_from_log, "EASY-CR": dm.read
 CASE_KEYS = ["workload", "zone", "window"]
 CURVE_KEYS = [*CASE_KEYS, "signal", "curve"]
 # Settings only some campaigns describe, empty in the others' runs.csv.
-OPTIONAL_COLUMNS = ["delay_price", "withheld_nodes", "dirty_fraction"]
+OPTIONAL_COLUMNS = ["delay_price", "delay_price_lambda", "price_queue_delay", "withheld_nodes", "dirty_fraction", "score_signal"]
 DESCRIPTION_COLUMNS = [
     "name", "easy_name", "config", "policy", "curve", "forecast",
     "delay_limit_h", "smoothing_factor", "score_idle_watts", *OPTIONAL_COLUMNS, *CASE_KEYS, "facility",
@@ -98,14 +98,19 @@ def name_policy_curve(run: pd.Series) -> str:
     """The curve of a run, from its policy, forecast, score idle power, dirty fraction and score signal.
 
     Example: 'EASY-CR known_future idle 10 W', 'EASY-CC known_future q 0.25',
-    'CATS previous_day water' (a policy scheduling on water; carbon, the default, is not named).
+    'CATS previous_day water' (a policy scheduling on water; carbon, the default, is not named),
+    'EASY-CR known_future idle 10 W delay price' (M1: its score differs from EASY-CR's without it, so it is
+    its own curve, along which λ moves), 'EASY-CR known_future idle 10 W delay price queue price' (M1 with
+    price_queue_delay).
     The delay limit, the delay price, the smoothing factor and the withheld
     nodes are left out, because they move a run along its policy's curve.
     """
     idle = f"idle {run.score_idle_watts} W" if run.score_idle_watts else ""
     dirty = f"q {run.dirty_fraction}" if run.get("dirty_fraction") else ""
     signal = run.get("score_signal") if run.get("score_signal") == "water" else ""
-    return " ".join(part for part in (run.policy, run.forecast, idle, dirty, signal) if part)
+    priced = "delay price" if pd.notna(run.get("delay_price")) and str(run.get("delay_price")) != "" else ""
+    queue = "queue price" if str(run.get("price_queue_delay")).lower() == "true" else ""
+    return " ".join(part for part in (run.policy, run.forecast, idle, dirty, signal, priced, queue) if part)
 
 
 def attach_easy_runs(runs: pd.DataFrame) -> pd.DataFrame:
