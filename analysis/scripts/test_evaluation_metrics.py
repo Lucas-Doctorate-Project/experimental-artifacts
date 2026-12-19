@@ -9,7 +9,9 @@ and 24 h, at (2 h, 1.0%), (5 h, 1.6%) and (11 h, 1.9%), and CATS at 6 h,
 at (1 h, 0.8%).
 """
 
+import tempfile
 import unittest
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -63,6 +65,43 @@ class CurveNameTest(unittest.TestCase):
 
         run = run.drop(["price_queue_delay"])
         self.assertEqual(em.name_policy_curve(run), "EASY-CR known_future idle 10 W delay price")
+
+        run["delay_price_sigma"] = "past"
+        self.assertEqual(em.name_policy_curve(run), "EASY-CR known_future idle 10 W delay price past sigma")
+        run["delay_price_sigma"] = "window"
+        self.assertEqual(em.name_policy_curve(run), "EASY-CR known_future idle 10 W delay price")
+
+
+def write_campaign(experiments: Path, name: str, runs: dict[str, str]) -> Path:
+    """A campaign TOML and its runs.csv, one run per name and policy, all in one workload and window."""
+    (experiments / "options" / name).mkdir(parents=True)
+    rows = [f"{run},{policy},mustang-slack,DE,2019-02-04" for run, policy in runs.items()]
+    (experiments / "options" / name / "runs.csv").write_text(
+        "name,policy,workload,zone,window,forecast,delay_limit_s,score_idle_watts\n"
+        + "".join(f"{row},,,\n" for row in rows)
+    )
+    blocks = [f'[[experiment]]\nname = "{run}"\nworkload = "w"\nplatform = "p"\nenvironmental_trace = "t"\n'
+                        for run in runs]
+    (experiments / f"{name}.toml").write_text("\n".join(blocks))
+    return experiments / f"{name}.toml"
+
+
+class IncrementTest(unittest.TestCase):
+    def test_pairs_the_increment_runs_with_the_easy_run_of_the_campaign(self):
+        with tempfile.TemporaryDirectory() as folder:
+            base = write_campaign(Path(folder), "base", {"easy": "EASY", "cr": "EASY-CR"})
+            increment = write_campaign(Path(folder), "base-m1", {"m1": "EASY-CR"})
+            runs = em.locate_policy_runs(base, Path("out/base"), [(increment, Path("out/m1"))])
+        self.assertEqual(list(runs.name), ["cr", "m1"])
+        self.assertEqual(list(runs.folder), [Path("out/base/cr"), Path("out/m1/m1")])
+        self.assertEqual(list(runs.easy_folder), [Path("out/base/easy"), Path("out/base/easy")])
+
+    def test_refuses_a_run_the_campaign_already_has(self):
+        with tempfile.TemporaryDirectory() as folder:
+            base = write_campaign(Path(folder), "base", {"easy": "EASY", "cr": "EASY-CR"})
+            increment = write_campaign(Path(folder), "base-m1", {"cr": "EASY-CR"})
+            with self.assertRaises(ValueError):
+                em.locate_policy_runs(base, Path("out/base"), [(increment, Path("out/m1"))])
 
 
 class ExchangeRateTableTest(unittest.TestCase):

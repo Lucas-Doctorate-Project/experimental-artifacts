@@ -37,7 +37,7 @@ The campaigns ran with PUE 1 and WUE 0, the grid intensities alone. `helpers.loa
 
 ## Evaluation metrics
 
-`evaluation_metrics.py` compares every policy run of a campaign with the EASY run of its workload and window, and the policies with each other at equal delay. It reads the campaign TOML, the `runs.csv` its prepare script writes to `experiments/options/<campaign>/`, and the run outputs. Use a new output directory.
+`evaluation_metrics.py` compares every policy run of a campaign with the EASY run of its workload and window, and the policies with each other at equal delay. It reads the campaign TOML, the `runs.csv` its prepare script writes to `experiments/options/<campaign>/`, and the run outputs. Use a new output directory. `--increment CAMPAIGN OUTPUTS`, repeatable, adds the runs of a campaign written as an increment of this one (`write_campaign_files` with `base` in `experiments/prepare_victor_masters_final.py`, such as `victor-masters-final-m1-past-sigma`): they are paired with this campaign's EASY runs and compared with all its curves.
 
 Footprints are those of the grid, as the campaigns simulated them. With `--facility dry`, `continuous` or `economizer` they are those of the facility, per kWh of IT energy with the country's PUE and on-site WUE (`helpers.load_signals`, `intensities/facility/README.md`), and the fraction of T3 uses T3's curve of the same facility. Run once per facility, into separate directories. Both tables name the facility. A constant PUE leaves savings in % as on the grid, a constant WUE (`continuous`) dilutes water savings by the on-site share, and only the economizer's WUE varies in time.
 

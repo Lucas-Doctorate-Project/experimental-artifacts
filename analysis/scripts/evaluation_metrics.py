@@ -37,10 +37,13 @@ Usage, from the repository root, with a new output directory:
       --ceiling analysis/ceiling/t3_capacity.csv --facility economizer
 
 The campaign's prepare script writes runs.csv, which says which policy each
-run is, to experiments/options/<campaign>/.
+run is, to experiments/options/<campaign>/. --increment adds the runs of a
+campaign written as an increment of this one (write_campaign_files with base,
+in prepare_victor_masters_final.py), paired with this campaign's EASY runs.
 """
 
 import argparse
+from collections.abc import Sequence
 from pathlib import Path
 
 import numpy as np
@@ -62,7 +65,10 @@ DECISION_READERS = {"CATS": dm.read_cats_admissions_from_log, "EASY-CR": dm.read
 CASE_KEYS = ["workload", "zone", "window"]
 CURVE_KEYS = [*CASE_KEYS, "signal", "curve"]
 # Settings only some campaigns describe, empty in the others' runs.csv.
-OPTIONAL_COLUMNS = ["delay_price", "delay_price_lambda", "price_queue_delay", "withheld_nodes", "dirty_fraction", "score_signal"]
+OPTIONAL_COLUMNS = [
+    "delay_price", "delay_price_lambda", "price_queue_delay", "delay_price_sigma", "withheld_nodes", "dirty_fraction",
+    "score_signal",
+]  # fmt: skip
 DESCRIPTION_COLUMNS = [
     "name", "easy_name", "config", "policy", "curve", "forecast",
     "delay_limit_h", "smoothing_factor", "score_idle_watts", *OPTIONAL_COLUMNS, *CASE_KEYS, "facility",
@@ -81,16 +87,26 @@ COMPARISON_COLUMNS = [
 # --- Which runs to compare ----------------------------------------------------
 
 
-def locate_policy_runs(campaign_path: Path, outputs: Path) -> pd.DataFrame:
+def locate_policy_runs(
+    campaign_path: Path, outputs: Path, increments: Sequence[tuple[Path, Path]] = ()
+) -> pd.DataFrame:
     """One row per policy run: its row of helpers.read_campaign_runs, delay limit in hours, curve and EASY run.
 
+    increments holds the campaign TOML and outputs folder of each increment of this campaign, whose runs
+    join this campaign's, so every curve is compared with every other and paired with the same EASY run.
     Example: locate_policy_runs(Path("experiments/ccgrid27.toml"), Path("analysis/outputs/ccgrid27")).
     """
-    runs = helpers.read_campaign_runs(campaign_path)
+    tables = []
+    for path, folder in [(campaign_path, outputs), *increments]:
+        runs = helpers.read_campaign_runs(path)
+        tables.append(runs.assign(folder=[folder / name for name in runs.name]))
+    # A column only newer campaigns describe is empty in the older ones' runs.
+    runs = pd.concat(tables, ignore_index=True).fillna("")
+    if runs.name.duplicated().any():
+        raise ValueError(f"runs listed twice: {sorted(set(runs.name[runs.name.duplicated()]))[:5]}")
     runs = runs.assign(**{column: runs.get(column, "") for column in OPTIONAL_COLUMNS})
     runs["delay_limit_h"] = pd.to_numeric(runs.delay_limit_s.replace("", np.nan)) / 3600
     runs["curve"] = runs.apply(name_policy_curve, axis=1)
-    runs["folder"] = [outputs / name for name in runs.name]
     return attach_easy_runs(runs)
 
 
@@ -101,7 +117,8 @@ def name_policy_curve(run: pd.Series) -> str:
     'CATS previous_day water' (a policy scheduling on water; carbon, the default, is not named),
     'EASY-CR known_future idle 10 W delay price' (M1: its score differs from EASY-CR's without it, so it is
     its own curve, along which λ moves), 'EASY-CR known_future idle 10 W delay price queue price' (M1 with
-    price_queue_delay).
+    price_queue_delay), 'EASY-CR previous_day idle 10 W delay price queue price past sigma' (M1 priced on the
+    σ of the 28 days before the window: the window's σ, unnamed, gives other prices at the same λ).
     The delay limit, the delay price, the smoothing factor and the withheld
     nodes are left out, because they move a run along its policy's curve.
     """
@@ -110,7 +127,8 @@ def name_policy_curve(run: pd.Series) -> str:
     signal = run.get("score_signal") if run.get("score_signal") == "water" else ""
     priced = "delay price" if pd.notna(run.get("delay_price")) and str(run.get("delay_price")) != "" else ""
     queue = "queue price" if str(run.get("price_queue_delay")).lower() == "true" else ""
-    return " ".join(part for part in (run.policy, run.forecast, idle, dirty, signal, priced, queue) if part)
+    sigma = "past sigma" if run.get("delay_price_sigma") == "past" else ""
+    return " ".join(part for part in (run.policy, run.forecast, idle, dirty, signal, priced, queue, sigma) if part)
 
 
 def attach_easy_runs(runs: pd.DataFrame) -> pd.DataFrame:
@@ -383,12 +401,21 @@ def parse_arguments() -> argparse.Namespace:
         action="store_true",
         help="add the offline shift of each EASY run as a curve, one run per budget (slow)",
     )
+    parser.add_argument(
+        "--increment",
+        nargs=2,
+        type=Path,
+        action="append",
+        default=[],
+        metavar=("CAMPAIGN", "OUTPUTS"),
+        help="an increment of the campaign and its outputs folder, whose runs join the campaign's (repeatable)",
+    )
     return parser.parse_args()
 
 
 def main() -> None:
     args = parse_arguments()
-    runs = locate_policy_runs(args.campaign, args.outputs).assign(facility=args.facility)
+    runs = locate_policy_runs(args.campaign, args.outputs, args.increment).assign(facility=args.facility)
     ceiling = pd.read_csv(args.ceiling) if args.ceiling else None
     metrics = add_exchange_rates(compute_run_metrics(runs, ceiling, args.offline))
     write_tables(metrics, compute_case_comparisons(metrics), args.output_dir)
