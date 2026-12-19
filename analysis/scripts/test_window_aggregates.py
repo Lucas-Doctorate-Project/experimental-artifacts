@@ -6,7 +6,8 @@ Run from the repository root with::
 
 One workload, zone and signal in two windows. EASY-CR at 6 and 12 h is at
 (2 h, 1.0%) and (4 h, 1.6%) in w1, (1 h, 0.4%) and (3 h, 0.9%) in w2. CATS at
-6 h is at (1 h, 0.8%) in w1 and (5 h, 1.5%) in w2.
+6 h is at (1 h, 0.8%) in w1 and (5 h, 1.5%) in w2, and moves context jobs in w2.
+EASY's bounded slowdown is 2 in w1 and 3 in w2, EASY-CR 6 h's 4 and 9.
 """
 
 import unittest
@@ -34,6 +35,9 @@ def make_runs() -> pd.DataFrame:
             "saving_pct": [1.0, 1.6, 0.8, 0.4, 0.9, 1.5],
             "ceiling_reduction": np.nan,
             "ceiling_fraction_reachable": np.nan,
+            "bounded_slowdown": [4.0, 5.0, 6.0, 9.0, 10.0, 12.0],
+            "easy_bounded_slowdown": [2.0] * 3 + [3.0] * 3,
+            "context_moved_area_share": [0.0, 0.0, 0.0, 0.0, 0.0, 0.2],
         }
     )
 
@@ -83,6 +87,24 @@ class TableTest(unittest.TestCase):
         self.assertAlmostEqual(saving["median"], 0.7)
         self.assertEqual((saving["windows"], saving["n"]), (2, 2))
         self.assertTrue(np.isnan(saving["ci_low"]))  # too few windows
+
+    def test_bounded_slowdown_ratio_is_paired_by_window(self):
+        points = wa.summarize_points(make_runs())
+
+        # The ratios are 2 and 3; the ratio of the medians would be 6.5 / 2.5 = 2.6.
+        ratio = select_row(points, curve="EASY-CR", delay_limit_h=6.0, metric="bounded_slowdown_ratio")
+        self.assertAlmostEqual(ratio["median"], 2.5)
+
+    def test_marks_the_settings_and_curves_that_move_context_jobs(self):
+        runs = make_runs()
+        points = wa.summarize_points(runs)
+        self.assertTrue(select_row(points, curve="CATS", metric="saving_pct")["moves_context"])
+        self.assertFalse(select_row(points, curve="EASY-CR", delay_limit_h=6.0, metric="saving_pct")["moves_context"])
+
+        runs.loc[0, ["ceiling_reduction", "ceiling_fraction_reachable"]] = [0.05, 0.7]
+        curves = wa.summarize_curves(wa.read_curves_on_delay_grid(runs, make_ceiling()), runs)
+        self.assertTrue(select_row(curves, curve="CATS", measure="saving_pct", delay_h=2)["moves_context"])
+        self.assertFalse(select_row(curves, curve="T3 reachable", delay_h=2)["moves_context"])
 
     def test_refuses_two_runs_of_a_curve_in_one_window(self):
         with self.assertRaisesRegex(ValueError, "two rows in one window"):

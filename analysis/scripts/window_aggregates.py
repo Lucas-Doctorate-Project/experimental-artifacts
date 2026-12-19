@@ -15,8 +15,9 @@ EASY run or another curve in it, and only then summarized. Zones are never
 pooled, because savings in pp depend on how much each country's signal varies.
 
 - points.csv: every metric of runs.csv per run setting of each curve, such as
-  EASY-CR at a 6 h delay limit. The exchange rates are the median of each
-  window's rate, not a ratio of medians.
+  EASY-CR at a 6 h delay limit, and bounded_slowdown_ratio, the run's bounded
+  slowdown over its EASY run's. The exchange rates and the ratio are the median
+  of each window's value, not a ratio of medians.
 - gaps.csv: the gap to each other curve at the run's own ΔWRT. positive counts
   the windows where the run saves more, out of n. In a window where the run's
   ΔWRT is outside the other curve, the gap is undefined.
@@ -26,6 +27,10 @@ pooled, because savings in pp depend on how much each country's signal varies.
   extrapolated, so a far grid point is defined only in the windows whose curve
   reaches it. Under MIN_WINDOW_SHARE of the windows, the row keeps windows and
   n but no statistics.
+
+points.csv and curves.csv mark with moves_context the run settings and curves
+that moved context jobs in some window. T3's LP keeps those jobs on their EASY
+nodes, so such a run is not inside it and its fraction of T3 is approximate.
 
 Usage, from the repository root, with a new output directory:
 
@@ -117,13 +122,23 @@ def fill_point_keys(runs: pd.DataFrame) -> pd.DataFrame:
     return runs.assign(**{key: runs.get(key, np.nan) for key in POINT_KEYS})
 
 
+def mark_context_moves(table: pd.DataFrame, runs: pd.DataFrame, keys: list[str]) -> pd.DataFrame:
+    """table with moves_context, True for the rows whose runs moved context jobs in some window.
+
+    Rows without runs, such as T3's in curves.csv, get False.
+    """
+    moved = fill_point_keys(runs).groupby(keys, dropna=False).context_moved_area_share.max() > 0
+    marked = table.merge(moved.rename("moves_context").reset_index(), on=keys, how="left", validate="many_to_one")
+    return marked.assign(moves_context=marked.moves_context.eq(True))
+
+
 def summarize_points(runs: pd.DataFrame) -> pd.DataFrame:
     """Every metric of runs.csv over the windows, per curve and run setting, one row per metric."""
-    runs = fill_point_keys(runs)
+    runs = fill_point_keys(runs).assign(bounded_slowdown_ratio=runs.bounded_slowdown / runs.easy_bounded_slowdown)
     keys = [*GROUP_KEYS, "curve", *POINT_KEYS]
     metrics = [column for column in runs.select_dtypes("number") if column not in em.DESCRIPTION_COLUMNS]
     long = runs.melt(id_vars=[*keys, "window"], value_vars=metrics, var_name="metric")
-    return summarize_groups(long, [*keys, "metric"], "value")
+    return mark_context_moves(summarize_groups(long, [*keys, "metric"], "value"), runs, keys)
 
 
 def summarize_gaps(comparisons: pd.DataFrame, runs: pd.DataFrame) -> pd.DataFrame:
@@ -153,6 +168,12 @@ def read_curves_on_delay_grid(runs: pd.DataFrame, ceiling: pd.DataFrame | None) 
         if ceiling is not None:
             rows += read_ceiling_on_delay_grid(case, ceiling, where)
     return pd.DataFrame(rows)
+
+
+def summarize_curves(readings: pd.DataFrame, runs: pd.DataFrame) -> pd.DataFrame:
+    """The readings of read_curves_on_delay_grid over the windows, per curve, measure and grid delay."""
+    curves = summarize_groups(readings, [*GROUP_KEYS, "curve", "measure", "delay_h"], "value", MIN_WINDOW_SHARE)
+    return mark_context_moves(curves, runs, [*GROUP_KEYS, "curve"])
 
 
 def read_ceiling_on_delay_grid(case: pd.DataFrame, ceiling: pd.DataFrame, where: dict) -> list[dict]:
@@ -207,7 +228,7 @@ def main() -> None:
     tables = {
         "points": summarize_points(runs),
         "gaps": summarize_gaps(comparisons, runs),
-        "curves": summarize_groups(readings, [*GROUP_KEYS, "curve", "measure", "delay_h"], "value", MIN_WINDOW_SHARE),
+        "curves": summarize_curves(readings, runs),
     }
     write_tables(tables, args.output_dir)
 
