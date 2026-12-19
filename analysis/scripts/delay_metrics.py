@@ -9,9 +9,16 @@ The area-weighted response time change (ΔWRT) splits in two parts:
 
 - hold: the delay the policy imposed on purpose, counted only beyond the start
   EASY would have given the job. Waiting that EASY would also have imposed is
-  the baseline's, not the policy's.
-- queue: the rest, the delay that holding some jobs passed on to the others.
-  It is negative when the others started earlier than under EASY.
+  the baseline's, not the policy's. CATS and EASY-CR log each hold (admissions,
+  window decisions). EASY-CC logs where it withheld nodes, not whom it held, so
+  its holds are attributed from the capacity blocks and the job's EASY start, a
+  counterfactual (select_capacity_holds). A policy without a log, such as
+  EASY-CB, gets neither part.
+- queue: the rest, an accounting residue of the queue's reorganization. It sums
+  what the holds passed on to the other jobs, backfills that changed, capacity
+  left in fragments and jobs that started earlier than under EASY, and nothing
+  here tells them apart: reading it as the cost of the holds is a hypothesis.
+  It is negative when the jobs, outside their holds, started earlier on balance.
 
 Example, for one policy run and its EASY run:
 
