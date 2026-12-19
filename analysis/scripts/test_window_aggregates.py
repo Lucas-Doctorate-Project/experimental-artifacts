@@ -11,6 +11,7 @@ EASY's bounded slowdown is 2 in w1 and 3 in w2, EASY-CR 6 h's 4 and 9.
 """
 
 import unittest
+from unittest import mock
 
 import numpy as np
 import pandas as pd
@@ -112,12 +113,21 @@ class TableTest(unittest.TestCase):
 
     def test_wins_count_only_the_windows_with_a_gap(self):
         runs = make_runs()
-        gaps = wa.summarize_gaps(em.compute_case_comparisons(runs), runs)
+        with mock.patch.object(wa, "MIN_WINDOW_SHARE", 0.5):
+            gaps = wa.summarize_gaps(em.compute_case_comparisons(runs), runs)
 
         # In w1 EASY-CR saves 0.5% at 1 h. In w2 it stops at 3 h, short of CATS's 5 h.
         cats = select_row(gaps, curve="CATS", reference_curve="EASY-CR")
         self.assertEqual((cats["windows"], cats["n"], cats["positive"]), (2, 1, 1))
         self.assertAlmostEqual(cats["median"], 0.3)
+
+    def test_gaps_from_too_few_windows_keep_only_n_and_wins(self):
+        runs = make_runs()
+        gaps = wa.summarize_gaps(em.compute_case_comparisons(runs), runs)
+
+        cats = select_row(gaps, curve="CATS", reference_curve="EASY-CR")  # 1 of 2 windows, under 3/4
+        self.assertEqual((cats["windows"], cats["n"], cats["positive"]), (2, 1, 1))
+        self.assertTrue(cats[wa.STATISTICS].isna().all())
 
     def test_grid_points_reached_in_too_few_windows_keep_only_n(self):
         readings = wa.read_curves_on_delay_grid(make_runs(), None)

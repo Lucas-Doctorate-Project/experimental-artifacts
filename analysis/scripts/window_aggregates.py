@@ -20,7 +20,9 @@ pooled, because savings in pp depend on how much each country's signal varies.
   of each window's value, not a ratio of medians.
 - gaps.csv: the gap to each other curve at the run's own ΔWRT. positive counts
   the windows where the run saves more, out of n. In a window where the run's
-  ΔWRT is outside the other curve, the gap is undefined.
+  ΔWRT is outside the other curve, the gap is undefined, and under
+  MIN_WINDOW_SHARE of the windows the row keeps windows, n and positive but no
+  statistics.
 - curves.csv: each curve read at the ΔWRT of DELAY_GRID_H in every window, by
   saving_pct and by ceiling_reduction (T3's base), and, with --ceiling, T3's
   reachable and guaranteed reductions on that base. Curves are never
@@ -49,7 +51,7 @@ import evaluation_metrics as em
 import frontier_metrics as fm
 
 DELAY_GRID_H = (1, 2, 4, 8, 16)
-# Below it, only the windows whose curves reach far would remain, which biases the median.
+# Below it, only the windows whose curves reach far would remain, which biases the median (curves.csv, gaps.csv).
 MIN_WINDOW_SHARE = 0.75
 CONFIDENCE = 0.95
 GROUP_KEYS = ["workload", "zone", "signal", "facility"]
@@ -145,7 +147,7 @@ def summarize_gaps(comparisons: pd.DataFrame, runs: pd.DataFrame) -> pd.DataFram
     """The gap of each run setting to each other curve over the windows. positive counts the windows it wins."""
     gaps = comparisons.merge(fill_point_keys(runs)[["name", "signal", *POINT_KEYS]], on=["name", "signal"],
                              validate="many_to_one")
-    return summarize_groups(gaps, [*GROUP_KEYS, "curve", "reference_curve", *POINT_KEYS], "gap_pp")
+    return summarize_groups(gaps, [*GROUP_KEYS, "curve", "reference_curve", *POINT_KEYS], "gap_pp", MIN_WINDOW_SHARE)
 
 
 def read_curves_on_delay_grid(runs: pd.DataFrame, ceiling: pd.DataFrame | None) -> pd.DataFrame:
