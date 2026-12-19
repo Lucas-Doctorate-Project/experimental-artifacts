@@ -9,9 +9,14 @@ Every window of intensities/windows.csv runs:
     and 24 h, which complete the forecast x delay limit grid of the carbon runs;
   - EASY-CR and CATS at 6 h with both forecasts scoring water instead of carbon;
   - EASY-CC (capacity_withholding) with both forecasts, chosen from the capacity-smoke campaign;
-  - the M1 delay price of EASY-CR, chosen from the m1-sweep campaign;
-  - EASY-CP, still to choose. Adding settings and regenerating only adds runs, so the runs
-    already made stay valid and only the new ones need to run.
+  - the M1 delay price of EASY-CR, chosen from the m1-sweep campaign, with σ from the window
+    (see read_past_hourly_means for the past σ of the increments);
+  - EASY-CP, still to choose.
+
+Runs added after the campaign ran go into increments: write_campaign_files with base, as in
+prepare_m1_past_sigma.py. An increment is a campaign of its own, with its own TOML, options and
+outputs, that reads this campaign's history files and is paired with this campaign's EASY runs
+by evaluation_metrics.py --increment, so this campaign's files are never rewritten.
 
 Context jobs are non-deferrable in the workloads, so no policy delays them. The history files
 hold the window's carbon and water traces with the previous day prepended, for the
@@ -27,10 +32,13 @@ import csv
 import json
 import math
 from datetime import datetime
+from functools import cache
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from prepare_capacity_smoke import compute_hourly_std
+import numpy as np
+
+from prepare_capacity_smoke import SCHEDULING_STEPS, compute_hourly_std
 from prepare_cats import EXPERIMENTS, INTENSITIES, ZONES
 from prepare_ccgrid27 import BUSY_WATTS, CONFIGS as CCGRID27_CONFIGS, DAY, IDLE_WATTS, PILOT_WINDOW, WORKLOADS
 from prepare_ccgrid27 import write_campaign
@@ -80,14 +88,21 @@ def describe_configs() -> dict[str, dict]:
     return configs
 
 
-def name_delay_price_config(price: float, queue: bool) -> str:
-    return f"easy-cr_kf_h06_l{price}" + ("_queue" if queue else "")
+def name_delay_price_config(price: float, queue: bool, forecast: str = "known_future", sigma: str = "window") -> str:
+    short = "kf" if forecast == "known_future" else "pd"
+    return f"easy-cr_{short}_h06_l{price}" + ("_queue" if queue else "") + ("_past-sigma" if sigma == "past" else "")
 
 
-def describe_delay_price(price: float, queue: bool) -> dict:
-    """The settings of EASY-CR with the M1 delay price λ, known future, 6 h, with or without the queue term."""
-    return dict(policy="EASY-CR", variant="green_window_scheduling", forecast="known_future", limit=HOURS[6],
-                idle=IDLE_WATTS, price=price, queue=queue)
+def describe_delay_price(price: float, queue: bool, forecast: str = "known_future", sigma: str = "window") -> dict:
+    """The settings of EASY-CR with the M1 delay price λ σ, 6 h, with or without the queue term.
+
+    sigma says which σ: "window", of the window's own 28 days (compute_hourly_std), or "past", of the 28 days
+    before it (read_past_hourly_means). The previous-day forecast may only use the past one.
+    """
+    if forecast == "previous_day" and sigma != "past":
+        raise ValueError("a previous-day policy cannot know the σ of the window it schedules")
+    return dict(policy="EASY-CR", variant="green_window_scheduling", forecast=forecast, limit=HOURS[6],
+                idle=IDLE_WATTS, price=price, queue=queue, sigma=sigma)
 
 
 def read_signals(path: Path) -> dict[str, dict[int, str]]:
@@ -101,13 +116,34 @@ def read_signals(path: Path) -> dict[str, dict[int, str]]:
     return signals
 
 
+@cache
+def read_regional_signals(zone: str) -> dict[str, dict[int, str]]:
+    """The zone's carbon and water intensity since 2018-01-01, by seconds from its local midnight."""
+    return read_signals(INTENSITIES / "traces" / f"{zone}.csv")
+
+
+def compute_window_offset(window: dict) -> int:
+    """Seconds from the regional trace's first instant to the window's."""
+    tz = ZoneInfo(ZONES[window["zone"]])
+    origin = datetime(2018, 1, 1, tzinfo=tz).timestamp()
+    return int(datetime.fromisoformat(window["start_date"]).replace(tzinfo=tz).timestamp() - origin)
+
+
+def read_past_hourly_means(window: dict, signal: str) -> np.ndarray:
+    """Hourly mean intensity over the 28 days before the window, what a policy can know when the window starts.
+
+    Its σ is the past-only counterpart of compute_hourly_std, which reads the window's own 28 days. Over the
+    36 windows, past σ / window σ of carbon has a median of 0.97 and goes from 0.54 to 1.51.
+    """
+    full, offset = read_regional_signals(window["zone"])[signal], compute_window_offset(window)
+    steps = np.array([float(full[offset + t]) for t in range(-SCHEDULING_STEPS * 900, 0, 900)])
+    return steps.reshape(-1, 4).mean(axis=1)
+
+
 def write_history(window: dict, history_dir: Path) -> Path:
     """The window's carbon and water traces with the 24 h before them, checked against the regional trace."""
     zone, start = window["zone"], window["start_date"]
-    tz = ZoneInfo(ZONES[zone])
-    full = read_signals(INTENSITIES / "traces" / f"{zone}.csv")
-    origin = datetime(2018, 1, 1, tzinfo=tz).timestamp()
-    offset = int(datetime.fromisoformat(start).replace(tzinfo=tz).timestamp() - origin)
+    full, offset = read_regional_signals(zone), compute_window_offset(window)
     actual = read_signals(INTENSITIES / window["file"])
     path = history_dir / f"{zone}_{start}.csv"
     with (EXPERIMENTS / path).open("x") as stream:
@@ -122,8 +158,11 @@ def write_history(window: dict, history_dir: Path) -> Path:
     return path
 
 
-def build_options(settings: dict, machine: str, trace: str, history: str, sigma: float) -> dict | None:
-    """The variant options of one configuration, as prepare_ccgrid27.py and prepare_capacity_smoke.py write them."""
+def build_options(settings: dict, machine: str, trace: str, history: str, sigmas: dict[str, float]) -> dict | None:
+    """The variant options of one configuration, as prepare_ccgrid27.py and prepare_capacity_smoke.py write them.
+
+    sigmas holds the window's carbon σ by kind, "window" and "past" (describe_delay_price).
+    """
     variant, forecast, signal = settings["variant"], settings["forecast"], settings["signal"]
     forecast_trace = trace if forecast == "known_future" else history
     if variant == "easy_bf":
@@ -150,7 +189,9 @@ def build_options(settings: dict, machine: str, trace: str, history: str, sigma:
         "min_relative_gain": 0.0,
     }
     if "price" in settings:
-        options["delay_price"] = settings["price"] * sigma
+        if signal != "carbon":
+            raise ValueError("the delay price is in σ of carbon, the only signal M1 scores on yet")
+        options["delay_price"] = settings["price"] * sigmas[settings["sigma"]]
         if settings["queue"]:
             options["price_queue_delay"] = True
     return options
@@ -158,7 +199,8 @@ def build_options(settings: dict, machine: str, trace: str, history: str, sigma:
 
 def describe_run(name: str, config: str, settings: dict, options: dict | None, workload: str, window: dict) -> dict:
     """The run's row of runs.csv: the columns of ccgrid27 and capacity-smoke plus score_signal, and the M1 λ
-    (delay_price_lambda, constant along a curve, unlike delay_price = λ σ) and price_queue_delay."""
+    (delay_price_lambda, constant along a curve, unlike delay_price = λ σ), price_queue_delay and which σ
+    (delay_price_sigma, window or past)."""
     machine, idle = WORKLOADS[workload], settings["idle"]
     return {
         "name": name,
@@ -172,6 +214,7 @@ def describe_run(name: str, config: str, settings: dict, options: dict | None, w
         "delay_price": options["delay_price"] if options and "delay_price" in options else "",
         "delay_price_lambda": settings.get("price", ""),
         "price_queue_delay": "true" if settings.get("queue") else "",
+        "delay_price_sigma": settings.get("sigma", ""),
         "withheld_nodes": settings.get("nodes", ""),
         "dirty_fraction": settings.get("fraction", ""),
         "workload": workload,
@@ -181,13 +224,21 @@ def describe_run(name: str, config: str, settings: dict, options: dict | None, w
     }
 
 
-def write_campaign_files(name: str, configs: dict[str, dict]) -> None:
-    """<name>.toml, <name>-pilot.toml and options/<name>/ for configs, refusing to overwrite them."""
-    options_dir, history_dir = Path("options") / name, Path("options") / name / "history"
+def write_campaign_files(name: str, configs: dict[str, dict], base: str | None = None) -> None:
+    """<name>.toml, <name>-pilot.toml and options/<name>/ for configs, refusing to overwrite them.
+
+    With base, <name> is an increment of the campaign base: its runs read base's history files, and it refuses
+    the configurations base already has, so run names stay unique across base and its increments.
+    """
+    options_dir, history_dir = Path("options") / name, Path("options") / (base or name) / "history"
     for path in (EXPERIMENTS / f"{name}.toml", EXPERIMENTS / f"{name}-pilot.toml"):
         if path.exists():
             raise FileExistsError(path)
-    (EXPERIMENTS / history_dir).mkdir(parents=True, exist_ok=False)
+    if base is None:
+        (EXPERIMENTS / history_dir).mkdir(parents=True, exist_ok=False)
+    else:
+        refuse_base_configs(base, configs)
+        (EXPERIMENTS / options_dir).mkdir(parents=True, exist_ok=False)
     with (INTENSITIES / "windows.csv").open() as stream:
         windows = list(csv.DictReader(stream))
     if len(windows) != 36:
@@ -196,15 +247,16 @@ def write_campaign_files(name: str, configs: dict[str, dict]) -> None:
     rows, described, written = [], [], set()
     for window in windows:
         key = f"{window['zone']}_{window['start_date']}"
-        history = str(write_history(window, history_dir))
+        history = str(write_history(window, history_dir) if base is None else locate_history(key, history_dir))
         trace = f"../intensities/{window['file']}"
-        sigma = compute_hourly_std(INTENSITIES / window["file"])
+        sigmas = {"window": compute_hourly_std(INTENSITIES / window["file"]),
+                  "past": float(read_past_hourly_means(window, "carbon").std())}
         for workload, machine in WORKLOADS.items():
             for config, settings in configs.items():
                 if workload not in settings["workloads"]:
                     continue
                 run_name = f"{config}_{workload}_{key}"
-                options = build_options(settings, machine, trace, history, sigma)
+                options = build_options(settings, machine, trace, history, sigmas)
                 option_file = ""
                 if options is not None:
                     # EASY-CR's options depend on the machine, the others' only on the window
@@ -232,6 +284,22 @@ def write_campaign_files(name: str, configs: dict[str, dict]) -> None:
         writer.writerows(described)
     write_campaign(name, rows)
     write_campaign(f"{name}-pilot", [row for row in rows if row["name"].endswith(PILOT_WINDOW)])
+
+
+def refuse_base_configs(base: str, configs: dict[str, dict]) -> None:
+    """Refuse configurations the campaign base already runs, which would repeat its run names."""
+    with (EXPERIMENTS / "options" / base / "runs.csv").open() as stream:
+        repeated = {row["config"] for row in csv.DictReader(stream)} & set(configs)
+    if repeated:
+        raise ValueError(f"{base} already runs {sorted(repeated)}")
+
+
+def locate_history(key: str, history_dir: Path) -> Path:
+    """The history file the base campaign wrote for a window."""
+    path = history_dir / f"{key}.csv"
+    if not (EXPERIMENTS / path).is_file():
+        raise FileNotFoundError(EXPERIMENTS / path)
+    return path
 
 
 if __name__ == "__main__":
