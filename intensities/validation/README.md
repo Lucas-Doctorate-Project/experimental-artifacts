@@ -10,7 +10,7 @@ This artifact checks whether the ENTSO-E-derived model produces credible nationa
 
 **Calculation:** For 2018–2024, the artifact compares generation-weighted national means and the seven annual values. It reports the signed level difference and Pearson and Spearman correlations.
 
-**Result:** The model preserves the PL > DE > FR ordering. Its annual values follow Ember closely (Pearson \(r=0.987\)–\(0.999\)), but its period means are lower by 16.9% for Germany, 34.0% for France, and 19.7% for Poland. This is the primary paper result; `out/paper_table.csv` contains its unrounded values.
+**Result:** The model preserves the PL > DE > FR ordering. Its annual values follow Ember closely (Pearson \(r=0.988\)–\(0.999\)), but its period means are lower by 17.5% for Germany, 47.4% for France, and 19.8% for Poland. Part of France's gap comes from the hydropower factor: with UNECE's average of its two plants (81 instead of 11), the French gap would be 34.0%. This is the primary paper result; `out/paper_table.csv` contains its unrounded values.
 
 ### 2. EEA check: do the annual trends agree with a second source?
 
@@ -18,7 +18,7 @@ This artifact checks whether the ENTSO-E-derived model produces credible nationa
 
 **Calculation:** The artifact compares paired annual values for finalized 2018–2023 data and then repeats the check including EEA's 2024 early estimate. The pinned EEA data do not contain annual generation denominators, so EEA period means and period-level differences are deliberately left blank.
 
-**Result:** The annual correlations remain high (approximately 0.975–1.000). This supports trend consistency under a different data source, but not absolute calibration.
+**Result:** The annual correlations remain high (approximately 0.963–1.000). This supports trend consistency under a different data source, but not absolute calibration.
 
 ### 3. Non-CCS sensitivity: how much does the factor profile explain?
 
@@ -26,7 +26,7 @@ This artifact checks whether the ENTSO-E-derived model produces credible nationa
 
 **Calculation:** The main changes are 630 to 933.33 gCO2e/kWh for hard coal and coal-derived gas, and 280 to 430 gCO2e/kWh for gas and its fossil proxies. `factors.csv` pins both profiles.
 
-**Result:** Relative to Ember, the period differences change from -16.9% to -4.2% for Germany, from -34.0% to -14.0% for France, and from -19.7% to +2.2% for Poland. Factor selection therefore explains much of the original offset, but not all of France's gap. This is a sensitivity analysis, not a replacement calibration or a rerun of the scheduling experiments.
+**Result:** Relative to Ember, the period differences change from -17.5% to -4.7% for Germany, from -47.4% to -27.4% for France, and from -19.8% to +2.1% for Poland. Factor selection therefore explains much of the German and Polish offsets, but less than half of France's gap. This is a sensitivity analysis, not a replacement calibration or a rerun of the scheduling experiments.
 
 ### 4. 2025 supplement: does one additional year change the conclusion?
 

@@ -75,8 +75,8 @@ The trace generator uses UNECE 2020 values where available, else IPCC 2014:
 | Fossil Hard coal | 630 | 1.802 | Coal average (UNECE 2020) |
 | Fossil Oil | 280 | 1.086 | Gas average (UNECE 2020) [^oil] |
 | Geothermal | 38 | 0.95 | Geothermal default (IPCC 2014), geothermal water average |
-| Hydro Run-of-river and poundage | 81 | 17.0 | Hydropower average (UNECE 2020) |
-| Hydro Water Reservoir | 81 | 17.0 | Hydropower average (UNECE 2020) |
+| Hydro Run-of-river and poundage | 11 | 17.0 | Hydropower, medium (UNECE 2020), hydropower water default [^hydro] |
+| Hydro Water Reservoir | 11 | 17.0 | Hydropower, medium (UNECE 2020), hydropower water default [^hydro] |
 | Nuclear | 5.1 | 1.957 | Nuclear default (UNECE 2020), nuclear water average |
 | Other | 280 | 1.086 | Gas average (UNECE 2020) [^other] |
 | Other renewable | 230 | 1.147 | Biopower values [^otherrenewable] |
@@ -89,6 +89,7 @@ The trace generator uses UNECE 2020 values where available, else IPCC 2014:
 [^coalgas]: Blast furnace and coke oven gas. Treated as coal rather than natural gas because it is a coal byproduct with near-coal emission factors.
 [^oil]: No oil entry was collected. The gas values are reused as the closest fossil proxy.
 [^other]: ENTSO-E's unclassified category, mostly fossil industrial generation. The gas average is a middle-of-the-road fossil proxy.
+[^hydro]: UNECE assesses two reservoir plants. It calls the 660 MW plant an outlier (long-distance transport of dam elements) and the 360 MW plant the most representative, so its value is used instead of the average of the two (81). UNECE does not model run-of-river, which gets the same value.
 [^otherrenewable]: Commonly biogas and small biomass plants, so the biopower values are used.
 [^waste]: Waste incineration plants are comparable to biopower steam plants, so the biopower values are used.
 
