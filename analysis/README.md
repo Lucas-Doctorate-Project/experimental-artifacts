@@ -35,6 +35,60 @@ Footprints include idle nodes and context jobs over 37 days for original campaig
 
 The campaigns ran with PUE 1 and WUE 0, the grid intensities alone. `helpers.load_signals(path, facility=...)` instead gives the intensities per kWh of IT energy of a facility scenario of `intensities/facility/` (`dry`, `continuous` or `economizer`), so `physical_totals` gives the facility footprint without new simulations. Test with `python -m unittest discover -s analysis/scripts`.
 
+## Shared capacity ablation
+
+`ceiling/capacity_ablation.py` measures the savings lost to the shared machine constraint.
+It reads existing Mustang EASY schedules and grid signals. It does not launch simulations.
+For the 36 windows, run from the repository root with a new destination directory.
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python analysis/ceiling/capacity_ablation.py \
+  experiments/victor-masters-final.toml analysis/outputs/victor-masters-final \
+  analysis/outputs/ablation-h6-b1 --workers 2
+python -m unittest discover -s analysis/ceiling -v
+```
+
+Each replay job keeps its work in node-seconds and its maximum width. Both LPs can split
+work across hours. The default `--edge cut` bounds each job's area by its width times the
+seconds of overlap with its allowed interval. The interval ends H hours after the EASY
+finish (`--max-lateness-h 6`). It starts at submission (`release=submit`) or at the
+job's EASY start (`release=easy`, no advance relative to EASY). Both use the same
+EASY reference. The second LP alone limits the total in each hour to the machine's
+node-seconds left after the fixed context jobs. This is an hourly relaxation, so jobs
+can still compete for the same minutes within an hour.
+
+`--budget-h 1` limits the shift of the replay work's hourly center of mass, using
+slot midpoints and EASY's actual overlaps. This budget permits advances to offset
+delays under `submit`. It does not bound the completion time of a fluid job. Use
+`--no-budget` for the zero-price optimum with only individual deadlines.
+`--edge whole` admits entire touched hours as in the original T3, including time before
+the lower endpoint. Use `--pilot --edge both` for both conventions on the middle date
+of each zone and season, or repeat `--trace DE_2019-02-04` with other names to select windows.
+
+By default the script verifies that all selected EASY exports agree within each
+workload before sharing constraints across signals. It checks the work and context
+against the campaign inputs. If only one previously verified reference per workload is
+available, use `--reuse-easy DE_2019-02-04` with an outputs directory containing that
+window's two EASY runs under their campaign names. This option does not check other
+exports. It still evaluates all selected signals. The final individual deadline must
+fit the 37-day accounting horizon.
+
+- `paired.csv` has one row per window, workload, signal, release and edge convention.
+  `at_easy` is the replay work's mean hourly grid intensity. `inf_pct` and `cap_pct`
+  are savings relative to that reference, without and with the shared constraint.
+  `loss_pp` is their difference in percentage points. `loss_pct` is 100 times the
+  difference divided by `inf_pct`, blank for `inf_pct` at or below 0.000001%.
+  `weeks_pp`, `days_pp` and `intraday_pp` split the difference using the two
+  optimal profiles and `footprint_scales.py`. The split and the two delays in
+  hours can vary across tied optima. `gap_inf_pp` and `gap_cap_pp` report absolute
+  primal-dual discrepancies in percentage points.
+- `summary.csv` gives medians by zone and across all selected windows (`zone=all`),
+  with loss quartiles. `n_relative` counts defined fractions among `windows` and
+  `below_half` counts those below 50%. All differences and ratios precede aggregation.
+- `manifest.json` records settings, library versions and hashes of the code, signals
+  and reference schedules. The schedule digest includes the job ID, width, submission,
+  request, start, runtime and finish, sorted by ID with times to six decimals.
+
 ## Evaluation metrics
 
 `evaluation_metrics.py` compares every policy run of a campaign with the EASY run of its workload and window, and the policies with each other at equal delay. It reads the campaign TOML, the `runs.csv` its prepare script writes to `experiments/options/<campaign>/`, and the run outputs. Use a new output directory. `--increment CAMPAIGN OUTPUTS`, repeatable, adds the runs of a campaign written as an increment of this one (`write_campaign_files` with `base` in `experiments/prepare_victor_masters_final.py`, such as `victor-masters-final-m1-past-sigma`): they are paired with this campaign's EASY runs and compared with all its curves.

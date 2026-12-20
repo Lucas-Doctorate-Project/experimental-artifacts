@@ -168,11 +168,16 @@ def build_capacity_lp(
     machine_nodes: int,
     max_lateness_h: float = MAX_LATENESS_H,
     slot_seconds: int = SLOT_SECONDS,
+    *,
+    release: str = "submit",
+    cut_edges: bool = False,
 ) -> CapacityLP:
     """The T3 constraints for the jobs of an EASY schedule, with its context jobs held in place.
 
-    A job may run from the slot of its submission, even before the submission
-    inside that slot, which only loosens the bound.
+    By default T3 admits whole slots intersecting [submission, EASY finish + H).
+    The capacity ablation can move the lower endpoint to the EASY start and
+    limit each job's width to its actual overlap with each slot. Machine
+    capacity remains aggregated over the slot in both cases.
     """
     is_context = schedule["job_id"].str.startswith("ctx_").to_numpy()
     jobs = schedule[~is_context]
@@ -181,8 +186,12 @@ def build_capacity_lp(
         for column in ("submission_time", "starting_time", "execution_time", "requested_number_of_resources")
     )
 
-    first_slot = (submission // slot_seconds).astype(int)
-    end_slot = np.ceil((start + execution + max_lateness_h * 3600) / slot_seconds).astype(int)
+    if release not in ("submit", "easy"):
+        raise ValueError(f"Unknown release rule {release}")
+    earliest = submission if release == "submit" else start
+    deadline = start + execution + max_lateness_h * 3600
+    first_slot = (earliest // slot_seconds).astype(int)
+    end_slot = np.ceil(deadline / slot_seconds).astype(int)
     slots = int(end_slot.max())
     slots_per_job = end_slot - first_slot
 
@@ -190,6 +199,11 @@ def build_capacity_lp(
     job_of_variable = np.repeat(np.arange(len(jobs)), slots_per_job)
     slot_of_variable = np.concatenate([np.arange(first, end) for first, end in zip(first_slot, end_slot)])
     ones = np.ones(variables)
+    width_limit = nodes[job_of_variable] * slot_seconds
+    if cut_edges:
+        left = np.maximum(earliest[job_of_variable], slot_of_variable * slot_seconds)
+        right = np.minimum(deadline[job_of_variable], (slot_of_variable + 1) * slot_seconds)
+        width_limit = nodes[job_of_variable] * (right - left)
 
     return CapacityLP(
         slot_seconds=slot_seconds,
@@ -198,7 +212,7 @@ def build_capacity_lp(
         machine_matrix=sp.csr_matrix((ones, (slot_of_variable, np.arange(variables))), shape=(slots, variables)),
         work=nodes * execution,
         free_capacity=machine_nodes * slot_seconds - compute_busy_by_slot(schedule[is_context], slots, slot_seconds),
-        width_limit=nodes[job_of_variable] * slot_seconds,
+        width_limit=width_limit,
         easy_busy=compute_busy_by_slot(jobs, slots, slot_seconds),
     )
 
