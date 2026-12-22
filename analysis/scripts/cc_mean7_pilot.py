@@ -9,7 +9,9 @@ interpolation strictly within observed support, excluding the synthetic EASY
 segment. No extrapolation. The policy cannot necessarily realize a mix.
 """
 
+import argparse
 import json
+import tomllib
 from pathlib import Path
 
 import numpy as np
@@ -17,7 +19,6 @@ import pandas as pd
 
 import cats
 import delay_metrics as dm
-import evaluation_metrics as em
 import helpers
 
 PILOT = helpers.ROOT / "analysis/outputs/cc-mean7"
@@ -67,7 +68,7 @@ def forecast_days(signal: np.ndarray, day: int, forecast: str) -> np.ndarray:
     return np.stack([profile, profile])
 
 
-def check_plans(run, signal: np.ndarray) -> tuple[np.ndarray, int]:
+def check_plans(run, signal: np.ndarray, profiles=None) -> tuple[np.ndarray, int]:
     """Check logged today and tomorrow including replanning, merged blocks and drain."""
     plans = dm.read_log_messages(run.folder, '{"event":"capacity_blocks"')
     dirty = np.zeros(28 * 96, dtype=bool)
@@ -75,7 +76,12 @@ def check_plans(run, signal: np.ndarray) -> tuple[np.ndarray, int]:
         plan = json.loads(line)
         if day >= 48 or plan["issued"] != day * DAY or plan["withheld_nodes"] != int(run.withheld_nodes):
             raise ValueError(f"unexpected issue or capacity in {run.name}, day {day}")
-        expected = plan_blocks(forecast_days(signal, day, run.forecast), day * DAY)
+        if profiles is not None and run.forecast != "known_future":
+            profile = profiles[run.forecast][day]
+            days = np.stack([profile, profile])
+        else:
+            days = forecast_days(signal, day, run.forecast)
+        expected = plan_blocks(days, day * DAY)
         if plan["blocks"] != expected:
             raise ValueError(f"wrong plan in {run.name}, day {day}")
         if day < 28:
@@ -120,7 +126,9 @@ def capacity_diagnostics(easy, jobs, dirty, nodes, r):
             "mean_waiting_jobs_dirty": (hours @ waiting) / hours.sum()}
 
 
-def audit_case(case):
+def audit_case(case, profiles=None):
+    import evaluation_metrics as em
+
     row = case.iloc[0]
     real = helpers.ROOT / "experiments" / row.environmental_trace
     past = real.with_name(real.stem + "_past.csv")
@@ -143,7 +151,7 @@ def audit_case(case):
         cats.check_schedule(jobs, easy, machine["nodes"])
         if not jobs.finish_time.between(0, em.HORIZON_SECONDS).all():
             raise ValueError(f"unfinished jobs for {run.name}")
-        dirty, plans = check_plans(run, signal)
+        dirty, plans = check_plans(run, signal, profiles)
         diagnostics = capacity_diagnostics(easy, jobs, dirty, machine["nodes"], int(run.withheld_nodes))
         yield dict(name=run.name, plans=plans, last_finish_days=jobs.finish_time.max()/DAY, **diagnostics)
 
@@ -168,22 +176,106 @@ def pair_case(case: pd.DataFrame):
             yield row
 
 
+def audit_inputs(root: Path):
+    """Independently rebuild historical rankings from accounting values and observation times."""
+    from prepare_cc_mean7 import EXPERIMENTS, read_samples
+
+    profiles = {}
+    manifests = []
+    for group, count in (("cc36-controls", 504), ("cc36-weekly", 216)):
+        path = root / f"{group}.toml"
+        manifest = helpers.read_campaign_runs(path).set_index("name")
+        manifests.append(manifest)
+        rows = tomllib.loads(path.read_text())["experiment"]
+        if len(rows) != count or len(manifest) != count:
+            raise ValueError(f"incomplete {group}")
+        for row in rows:
+            spec = manifest.loc[row["name"]]
+            real = EXPERIMENTS / row["environmental_trace"]
+            key = real.stem
+            if (real.parent.resolve() != root.resolve() or key != f"{spec.zone}_{spec.window}"
+                    or (spec.policy == "EASY" and row["variant_options"])
+                    or (group == "cc36-weekly") != (spec.forecast == "mean_7_days")):
+                raise ValueError(row["name"])
+            if spec.policy == "EASY":
+                continue
+            options = json.loads((EXPERIMENTS / row["variant_options"]).read_text())
+            suffix = {"previous_day": "_pd", "mean_7_days": "_m7", "known_future": ""}[spec.forecast]
+            if (EXPERIMENTS / options["intensity_trace"] != real.with_name(key + suffix + ".csv")
+                    or options["forecast"] != ("previous_day" if suffix else "known_future")
+                    or options["withheld_nodes"] != int(spec.withheld_nodes)
+                    or options["dirty_fraction"] != .25 or options["signal"] != "carbon"):
+                raise ValueError(row["name"])
+            if key in profiles:
+                continue
+            samples = read_samples(key)
+            observed = np.vstack([carbon(root / f"{key}_past.csv", -7, 0), carbon(real, 0, 48)])
+            units = np.rint(observed * 10000).astype(np.int64)
+            daily, weekly = [], []
+            for day in range(48):
+                week = units[day:day + 7].copy()
+                stop = day * 96
+                last = samples.index[samples.index < stop][-1]
+                tail = stop - last - 1
+                if tail:
+                    week.ravel()[-tail:] = week.ravel()[-tail - 1]
+                daily.append(week[-1])
+                weekly.append(week.sum(axis=0))
+            profiles[key] = {"previous_day": np.array(daily), "mean_7_days": np.array(weekly)}
+            for method, tag, scale in (("previous_day", "pd", 10000), ("mean_7_days", "m7", 70000)):
+                saved = carbon(root / f"{key}_{tag}.csv", -1, 47)
+                np.testing.assert_array_equal(saved, profiles[key][method] / scale, err_msg=key)
+        print(group, count)
+    if len(profiles) != 36:
+        raise ValueError("expected 36 windows")
+    cases = pd.concat(manifests, verify_integrity=True).groupby(CASE)
+    expected = {("EASY", "", "")} | {("EASY-CC", m, str(n)) for m in FORECASTS for n in (50, 100, 200)}
+    if len(cases) != 72:
+        raise ValueError("expected 72 cases")
+    for key, case in cases:
+        if set(zip(case.policy, case.forecast, case.withheld_nodes)) != expected:
+            raise ValueError(key)
+    print("Checked 36 windows x 48 issues x 2 forecasts")
+    return profiles
+
+
 def main():
-    controls, pilot = PILOT / "cc-mean7-controls", PILOT / "cc-mean7-pilot"
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--causal36", action="store_true")
+    parser.add_argument("--inputs-only", action="store_true")
+    args = parser.parse_args()
+    if args.inputs_only and not args.causal36:
+        parser.error("--inputs-only requires --causal36")
+    root = PILOT.with_name("cc-mean7-causal36") if args.causal36 else PILOT
+    profiles = audit_inputs(root) if args.causal36 else {}
+    if args.inputs_only:
+        return
+    import evaluation_metrics as em
+
+    names = ("cc36-controls", "cc36-weekly") if args.causal36 else ("cc-mean7-controls", "cc-mean7-pilot")
+    controls, pilot = (root / name for name in names)
     runs = em.locate_policy_runs(controls.with_suffix(".toml"), controls,
                                  [(pilot.with_suffix(".toml"), pilot)]).assign(facility="grid")
     cases = runs.groupby(CASE)
-    if len(cases) != 4:
-        raise ValueError("expected two Mustang workloads in each of two pilot windows")
-    diagnostics = pd.DataFrame([row for _, case in cases for row in audit_case(case)])
+    if len(cases) != (72 if args.causal36 else 4) or len(runs) != 9 * len(cases):
+        raise ValueError("incomplete grid")
+    diagnostics = []
+    for _, case in cases:
+        key = Path(case.iloc[0].environmental_trace).stem
+        diagnostics.extend(audit_case(case, profiles[key] if args.causal36 else None))
+    diagnostics = pd.DataFrame(diagnostics)
     metrics = em.add_exchange_rates(em.compute_run_metrics(runs, None))
     carbon_rows = metrics.loc[metrics.signal == "carbon"].merge(diagnostics, on="name", validate="one_to_one")
     carbon_rows["slowdown_ratio"] = carbon_rows.bounded_slowdown / carbon_rows.easy_bounded_slowdown
     pairs = pd.DataFrame([row for _, case in carbon_rows.groupby(CASE) for row in pair_case(case)])
-    destination = PILOT / "eval-grid"
+    destination = root / "eval-grid"
     em.write_tables(metrics, em.compute_case_comparisons(metrics), destination)
     carbon_rows.to_csv(destination / "carbon.csv", index=False)
     pairs.to_csv(destination / "paired.csv", index=False)
+    if args.causal36:
+        from cc_mean7_sensitivity import reverse_pairs
+        reverse = [row for _, case in carbon_rows.groupby(CASE) for row in reverse_pairs(case)]
+        pd.DataFrame(reverse).to_csv(destination / "pd-anchor.csv", index=False)
     print(f"Checked {len(carbon_rows)} schedules against EASY and {diagnostics.plans.sum()} plans")
     print(pairs.groupby(["reference", "withheld_nodes"]).supported.sum())
 

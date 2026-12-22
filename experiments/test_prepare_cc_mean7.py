@@ -3,13 +3,28 @@
 import unittest
 
 import numpy as np
+import pandas as pd
 
-from prepare_cc_mean7 import DAYS, SLOTS, mean7_history
+from prepare_cc_mean7 import DAYS, SLOTS, interpolate, mean7_history
 
 
 class Mean7Test(unittest.TestCase):
     def setUp(self):
         self.constant = np.full((DAYS + 7, SLOTS), 12.3456)
+
+    def test_cut_before_interpolating_and_reopen_internal_gap(self):
+        samples = pd.DataFrame({"Solar": [1, 0, 1], "Nuclear": [0, 1, 0]}, index=[0, 4, 8])
+        frozen = interpolate(samples, 0, 4)
+        np.testing.assert_array_equal(frozen, [210000] * 4)
+        self.assertLess(interpolate(samples, 0, 8)[3], frozen[3])
+        samples.loc[4:] = [[1, 0], [0, 1]]
+        np.testing.assert_array_equal(interpolate(samples, 0, 4), frozen)
+        samples.loc[3] = [0, 1]
+        self.assertEqual(interpolate(samples.sort_index(), 0, 4)[-1], 51000)
+
+    def test_no_observation_before_issue(self):
+        with self.assertRaises(ValueError):
+            interpolate(pd.DataFrame({"Solar": [1]}, index=[4]), 0, 4)
 
     def test_constant_and_tied_peak(self):
         values = mean7_history(self.constant)
