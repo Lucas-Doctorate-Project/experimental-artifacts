@@ -1,4 +1,7 @@
+import json
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
 
 import numpy as np
 import pandas as pd
@@ -7,6 +10,30 @@ from cc_mean7_pilot import DAY, MEASURES, capacity_diagnostics, forecast_days, p
 
 
 class PlansTest(unittest.TestCase):
+    @patch("cc_mean7_pilot.dm.read_log_messages")
+    def test_silent_drain_day(self, read):
+        from cc_mean7_pilot import check_plans
+        run = SimpleNamespace(name="test", folder=None, withheld_nodes=50, forecast="known_future")
+        jobs = pd.DataFrame(dict(submission_time=[0], starting_time=[0], finish_time=[32 * DAY + 5]))
+        signal = np.ones((55, 96))
+        signal[39, -24:] = 2
+
+        def check(days, nodes=50):
+            read.return_value = [json.dumps(dict(issued=d * DAY, withheld_nodes=nodes,
+                blocks=plan_blocks(signal[d+7:d+9], d * DAY))) for d in days]
+            return check_plans(run, signal, None, jobs)
+
+        days = [*range(31), 32]
+        self.assertEqual(check(days)[1], 32)
+        for invalid in (days + [32], days + [31], days[1:], days[:-1]):
+            with self.assertRaises(ValueError):
+                check(invalid)
+        with self.assertRaises(ValueError):
+            check(days, 100)
+        jobs.loc[0, "starting_time"] = 31 * DAY
+        with self.assertRaisesRegex(ValueError, "job event days"):
+            check(days)
+
     def test_ties_earliest_and_merged_midnight(self):
         days = np.ones((2, 96))
         self.assertEqual(plan_blocks(days, 0), [[0, 21600], [DAY, DAY + 21600]])

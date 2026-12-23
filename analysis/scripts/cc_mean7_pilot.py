@@ -68,14 +68,23 @@ def forecast_days(signal: np.ndarray, day: int, forecast: str) -> np.ndarray:
     return np.stack([profile, profile])
 
 
-def check_plans(run, signal: np.ndarray, profiles=None) -> tuple[np.ndarray, int]:
+def check_plans(run, signal: np.ndarray, profiles, jobs) -> tuple[np.ndarray, int]:
     """Check logged today and tomorrow including replanning, merged blocks and drain."""
     plans = dm.read_log_messages(run.folder, '{"event":"capacity_blocks"')
     dirty = np.zeros(28 * 96, dtype=bool)
-    for day, line in enumerate(plans):
+    issued_days = set()
+    previous = -1
+    for line in plans:
         plan = json.loads(line)
-        if day >= 48 or plan["issued"] != day * DAY or plan["withheld_nodes"] != int(run.withheld_nodes):
-            raise ValueError(f"unexpected issue or capacity in {run.name}, day {day}")
+        # The scheduler issues at the first event of a day. Drain days can be silent.
+        issued = plan["issued"]
+        if not 0 <= issued < 48 * DAY or issued % DAY or issued <= previous:
+            raise ValueError(f"{run.name}: invalid issue {issued} after {previous}")
+        day = int(issued // DAY)
+        previous = issued
+        issued_days.add(day)
+        if plan["withheld_nodes"] != int(run.withheld_nodes):
+            raise ValueError(f"{run.name} day {day}: expected {run.withheld_nodes} nodes, got {plan['withheld_nodes']}")
         if profiles is not None and run.forecast != "known_future":
             profile = profiles[run.forecast][day]
             days = np.stack([profile, profile])
@@ -89,6 +98,14 @@ def check_plans(run, signal: np.ndarray, profiles=None) -> tuple[np.ndarray, int
                 dirty[begin // STEP:min(end // STEP, (day + 1) * 96)] = True
     if not (dirty.reshape(28, 96).sum(axis=1) == 24).all():
         raise ValueError(f"incomplete arrival-period plans in {run.name}")
+    events = jobs[["submission_time", "starting_time", "finish_time"]].to_numpy()
+    event_days = set(np.floor(events[events >= 0] / DAY).astype(int))
+    missing = sorted(event_days - issued_days)
+    if missing:
+        raise ValueError(f"{run.name}: missing plans on job event days {missing}")
+    gaps = sorted(set(range(max(issued_days))) - issued_days)
+    if gaps:
+        print(f"{run.name}: no job events or plans on drain days {gaps} (zero-based)")
     return dirty, len(plans)
 
 
@@ -151,7 +168,7 @@ def audit_case(case, profiles=None):
         cats.check_schedule(jobs, easy, machine["nodes"])
         if not jobs.finish_time.between(0, em.HORIZON_SECONDS).all():
             raise ValueError(f"unfinished jobs for {run.name}")
-        dirty, plans = check_plans(run, signal, profiles)
+        dirty, plans = check_plans(run, signal, profiles, jobs)
         diagnostics = capacity_diagnostics(easy, jobs, dirty, machine["nodes"], int(run.withheld_nodes))
         yield dict(name=run.name, plans=plans, last_finish_days=jobs.finish_time.max()/DAY, **diagnostics)
 
