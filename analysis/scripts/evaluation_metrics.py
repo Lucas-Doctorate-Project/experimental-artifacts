@@ -69,6 +69,7 @@ OPTIONAL_COLUMNS = [
     "delay_price", "delay_price_lambda", "price_queue_delay", "delay_price_sigma", "withheld_nodes", "dirty_fraction",
     "score_signal",
 ]  # fmt: skip
+JOINT_COLUMNS = ["signal_alpha", "signal_sigma", "signal_weight"]
 DESCRIPTION_COLUMNS = [
     "name", "easy_name", "config", "policy", "curve", "forecast",
     "delay_limit_h", "smoothing_factor", "score_idle_watts", *OPTIONAL_COLUMNS, *CASE_KEYS, "facility",
@@ -119,12 +120,18 @@ def name_policy_curve(run: pd.Series) -> str:
     its own curve, along which λ moves), 'EASY-CR known_future idle 10 W delay price queue price' (M1 with
     price_queue_delay), 'EASY-CR previous_day idle 10 W delay price queue price past sigma' (M1 priced on the
     σ of the 28 days before the window: the window's σ, unnamed, gives other prices at the same λ).
+    Each mixed weight has a separate curve. The relative weight is fixed across windows.
     The delay limit, the delay price, the smoothing factor and the withheld
     nodes are left out, because they move a run along its policy's curve.
     """
     idle = f"idle {run.score_idle_watts} W" if run.score_idle_watts else ""
     dirty = f"q {run.dirty_fraction}" if run.get("dirty_fraction") else ""
     signal = run.get("score_signal") if run.get("score_signal") == "water" else ""
+    if run.get("score_signal") == "mixed":
+        alpha = float(run["signal_alpha"])
+        if not 0 < alpha < 1:
+            raise ValueError("mixed decision signal requires 0 < signal_alpha < 1")
+        signal = f"mixed alpha {alpha}"
     priced = "delay price" if pd.notna(run.get("delay_price")) and str(run.get("delay_price")) != "" else ""
     queue = "queue price" if str(run.get("price_queue_delay")).lower() == "true" else ""
     sigma = "past sigma" if run.get("delay_price_sigma") == "past" else ""
@@ -222,6 +229,9 @@ def prepare_signals(trace_path: str, facility: str) -> dict[str, dict]:
 def measure_run(run, easy, policy, machine, signals, ceiling) -> list[dict]:
     """The rows of one policy run, one per footprint signal. The delay is the same in both."""
     description = run[DESCRIPTION_COLUMNS].to_dict()
+    for key in JOINT_COLUMNS:
+        if key in run:
+            description[key] = run[key]
     delay = measure_delay(easy, policy, read_held_jobs(run, easy, policy))
     delay["context_moved_area_share"] = fm.compute_context_moved_area_share(easy, policy)
     rows = []

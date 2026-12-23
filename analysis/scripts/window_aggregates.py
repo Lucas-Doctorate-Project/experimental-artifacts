@@ -138,7 +138,8 @@ def summarize_points(runs: pd.DataFrame) -> pd.DataFrame:
     """Every metric of runs.csv over the windows, per curve and run setting, one row per metric."""
     runs = fill_point_keys(runs).assign(bounded_slowdown_ratio=runs.bounded_slowdown / runs.easy_bounded_slowdown)
     keys = [*GROUP_KEYS, "curve", *POINT_KEYS]
-    metrics = [column for column in runs.select_dtypes("number") if column not in em.DESCRIPTION_COLUMNS]
+    settings = set(em.DESCRIPTION_COLUMNS + em.JOINT_COLUMNS)
+    metrics = [column for column in runs.select_dtypes("number") if column not in settings]
     long = runs.melt(id_vars=[*keys, "window"], value_vars=metrics, var_name="metric")
     return mark_context_moves(summarize_groups(long, [*keys, "metric"], "value"), runs, keys)
 

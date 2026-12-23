@@ -161,7 +161,8 @@ def write_history(window: dict, history_dir: Path) -> Path:
 def build_options(settings: dict, machine: str, trace: str, history: str, sigmas: dict[str, float]) -> dict | None:
     """The variant options of one configuration, as prepare_ccgrid27.py and prepare_capacity_smoke.py write them.
 
-    sigmas holds the window's carbon σ by kind, "window" and "past" (describe_delay_price).
+    sigmas holds the original carbon σ by kind, "window" and "past" (describe_delay_price).
+    Joint-signal settings carry their own past signal_sigma, including both pure controls.
     """
     variant, forecast, signal = settings["variant"], settings["forecast"], settings["signal"]
     forecast_trace = trace if forecast == "known_future" else history
@@ -189,9 +190,15 @@ def build_options(settings: dict, machine: str, trace: str, history: str, sigmas
         "min_relative_gain": 0.0,
     }
     if "price" in settings:
-        if signal != "carbon":
-            raise ValueError("the delay price is in σ of carbon, the only signal M1 scores on yet")
-        options["delay_price"] = settings["price"] * sigmas[settings["sigma"]]
+        if "signal_sigma" in settings:
+            sigma = settings["signal_sigma"]
+            if settings["sigma"] != "past" or not math.isfinite(sigma) or sigma <= 0:
+                raise ValueError("expected a positive past decision-signal σ")
+        elif signal == "carbon" and settings.get("score_signal", "carbon") == "carbon":
+            sigma = sigmas[settings["sigma"]]
+        else:
+            raise ValueError("M1 requires the σ of its own decision signal")
+        options["delay_price"] = settings["price"] * sigma
         if settings["queue"]:
             options["price_queue_delay"] = True
     return options
@@ -210,7 +217,8 @@ def describe_run(name: str, config: str, settings: dict, options: dict | None, w
         "delay_limit_s": settings["limit"] or "",
         "smoothing_factor": settings["alpha"] or "",
         "score_idle_watts": (idle(machine) if callable(idle) else idle) or "",
-        "score_signal": settings["signal"] if settings["policy"] != "EASY" else "",
+        "score_signal": settings.get("score_signal", settings["signal"]) if settings["policy"] != "EASY" else "",
+        **{key: settings[key] for key in ("signal_alpha", "signal_sigma", "signal_weight") if key in settings},
         "delay_price": options["delay_price"] if options and "delay_price" in options else "",
         "delay_price_lambda": settings.get("price", ""),
         "price_queue_delay": "true" if settings.get("queue") else "",

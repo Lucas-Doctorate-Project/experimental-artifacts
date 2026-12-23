@@ -81,6 +81,19 @@ class SummaryTest(unittest.TestCase):
 
 
 class TableTest(unittest.TestCase):
+    def test_joint_weights_are_distinct_curves_and_not_metrics(self):
+        cats = make_runs().query("curve == 'CATS'").assign(
+            policy="CATS", forecast="previous_day", score_idle_watts="", score_signal="mixed",
+            signal_weight=[.1, .3], signal_sigma=[.5, .8])
+        runs = pd.concat([cats.assign(signal_alpha=a) for a in (.25, .5, .75)], ignore_index=True)
+        runs["curve"] = runs.apply(em.name_policy_curve, axis=1)
+        points = wa.summarize_points(runs)
+        self.assertFalse(set(em.JOINT_COLUMNS).intersection(points.metric))
+        savings = points.loc[points.metric == "saving_pct"]
+        self.assertEqual(set(savings.curve), {f"CATS previous_day mixed alpha {a}" for a in (.25, .5, .75)})
+        self.assertTrue(savings.windows.eq(2).all())
+
+
     def test_points_pair_each_setting_across_windows(self):
         points = wa.summarize_points(make_runs())
 
