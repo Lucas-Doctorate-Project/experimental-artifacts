@@ -93,6 +93,19 @@ class ComparableTest(unittest.TestCase):
         self.assertFalse(self.compare(easy_cb, {"forecast": "known_future"}))
 
 
+class ExchangeRateTest(unittest.TestCase):
+    def test_average_since_easy_and_in_the_last_step(self):
+        rates = pc.measure_curve_rates(CATS)
+
+        np.testing.assert_allclose(rates.average_rate_pp_per_h, [1.0 / 2, 1.6 / 5, 1.9 / 11])
+        np.testing.assert_allclose(rates.marginal_rate_pp_per_h, [1.0 / 2, 0.6 / 3, 0.3 / 6])
+
+    def test_is_unknown_where_no_delay_was_added(self):
+        rates = pc.measure_curve_rates(make_runs([(-0.1, 0.5)]))
+
+        self.assertTrue(np.isnan(rates.average_rate_pp_per_h.iloc[0]))
+
+
 class LoadTest(unittest.TestCase):
     def test_fills_the_settings_that_a_campaign_does_not_have(self):
         with tempfile.TemporaryDirectory() as folder:

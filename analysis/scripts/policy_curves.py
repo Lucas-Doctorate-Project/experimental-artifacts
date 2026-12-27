@@ -10,10 +10,14 @@ Usage, from the repository root, with a new output directory:
 
     python analysis/scripts/policy_curves.py /tmp/evaluation/runs.csv /tmp/policy-curves
 
-It writes gaps.csv, with each run against each other curve of its case that it may be compared
-with (are_comparable), at the delay of the run. gap_pp is the saving of the run
-minus the saving of the curve. Curves with fewer than MIN_RUNS runs are left
-out, because their lines would rest on a single run.
+It writes two tables:
+
+- gaps.csv: each run against each other curve of its case that it may be compared
+  with (are_comparable), at the delay of the run. gap_pp is the saving of the
+  run minus the saving of the curve. Curves with fewer than MIN_RUNS runs are
+  left out, because their lines would rest on a single run.
+- exchange_rates.csv: what each run saved per hour of delay, on average since
+  EASY and in the last step of its curve, in percentage points per hour.
 """
 
 import argparse
@@ -120,13 +124,34 @@ def compare_pair(compared: pd.DataFrame, reference: pd.DataFrame) -> pd.DataFram
     )[GAP_COLUMNS]
 
 
+# --- Exchange rates -----------------------------------------------------------
+
+
+def measure_exchange_rates(runs: pd.DataFrame) -> pd.DataFrame:
+    """The rows of exchange_rates.csv, for all cases."""
+    keys = [*CASE_KEYS, "curve"]
+    rates = [measure_curve_rates(curve).assign(**dict(zip(keys, key, strict=True))) for key, curve in runs.groupby(keys)]
+    return pd.concat(rates, ignore_index=True)[["name", *keys, "average_rate_pp_per_h", "marginal_rate_pp_per_h"]]
+
+
+def measure_curve_rates(runs: pd.DataFrame) -> pd.DataFrame:
+    """Saving per hour of delay of each run of a curve. NaN where no delay was added."""
+    curve = build_curve(runs)
+    added_delay = curve.awrt_change_h.diff()
+    rates = curve.assign(
+        average_rate_pp_per_h=(curve.saving_pct / curve.awrt_change_h).where(curve.awrt_change_h > 0),
+        marginal_rate_pp_per_h=(curve.saving_pct.diff() / added_delay).where(added_delay > 0),
+    )
+    return rates[rates.name.notna()]
+
+
 # --- Command line -------------------------------------------------------------
 
 
 def parse_arguments() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("runs", type=Path, help="the runs.csv of evaluation_metrics.py")
-    parser.add_argument("output_dir", type=Path, help="a new directory for gaps.csv")
+    parser.add_argument("output_dir", type=Path, help="a new directory for gaps.csv and exchange_rates.csv")
     args = parser.parse_args()
     if args.output_dir.exists():
         parser.error(f"{args.output_dir} already exists")
@@ -135,9 +160,11 @@ def parse_arguments() -> argparse.Namespace:
 
 def main() -> None:
     args = parse_arguments()
-    gaps = compare_curves(load_runs(args.runs))
+    runs = load_runs(args.runs)
+    gaps, rates = compare_curves(runs), measure_exchange_rates(runs)
     args.output_dir.mkdir(parents=True)
     gaps.to_csv(args.output_dir / "gaps.csv", index=False)
+    rates.to_csv(args.output_dir / "exchange_rates.csv", index=False)
 
 
 if __name__ == "__main__":

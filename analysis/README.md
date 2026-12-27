@@ -83,6 +83,8 @@ python analysis/scripts/policy_curves.py /tmp/evaluation/runs.csv /tmp/policy-cu
 
 `gaps.csv` has one row per run and reference curve. `gap_pp` is the saving of the run minus that of the curve, in percentage points of `saving_pct`, and it is empty when the delay of the run is outside the curve. Between two runs the curve is a straight line, which is an estimate. Therefore only curves with at least two runs are read. The CCGrid 2027 campaign has a single delay limit for CATS, so there CATS is compared with the other curves but is never a reference.
 
+`exchange_rates.csv` has the saving per hour of delay of each run, on average since EASY (`average_rate_pp_per_h`) and in the last step of its curve (`marginal_rate_pp_per_h`), in percentage points per hour. Close to zero delay the average grows without meaning, so read it next to `awrt_change_h`.
+
 Only curves that differ for one reason are compared: one policy with one setting changed, or two policies with the same forecast and the same decision signal.
 
 ## Available saving
