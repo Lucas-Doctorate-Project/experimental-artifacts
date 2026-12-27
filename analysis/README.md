@@ -104,6 +104,17 @@ python analysis/scripts/window_summary.py /tmp/contention-loss/contention_loss.c
 
 Each country has its own rows, because a saving in % depends on how much its signal varies. Only a value that is already relative to its window, such as `lost_share_pct`, can pool them. A value that exists in fewer than 3/4 of the windows keeps its counts and gets no median.
 
+### Saving from reading the week
+
+A policy may save only because it leaves the same hours idle in every week, as a clock would. `signal_swap.py` counts the schedule decided in one window with the signal of the other windows of the country, and splits the saving into habit and knowledge of the week.
+
+```sh
+python analysis/scripts/signal_swap.py \
+  experiments/final-campaign.toml analysis/outputs/final-campaign /tmp/signal-swap
+```
+
+It measures one configuration of each policy, chosen before the campaign ran (`CHOSEN_CONFIGS`, or `--configs`). The docstring explains the three tables and the test, with an example.
+
 ## Available saving
 
 `available_saving.py` measures how much could be saved in each window by a scheduler that knew every job and the whole signal in advance. [available-saving.md](available-saving.md) says what each step measures and against which baseline.
