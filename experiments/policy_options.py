@@ -28,6 +28,7 @@ class Config:
     policy: str
     forecast: str | None = None
     signal: str = "carbon"
+    signal_alpha: float | None = None  # the weight of carbon in the joint signal, when signal is "joint"
     # EASY-CR and CATS
     delay_limit_s: int | None = None
     # EASY-CR
@@ -77,13 +78,13 @@ def build_easy_cb_options(config: Config, inputs: RunInputs) -> dict:
     """The mean of the past day needs the day before the window. The moving average starts with the window."""
     if config.backfill_reference == "past_day_mean":
         reference = {"backfill_reference": "past_day_mean", "exempt_walltime_seconds": config.exempt_walltime_s}
-        return build_trace_options(config, inputs.history) | reference | {"greenfilling_debug": False}
+        return build_trace_options(config, inputs.history, inputs) | reference | {"greenfilling_debug": False}
     smoothing = {"smoothing_factor": config.smoothing_factor}
-    return build_trace_options(config, inputs.trace) | smoothing | {"greenfilling_debug": False}
+    return build_trace_options(config, inputs.trace, inputs) | smoothing | {"greenfilling_debug": False}
 
 
 def build_easy_cc_options(config: Config, inputs: RunInputs) -> dict:
-    return build_trace_options(config, choose_forecast_trace(config, inputs)) | {
+    return build_trace_options(config, choose_forecast_trace(config, inputs), inputs) | {
         "forecast": name_batsched_forecast(config),
         "withheld_nodes": config.withheld_nodes,
         "dirty_fraction": config.dirty_fraction,
@@ -93,7 +94,7 @@ def build_easy_cc_options(config: Config, inputs: RunInputs) -> dict:
 
 def build_easy_cr_options(config: Config, machine: str, inputs: RunInputs) -> dict:
     return (
-        build_trace_options(config, choose_forecast_trace(config, inputs))
+        build_trace_options(config, choose_forecast_trace(config, inputs), inputs)
         | {
             "planning_horizon_seconds": config.delay_limit_s,
             "computing_watts": BUSY_WATTS[machine],
@@ -112,7 +113,7 @@ def build_delay_price_options(config: Config, inputs: RunInputs) -> dict:
     if config.delay_price_lambda is None:
         return {}
     return {
-        "delay_price": config.delay_price_lambda * float(inputs.past_means[config.signal].std()),
+        "delay_price": config.delay_price_lambda * float(read_past_decisions(config, inputs).std()),
         "include_queue_delay": config.include_queue_delay,
     }
 
@@ -121,14 +122,43 @@ def build_cats_options(config: Config, inputs: RunInputs) -> dict:
     """CATS reads a history file even when it knows the future."""
     return {
         "history_file": inputs.history if config.forecast == "known_future" else choose_forecast_trace(config, inputs),
-        "signal": config.signal,
+        **build_signal_options(config, inputs),
         "max_delay_seconds": config.delay_limit_s,
         "forecast": name_batsched_forecast(config),
     }
 
 
-def build_trace_options(config: Config, trace: str) -> dict:
-    return {"intensity_trace": trace, "intensity_zone": "AS0", "signal": config.signal}
+def build_trace_options(config: Config, trace: str, inputs: RunInputs) -> dict:
+    return {"intensity_trace": trace, "intensity_zone": "AS0", **build_signal_options(config, inputs)}
+
+
+def build_signal_options(config: Config, inputs: RunInputs) -> dict:
+    """The signal the policy schedules on. The joint one needs its weight and the deviations that make it unitless."""
+    if config.signal != "joint":
+        return {"signal": config.signal}
+    return {
+        "signal": "joint",
+        "alpha": config.signal_alpha,
+        "carbon_sigma": float(inputs.past_means["carbon"].std()),
+        "water_sigma": float(inputs.past_means["water"].std()),
+    }
+
+
+def read_past_decisions(config: Config, inputs: RunInputs) -> np.ndarray:
+    """The hourly means of the signal the policy schedules on, over the past 28 days."""
+    if config.signal != "joint":
+        return inputs.past_means[config.signal]
+    return combine_signals(inputs.past_means["carbon"], inputs.past_means["water"], config.signal_alpha)
+
+
+def combine_signals(carbon: np.ndarray, water: np.ndarray, alpha: float) -> np.ndarray:
+    """The joint signal as Batsched builds it (joint_carbon_weight in decision_signal.hpp).
+
+    It is alpha carbon / carbon_sigma + (1 - alpha) water / water_sigma, times the constant that makes the raw
+    weights add up to one. A delay price must be in these units.
+    """
+    weight = alpha * water.std() / (alpha * water.std() + (1 - alpha) * carbon.std())
+    return weight * carbon + (1 - weight) * water
 
 
 def choose_forecast_trace(config: Config, inputs: RunInputs) -> str:

@@ -5,7 +5,7 @@ import unittest
 
 import numpy as np
 
-from policy_options import Config, RunInputs, build_options
+from policy_options import Config, RunInputs, build_options, combine_signals
 from prepare_cats import EXPERIMENTS
 from prepare_ccgrid27 import CONFIGS as CCGRID27_CONFIGS
 from prepare_ccgrid27 import WORKLOADS
@@ -33,6 +33,24 @@ class PolicyOptionsTest(unittest.TestCase):
         priced = {"forecast": "known_future", "delay_price_lambda": 0.1, "include_queue_delay": True}
         self.assertAlmostEqual(build("EASY-CR", signal="carbon", **priced)["delay_price"], 5.0)
         self.assertAlmostEqual(build("EASY-CR", signal="water", **priced)["delay_price"], 0.2)
+
+    def test_joint_signal_states_its_weight_and_the_deviations(self):
+        options = build("EASY-CC", forecast="known_future", signal="joint", signal_alpha=0.25)
+        self.assertEqual([options[name] for name in ("signal", "alpha")], ["joint", 0.25])
+        self.assertEqual([options[name] for name in ("carbon_sigma", "water_sigma")], [50.0, 2.0])
+
+    def test_joint_signal_weighs_the_deviations(self):
+        """At 0.5, one deviation of carbon counts as much as one of water, here in opposite directions."""
+        carbon, water = np.array([100.0, 200.0]), np.array([5.0, 1.0])
+        self.assertAlmostEqual(combine_signals(carbon, water, 0.5).std(), 0)
+        np.testing.assert_allclose(combine_signals(carbon, water, 1), carbon)
+        np.testing.assert_allclose(combine_signals(carbon, water, 0), water)
+
+    def test_delay_price_uses_the_units_of_the_joint_signal(self):
+        priced = {"forecast": "known_future", "delay_price_lambda": 0.1, "include_queue_delay": True}
+        options = build("EASY-CR", signal="joint", signal_alpha=0.5, **priced)
+        joint = combine_signals(PAST_MEANS["carbon"], PAST_MEANS["water"], 0.5)
+        self.assertAlmostEqual(options["delay_price"], 0.1 * joint.std())
 
     def test_no_price_leaves_the_original_score(self):
         self.assertNotIn("delay_price", build("EASY-CR", forecast="known_future"))
