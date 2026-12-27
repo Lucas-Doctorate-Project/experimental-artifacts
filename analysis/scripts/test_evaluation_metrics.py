@@ -98,6 +98,10 @@ class DelayTest(unittest.TestCase):
         self.assertAlmostEqual(self.delay["chosen_delay_h"], 3)
         self.assertAlmostEqual(self.delay["remaining_awrt_change_h"], 0.5)
 
+    def test_compares_the_mean_bounded_slowdown_with_that_of_easy(self):
+        # Both jobs run for 1 h and have a slowdown of 1 under EASY. A now responds in 8 h.
+        self.assertAlmostEqual(self.delay["bounded_slowdown_ratio"], (8 + 1) / 2)
+
 
 class MeasureRunTest(unittest.TestCase):
     def setUp(self):
