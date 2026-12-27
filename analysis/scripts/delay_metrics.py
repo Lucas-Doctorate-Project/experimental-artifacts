@@ -106,6 +106,27 @@ def compute_share_delayed_above(paired: pd.DataFrame, threshold_h: float) -> flo
     return float(paired.node_hours[delayed].sum() / paired.node_hours.sum())
 
 
+def compute_largest_delay_h(paired: pd.DataFrame) -> float:
+    """How much later than under EASY the most delayed job finished, in hours."""
+    return float(compute_added_response_h(paired).max())
+
+
+def compute_share_of_moved_context(easy: pd.DataFrame, policy: pd.DataFrame) -> float:
+    """Share of the node-hours of the context jobs, from 0 to 1, in jobs that did not start when they did under EASY.
+
+    No policy delays a context job on purpose, but nodes kept free for another
+    job can still move it. The saving frontier keeps these jobs in place.
+    """
+    easy, policy = (jobs[jobs.is_context].set_index("job_id").sort_index() for jobs in (easy, policy))
+    if not easy.index.equals(policy.index):
+        raise ValueError("EASY and the policy ran different context jobs")
+    if easy.empty:
+        return 0.0
+    moved = (policy.starting_time - easy.starting_time).abs() > TIME_TOLERANCE_SECONDS
+    node_hours = compute_node_hours(easy)
+    return float(node_hours[moved].sum() / node_hours.sum())
+
+
 # --- How much of the delay was chosen -----------------------------------------
 
 

@@ -77,6 +77,29 @@ class DelayedShareTest(unittest.TestCase):
         self.assertEqual(dm.compute_share_delayed_above(self.paired, 2), 0)
 
 
+class LargestDelayTest(unittest.TestCase):
+    def test_is_the_delay_of_the_most_delayed_job(self):
+        paired = dm.pair_jobs_with_easy(EASY, move_jobs(EASY, {"A": 5, "B": 2}))
+
+        self.assertAlmostEqual(dm.compute_largest_delay_h(paired), 5)
+
+
+class MovedContextTest(unittest.TestCase):
+    CONTEXT = make_jobs([("ctx_X", 3, 1, 0, 0), ("ctx_Y", 1, 1, 0, 0), ("A", 9, 1, 0, 0)])
+
+    def compute(self, starts_h: dict[str, float]) -> float:
+        return dm.compute_share_of_moved_context(self.CONTEXT, move_jobs(self.CONTEXT, starts_h))
+
+    def test_weighs_the_moved_jobs_by_their_node_hours(self):
+        self.assertEqual(self.compute({"ctx_X": 2}), 0.75)
+
+    def test_ignores_replay_jobs(self):
+        self.assertEqual(self.compute({"A": 2}), 0)
+
+    def test_is_zero_without_context_jobs(self):
+        self.assertEqual(dm.compute_share_of_moved_context(EASY.iloc[1:], EASY.iloc[1:]), 0)
+
+
 def make_decisions(hours: dict[str, tuple[float, float]]) -> pd.DataFrame:
     """Decisions as delay_decisions reads them, from {job_id: (decided_h, begin_h)}."""
     return HOUR * pd.DataFrame.from_dict(hours, orient="index", columns=["decided", "begin"])
