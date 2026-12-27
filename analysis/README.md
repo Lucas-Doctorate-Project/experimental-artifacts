@@ -73,6 +73,18 @@ python analysis/scripts/evaluation_metrics.py \
 
 Both count delay and saving in the whole hours of the frontier. They are empty if some job was delayed more than the 11 days that the frontier admits. When `moved_context_pct` is above 0 the fraction is approximate, because the frontier keeps the context jobs in place.
 
+### Policies at the same delay
+
+The runs of a policy that differ only in how much delay they allow form a curve. `policy_curves.py` reads that curve at the delay of the runs of another policy, so both are compared at the same cost.
+
+```sh
+python analysis/scripts/policy_curves.py /tmp/evaluation/runs.csv /tmp/policy-curves
+```
+
+`gaps.csv` has one row per run and reference curve. `gap_pp` is the saving of the run minus that of the curve, in percentage points of `saving_pct`, and it is empty when the delay of the run is outside the curve. Between two runs the curve is a straight line, which is an estimate. Therefore only curves with at least two runs are read. The CCGrid 2027 campaign has a single delay limit for CATS, so there CATS is compared with the other curves but is never a reference.
+
+Only curves that differ for one reason are compared: one policy with one setting changed, or two policies with the same forecast and the same decision signal.
+
 ## Available saving
 
 `available_saving.py` measures how much could be saved in each window by a scheduler that knew every job and the whole signal in advance. [available-saving.md](available-saving.md) says what each step measures and against which baseline.
