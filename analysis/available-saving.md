@@ -82,3 +82,14 @@ python analysis/scripts/joint_saving_tables.py experiments/ccgrid27.toml /tmp/jo
 Without `--outputs` it needs no simulation output, takes seconds and writes only the rows without pauses. A share must always come with the savings it is a share of. When nodes are scarce the share can stay high while both savings fall.
 
 `tradeoff.csv` has the carbon and the water saving for each weight between the two, to draw the curve of a window.
+
+## One more node
+
+`extra_node.py` asks whether buying a node to open room in the clean hours would avoid more carbon than the node emits by standing idle. It compares the aggregate saving with and without one more node, for three average delays and two idle powers.
+
+```sh
+python analysis/scripts/extra_node.py \
+  experiments/ccgrid27.toml analysis/outputs/ccgrid27 /tmp/extra-node
+```
+
+The emissions of making the node are not included. `break_even_idle_w` is the idle power above which the node never pays off.
