@@ -9,8 +9,9 @@ It is an offline analysis, separate from the campaigns, and it is measured in st
 | Isolated job | What the signal offers to one job of a given length | The same job, started at its arrival | `isolated_job.csv` |
 | Workload without contention | The same, for the lengths and arrivals of a workload | The same jobs, all started at submission | `workload.csv` |
 | Saving frontier | What is left for each average delay, when the jobs share the nodes | The EASY schedule of the same jobs | `saving_frontier.csv` |
+| Loss to contention | How much of the saving the lack of nodes takes away | The EASY schedule of the same jobs, with and without contention | `contention_loss.csv` |
 
-The baselines differ, so a value of one step must not be subtracted from a value of another.
+The baselines differ, so a value of one step must not be subtracted from a value of another. The loss to contention solves both of its sides against the same EASY schedule, and only there can the two savings be subtracted.
 
 Every percentage (`jobs_saving_pct`) is over the footprint of the jobs alone. Idle nodes stay out of it, because they draw the same power with or without the shift.
 
@@ -41,3 +42,16 @@ The frontier rests on four assumptions, and a value read from it should state th
 - **Eleven days.** A job may finish up to 264 h after its EASY finish. A schedule that delays some job more than this could save more.
 - **Freedoms that policies do not have.** The program knows the whole signal, pauses jobs and runs them on fewer nodes for longer. Among our policies, only EASY-CP pauses jobs, and none changes their nodes.
 - **Context jobs stay.** They keep the start they have under EASY.
+
+## Loss to contention
+
+The same linear program runs twice for each EASY run, without and with the limit of nodes. Nothing else changes, so the difference is what contention takes away.
+
+```sh
+python analysis/scripts/contention_loss.py \
+  experiments/ccgrid27.toml analysis/outputs/ccgrid27 /tmp/contention-loss
+```
+
+Here a job runs between its EASY start and 6 h after its EASY finish (`--slack-h`). Counting from the EASY start keeps the time in the queue from becoming slack. The LPs are much smaller than those of the frontier and take seconds.
+
+Both savings allow pauses, so they are above what a policy without pauses could reach. `--workloads` measures other workloads of the campaign.

@@ -29,6 +29,8 @@ import campaign_inputs as ci
 
 SLOT_SECONDS = 3600
 INSTANTS_PER_SLOT = SLOT_SECONDS // ci.INSTANT_SECONDS
+# A saving below this, in %, is a rounding error of the solver, and no share of it means anything.
+SMALLEST_SAVING_PCT = 1e-6
 
 
 @dataclass(frozen=True)
