@@ -57,6 +57,19 @@ Here a job runs between its EASY start and 6 h after its EASY finish (`--slack-h
 
 Both savings allow pauses, so they are above what a policy without pauses could reach. `--workloads` measures other workloads of the campaign.
 
+## Aggregate saving
+
+`aggregate_saving.py` computes the same savings again without looking at the jobs, from the total work that the machine may do in each hour. By construction it is never below the savings above, so it checks both tables and fails if some value is wrong. When the two are close, the saving is a property of the machine and its queue, and not of which jobs are in it.
+
+```sh
+python analysis/scripts/aggregate_saving.py \
+  experiments/ccgrid27.toml analysis/outputs/ccgrid27 /tmp/aggregate-saving \
+  --contention-loss /tmp/contention-loss/contention_loss.csv \
+  --frontier /tmp/saving-frontier/saving_frontier.csv
+```
+
+It takes less than a second per EASY run. It is a second reference, and the fraction of the frontier still uses `saving_frontier.csv`.
+
 ## Carbon and water in the same schedule
 
 The best schedule for carbon is not the best one for water. The joint share is the largest fraction of both available savings that a single schedule keeps. Two unrelated signals would give about 71%.
