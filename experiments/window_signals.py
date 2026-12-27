@@ -1,8 +1,8 @@
 """Carbon and water intensities of the simulated windows and of the days before them.
 
 A policy that does not know the future may only use what came before the window:
-the previous day, for its forecast, and the 28 days before, for the standard
-deviation that scales a delay price. Both come from the regional trace, which
+the previous day or the last seven days, for its forecast, and the 28 days before,
+for the standard deviation that scales a delay price. Both come from the regional trace, which
 starts in 2018, while a window's own trace starts at the window.
 """
 
@@ -21,6 +21,7 @@ SIGNALS = ("carbon", "water")
 STEP = 900
 DAY = 86400
 PAST_DAYS = 28
+WEEK = 7
 
 
 def read_windows() -> list[dict[str, str]]:
@@ -90,6 +91,32 @@ def build_previous_day_history(window: dict[str, str]) -> dict[str, dict[int, st
     return {
         signal: read_days_before(window, signal, 1) | values for signal, values in read_window_signals(window).items()
     }
+
+
+def build_seven_day_history(window: dict[str, str]) -> dict[str, dict[int, str]]:
+    """The mean of each slot of the day over the last seven days, from the day before the window on.
+
+    Batsched has no such forecast. It reads this file with previous_day, which repeats the last 24 hours of the
+    file, and these hold the means instead of the intensities. The mean at t uses t and the same slot of the six
+    days before it, so it is known at t.
+    """
+    return {
+        signal: average_last_days(read_days_before(window, signal, WEEK) | values)
+        for signal, values in read_window_signals(window).items()
+    }
+
+
+def average_last_days(values: dict[int, str]) -> dict[int, str]:
+    """The mean of each instant and the same slot of the six days before it, where all seven exist.
+
+    The intensities have four decimal places. Rounding the mean to six keeps equal means equal, whatever the
+    order of the sum, so that the policies break ties as they do on the intensities.
+    """
+    numbers = {t: float(value) for t, value in values.items()}
+    first = min(numbers) + (WEEK - 1) * DAY
+    return {
+        t: f"{sum(numbers[t - day * DAY] for day in range(WEEK)) / WEEK:.6f}" for t in numbers if t >= first
+    }  # fmt: skip
 
 
 def write_signals(signals: dict[str, dict[int, str]], path: Path) -> None:
