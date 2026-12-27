@@ -87,6 +87,23 @@ python analysis/scripts/policy_curves.py /tmp/evaluation/runs.csv /tmp/policy-cu
 
 Only curves that differ for one reason are compared: one policy with one setting changed, or two policies with the same forecast and the same decision signal.
 
+### Summary over the windows
+
+`window_summary.py` summarizes any of the tables with one row per window: the median, the quartiles, a confidence interval for the median, and in how many windows the value is above zero.
+
+```sh
+python analysis/scripts/window_summary.py /tmp/evaluation/runs.csv /tmp/runs-summary.csv \
+  --by config workload signal facility --values awrt_change_h saving_pct bounded_slowdown_ratio
+
+python analysis/scripts/window_summary.py /tmp/policy-curves/gaps.csv /tmp/gaps-summary.csv \
+  --by config reference_curve workload signal facility --values gap_pp
+
+python analysis/scripts/window_summary.py /tmp/contention-loss/contention_loss.csv /tmp/loss-summary.csv \
+  --by workload signal --values lost_share_pct --pool-countries
+```
+
+Each country has its own rows, because a saving in % depends on how much its signal varies. Only a value that is already relative to its window, such as `lost_share_pct`, can pool them. A value that exists in fewer than 3/4 of the windows keeps its counts and gets no median.
+
 ## Available saving
 
 `available_saving.py` measures how much could be saved in each window by a scheduler that knew every job and the whole signal in advance. [available-saving.md](available-saving.md) says what each step measures and against which baseline.

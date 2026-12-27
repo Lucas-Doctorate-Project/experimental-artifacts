@@ -43,7 +43,7 @@ CURVE_SETTINGS = {
 CASE_KEYS = ["workload", "zone", "window", "signal", "facility"]
 DECISION_SIGNAL = {"score_signal", "signal_alpha"}
 GAP_COLUMNS = [
-    "name", *CASE_KEYS, "curve", "awrt_change_h", "saving_pct", "reference_curve", "reference_saving_pct", "gap_pp",
+    "name", "config", *CASE_KEYS, "curve", "awrt_change_h", "saving_pct", "reference_curve", "reference_saving_pct", "gap_pp",
 ]  # fmt: skip
 # With EASY, two runs give a curve three points.
 MIN_RUNS = 2

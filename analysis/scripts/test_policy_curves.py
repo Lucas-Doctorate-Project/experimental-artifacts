@@ -22,7 +22,8 @@ def make_runs(points: list[tuple[float, float]], **settings) -> pd.DataFrame:
     runs = pd.DataFrame(points, columns=["awrt_change_h", "saving_pct"])
     case = dict(workload="mustang-slack", zone="DE", window="2019-02-04", signal="carbon", facility="grid")
     curve = dict.fromkeys(pc.CURVE_SETTINGS, "") | dict(policy="CATS", forecast="known_future", score_signal="carbon")
-    runs = runs.assign(name=[f"run_{i}" for i in range(len(runs))], **case, **(curve | settings))
+    names = [f"run_{i}" for i in range(len(runs))]
+    runs = runs.assign(name=names, config=names, **case, **(curve | settings))
     return runs.assign(curve=runs.apply(pc.name_curve, axis=1))
 
 
