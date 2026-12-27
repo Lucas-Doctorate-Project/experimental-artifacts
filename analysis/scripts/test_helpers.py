@@ -1,10 +1,10 @@
-"""Tests for the facility scenarios of helpers.load_signals.
+"""Tests for the signals of helpers.
 
 Run from the repository root with::
 
     python -m unittest discover -s analysis/scripts -v
 
-They read the tracked intensity and facility extracts of the 36 windows.
+The facility tests read the tracked intensity and facility extracts of the 36 windows.
 """
 
 import unittest
@@ -60,6 +60,13 @@ class FacilityScenarioTest(unittest.TestCase):
     def test_unknown_scenario_is_rejected(self):
         with self.assertRaises(ValueError):
             helpers.load_signals(f"../intensities/{load_windows().file.iloc[0]}", facility="wet")
+
+
+class StepSignalTest(unittest.TestCase):
+    def test_integrates_partial_steps(self):
+        signal = helpers.build_step_signal([0, 900], [300.0, 280.0])
+
+        self.assertAlmostEqual(helpers.integral(signal, 450, 1000), 450 * 300 + 100 * 280)
 
 
 if __name__ == "__main__":

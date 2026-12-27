@@ -114,20 +114,29 @@ def load_signals(path, facility=None):
     trace = pd.read_csv(ROOT / "experiments" / path)
     wide = trace.pivot(index="timestamp", columns="property", values="value").sort_index()
     times = wide.index.to_numpy(dtype=float)
-    edges = np.r_[times, times[-1] + times[1] - times[0]]
     values = {
         objective: wide[f"{objective}_intensity"].to_numpy() for objective in ("carbon", "water")
     }
     if facility is not None:
         pue, wue = load_facility(path, facility, times)
         values = {"carbon": pue * values["carbon"], "water": pue * values["water"] + wue}
+    return {objective: build_step_signal(times, series) for objective, series in values.items()}
+
+
+def build_step_signal(times, values):
+    """A stepwise signal in the form integral() reads. Example: build_step_signal([0, 900], [300.0, 280.0]).
+
+    Each value holds from its time until the next one, and the last holds for one
+    more step of the same length. "prefix" is the integral from times[0] up to
+    each step, so any interval integrates in constant time.
+    """
+    times = np.asarray(times, dtype=float)
+    values = np.asarray(values, dtype=float)
+    edges = np.r_[times, times[-1] + times[1] - times[0]]
     return {
-        objective: {
-            "times": times,
-            "values": series,
-            "prefix": np.r_[0.0, np.cumsum(series * np.diff(edges))],
-        }
-        for objective, series in values.items()
+        "times": times,
+        "values": values,
+        "prefix": np.r_[0.0, np.cumsum(values * np.diff(edges))],
     }
 
 
