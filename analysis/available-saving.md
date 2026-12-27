@@ -10,6 +10,7 @@ It is an offline analysis, separate from the campaigns, and it is measured in st
 | Workload without contention | The same, for the lengths and arrivals of a workload | The same jobs, all started at submission | `workload.csv` |
 | Saving frontier | What is left for each average delay, when the jobs share the nodes | The EASY schedule of the same jobs | `saving_frontier.csv` |
 | Loss to contention | How much of the saving the lack of nodes takes away | The EASY schedule of the same jobs, with and without contention | `contention_loss.csv` |
+| Joint share | How much of the carbon and of the water saving one schedule keeps | Submission without pauses, EASY with them | `joint_saving.csv` |
 
 The baselines differ, so a value of one step must not be subtracted from a value of another. The loss to contention solves both of its sides against the same EASY schedule, and only there can the two savings be subtracted.
 
@@ -55,3 +56,16 @@ python analysis/scripts/contention_loss.py \
 Here a job runs between its EASY start and 6 h after its EASY finish (`--slack-h`). Counting from the EASY start keeps the time in the queue from becoming slack. The LPs are much smaller than those of the frontier and take seconds.
 
 Both savings allow pauses, so they are above what a policy without pauses could reach. `--workloads` measures other workloads of the campaign.
+
+## Carbon and water in the same schedule
+
+The best schedule for carbon is not the best one for water. The joint share is the largest fraction of both available savings that a single schedule keeps. Two unrelated signals would give about 71%.
+
+```sh
+python analysis/scripts/joint_saving_tables.py experiments/ccgrid27.toml /tmp/joint-saving \
+  --outputs analysis/outputs/ccgrid27
+```
+
+Without `--outputs` it needs no simulation output, takes seconds and writes only the rows without pauses. A share must always come with the savings it is a share of. When nodes are scarce the share can stay high while both savings fall.
+
+`tradeoff.csv` has the carbon and the water saving for each weight between the two, to draw the curve of a window.
