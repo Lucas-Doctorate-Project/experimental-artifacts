@@ -2,6 +2,7 @@
 
 from pathlib import Path
 import json
+import re
 import tomllib
 import xml.etree.ElementTree as ET
 
@@ -11,6 +12,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 J_PER_KWH = 3_600_000.0
 FACILITY_SCENARIOS = ("dry", "continuous", "economizer")
+SPEED_PREFIXES = {"": 1.0, "k": 1e3, "M": 1e6, "G": 1e9, "T": 1e12}
 # The inputs of a run that its campaign's TOML gives and runs.csv does not.
 INPUT_COLUMNS = ("workload", "platform", "environmental_trace")
 
@@ -80,7 +82,16 @@ def platform(path):
         p.get("value") for p in nodes[0].findall("prop") if p.get("id") == "wattage_per_state"
     )
     idle, _, busy = map(float, power.split(":"))
-    return {"nodes": len(nodes), "idle_w": idle, "busy_w": busy}
+    speed = parse_speed(nodes[0].get("speed", ""))
+    return {"nodes": len(nodes), "idle_w": idle, "busy_w": busy, "speed_flops": speed}
+
+
+def parse_speed(text):
+    """Flops per second of a SimGrid speed. Example: parse_speed("110.4Gf") gives 1.104e11."""
+    speed = re.fullmatch(r"([0-9]+(?:\.[0-9]+)?)([kMGT]?)[fF]", text)
+    if speed is None:
+        raise ValueError(f"unsupported node speed {text!r}")
+    return float(speed[1]) * SPEED_PREFIXES[speed[2]]
 
 
 def load_jobs(group, name, nodes):

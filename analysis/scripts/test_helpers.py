@@ -71,6 +71,15 @@ class StepSignalTest(unittest.TestCase):
         self.assertAlmostEqual(helpers.integral(signal, 450, 1000), 450 * 300 + 100 * 280)
 
 
+class SpeedTest(unittest.TestCase):
+    def test_reads_the_speed_of_a_compute_node(self):
+        self.assertAlmostEqual(helpers.platform("../workloads/platforms/mustang.xml")["speed_flops"], 110.4e9)
+
+    def test_refuses_a_speed_it_cannot_read(self):
+        with self.assertRaisesRegex(ValueError, "unsupported"):
+            helpers.parse_speed("fast")
+
+
 class CampaignRunsTest(unittest.TestCase):
     """A campaign of two runs, easy and cats, listed in its TOML and described in its runs.csv."""
 
