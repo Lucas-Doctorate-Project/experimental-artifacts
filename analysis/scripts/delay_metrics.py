@@ -1,15 +1,29 @@
-"""Delay of a policy against EASY: how much later the work finished, and how much of the work.
+"""Delay of a policy against EASY: how much later the work finished, how much of it, and how much was chosen.
 
 Every metric compares two schedules of the same rigid jobs, EASY's and a
 policy's. Each job weighs its node-hours, the weight it also has in the
 footprint. Only replay jobs count. Context jobs are the initial backlog,
 outside the measured workload, as in helpers.performance.
 
+The change in AWRT splits into two parts:
+
+- the chosen delay beyond the EASY start, which the policy imposed on purpose. If
+  EASY would also have kept the job waiting, that part of the wait is EASY's;
+- the remaining change in AWRT, which is what is left after the subtraction. It
+  mixes the wait after a job is let go, the effect of the chosen delays on other
+  jobs, different backfills and jobs that started earlier. Nothing here tells them
+  apart, so it does not show a cause. It can be negative.
+
+The CCGrid 2027 analysis (ccgrid27_delays.py) counts the whole chosen delay, from
+the decision to the release, even when the job would also have waited under EASY.
+Its chosen delays are therefore equal to or larger than the ones here.
+
 Example, for one policy run and its EASY run:
 
     paired = pair_jobs_with_easy(easy_jobs, policy_jobs)
     compute_awrt_change_h(paired)
     compute_share_delayed_above(paired, 6)
+    split_awrt_change(paired, delay_decisions.read_decisions("CATS", run_folder, paired))
 """
 
 import numpy as np
@@ -90,3 +104,24 @@ def compute_share_delayed_above(paired: pd.DataFrame, threshold_h: float) -> flo
     """Share of the node-hours, from 0 to 1, in jobs that finished more than threshold_h hours later than under EASY."""
     delayed = compute_added_response_h(paired) > threshold_h
     return float(paired.node_hours[delayed].sum() / paired.node_hours.sum())
+
+
+# --- How much of the delay was chosen -----------------------------------------
+
+
+def split_awrt_change(paired: pd.DataFrame, decisions: pd.DataFrame | None) -> dict[str, float]:
+    """The two parts of the change in AWRT, in hours, NaN without decisions (delay_decisions.read_decisions)."""
+    if decisions is None:
+        return {"chosen_delay_h": np.nan, "remaining_awrt_change_h": np.nan}
+    chosen_h = average_over_node_hours(paired, compute_chosen_delay_h(paired, decisions))
+    return {"chosen_delay_h": chosen_h, "remaining_awrt_change_h": compute_awrt_change_h(paired) - chosen_h}
+
+
+def compute_chosen_delay_h(paired: pd.DataFrame, decisions: pd.DataFrame) -> pd.Series:
+    """Delay each replay job received on purpose beyond its EASY start, in hours. 0 for a job without a decision.
+
+    Example: a job that starts at 10 h under EASY, held from 8 h to 15 h, gets 5 h.
+    """
+    decisions = decisions.reindex(paired.index)
+    counted_from = np.maximum(decisions.decided, paired.easy_start)
+    return (decisions.begin - counted_from).clip(lower=0).fillna(0.0) / SECONDS_PER_HOUR
