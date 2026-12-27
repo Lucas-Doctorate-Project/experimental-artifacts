@@ -11,6 +11,8 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 J_PER_KWH = 3_600_000.0
 FACILITY_SCENARIOS = ("dry", "continuous", "economizer")
+# The inputs of a run that its campaign's TOML gives and runs.csv does not.
+INPUT_COLUMNS = ("workload", "platform", "environmental_trace")
 
 
 def experiments(group):
@@ -38,6 +40,31 @@ def experiments(group):
             }
         )
     return pd.DataFrame(rows)
+
+
+def read_campaign_runs(campaign_path):
+    """Every run of a campaign: its row of runs.csv with the input paths its TOML gives it.
+
+    The campaign's prepare script writes runs.csv to experiments/options/<campaign>/.
+    Unlike experiments(group), nothing is read from the run names. runs.csv names the
+    workload, so the TOML's path to it comes as workload_path.
+    Example: read_campaign_runs(Path("experiments/ccgrid27.toml")).
+    """
+    campaign_path = Path(campaign_path)
+    described = pd.read_csv(
+        campaign_path.parent / "options" / campaign_path.stem / "runs.csv", dtype=str, keep_default_na=False
+    )
+    inputs = pd.DataFrame(tomllib.loads(campaign_path.read_text())["experiment"])
+    check_same_runs(campaign_path, listed=set(inputs.name), described=set(described.name))
+    inputs = inputs[["name", *INPUT_COLUMNS]].rename(columns={"workload": "workload_path"})
+    return described.merge(inputs, on="name", validate="one_to_one")
+
+
+def check_same_runs(campaign_path, listed, described):
+    """Refuse a campaign whose TOML and runs.csv do not hold the same runs, naming some that are missing."""
+    for missing, place in ((listed - described, "runs.csv"), (described - listed, campaign_path)):
+        if missing:
+            raise ValueError(f"{len(missing)} runs are missing from {place}, such as {sorted(missing)[:3]}")
 
 
 def platform(path):

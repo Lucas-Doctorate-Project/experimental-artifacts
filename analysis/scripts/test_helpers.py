@@ -1,4 +1,4 @@
-"""Tests for the signals of helpers.
+"""Tests for the signals and the campaign reader of helpers.
 
 Run from the repository root with::
 
@@ -7,7 +7,9 @@ Run from the repository root with::
 The facility tests read the tracked intensity and facility extracts of the 36 windows.
 """
 
+import tempfile
 import unittest
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -67,6 +69,39 @@ class StepSignalTest(unittest.TestCase):
         signal = helpers.build_step_signal([0, 900], [300.0, 280.0])
 
         self.assertAlmostEqual(helpers.integral(signal, 450, 1000), 450 * 300 + 100 * 280)
+
+
+class CampaignRunsTest(unittest.TestCase):
+    """A campaign of two runs, easy and cats, listed in its TOML and described in its runs.csv."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.experiments = Path(folder.name)
+
+    def write_campaign(self, listed, described):
+        """A campaign whose TOML lists some runs and whose runs.csv describes others."""
+        options = self.experiments / "options" / "toy"
+        options.mkdir(parents=True)
+        inputs = 'workload = "w.json"\nplatform = "p.xml"\nenvironmental_trace = "t.csv"\n'
+        toml = "".join(f'[[experiment]]\nname = "{name}"\n{inputs}' for name in listed)
+        (self.experiments / "toy.toml").write_text(toml)
+        (options / "runs.csv").write_text("name,workload\n" + "".join(f"{name},stress\n" for name in described))
+        return self.experiments / "toy.toml"
+
+    def test_joins_what_a_run_is_with_the_inputs_it_reads(self):
+        runs = helpers.read_campaign_runs(self.write_campaign(["easy", "cats"], ["cats", "easy"]))
+
+        self.assertEqual(sorted(runs.name), ["cats", "easy"])
+        self.assertEqual(runs.iloc[0][["workload", "workload_path", "platform"]].tolist(), ["stress", "w.json", "p.xml"])
+
+    def test_refuses_a_run_that_runs_csv_does_not_describe(self):
+        with self.assertRaisesRegex(ValueError, "1 runs are missing from runs.csv, such as .'cats'"):
+            helpers.read_campaign_runs(self.write_campaign(["easy", "cats"], ["easy"]))
+
+    def test_refuses_a_run_that_the_toml_does_not_list(self):
+        with self.assertRaisesRegex(ValueError, "1 runs are missing from .*toy.toml, such as .'cats'"):
+            helpers.read_campaign_runs(self.write_campaign(["easy"], ["easy", "cats"]))
 
 
 if __name__ == "__main__":
