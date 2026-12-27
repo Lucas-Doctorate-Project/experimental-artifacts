@@ -29,6 +29,11 @@ def load_windows() -> pd.DataFrame:
     return windows.assign(environmental_trace="../intensities/" + windows.file).reset_index(drop=True)
 
 
+def label_window(window: pd.Series) -> dict:
+    """What identifies a row of load_windows, with the names that the campaigns' runs.csv use."""
+    return {"zone": window.zone, "window": window.start_date, "season": window.season}
+
+
 def load_intensities(trace_path: str, facility: str) -> dict[str, np.ndarray]:
     """Carbon (g/kWh) and water (L/kWh) intensity at each instant of a trace, in one of FACILITIES."""
     signals = helpers.load_signals(trace_path, None if facility == "grid" else facility)

@@ -61,6 +61,10 @@ python analysis/scripts/evaluation_metrics.py \
 
 `--facility dry`, `continuous` or `economizer` counts the same schedules with the country's PUE and on-site WUE (`intensities/facility/README.md`). Run once per facility, into separate directories.
 
+## Available saving
+
+`available_saving.py` measures how much could be saved in each window by a scheduler that knew every job and the whole signal in advance. [available-saving.md](available-saving.md) says what each step measures and against which baseline.
+
 ## CATS and matched-forecast analysis
 
 Recompute metrics using fresh output paths.

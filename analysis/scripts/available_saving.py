@@ -3,8 +3,14 @@
 The available saving is the largest reduction that some schedule could reach,
 for a given workload, signal, slack and machine. This script measures it with
 every job alone on the machine, first for one job and then for a workload.
+analysis/available-saving.md says how each step is measured.
 
-Each row gives:
+Usage, from the repository root, with a new output directory:
+
+    python analysis/scripts/available_saving.py experiments/ccgrid27.toml /tmp/available-saving
+
+It reads only tracked files and writes isolated_job.csv and workload.csv, for
+every window, facility and signal. Each row gives:
 
 - at_arrival, best: mean intensity of the jobs started at their arrival and at
   their best placement, per kWh;
@@ -13,7 +19,11 @@ Each row gives:
   without the shift, so it is larger than the saving_pct of evaluation_metrics.
 """
 
+import argparse
+from concurrent.futures import ProcessPoolExecutor
+from functools import partial
 from itertools import product
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -125,3 +135,47 @@ def convert_to_instants(hours: float) -> int:
 
 def describe_saving(at_arrival: float, best: float) -> dict:
     return {"at_arrival": at_arrival, "best": best, "jobs_saving_pct": 100 * (1 - best / at_arrival)}
+
+
+# --- Command line -------------------------------------------------------------
+
+
+def measure_window(window: pd.Series, workloads: dict[str, pd.DataFrame]) -> tuple[list[dict], list[dict]]:
+    """The rows of isolated_job.csv and of workload.csv for one row of windows.csv."""
+    isolated, by_workload = [], []
+    for facility in ci.FACILITIES:
+        for signal, intensity in ci.load_intensities(window.environmental_trace, facility).items():
+            labels = ci.label_window(window) | {"facility": facility, "signal": signal}
+            isolated += [labels | row for row in measure_isolated_job(intensity)]
+            by_workload += [labels | row for row in measure_workloads(intensity, workloads)]
+    return isolated, by_workload
+
+
+def parse_arguments() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("campaign", type=Path, help="the campaign TOML that gives the workloads")
+    parser.add_argument("output_dir", type=Path, help="a new directory for the two tables")
+    parser.add_argument("--workers", type=int, default=4, help="windows measured at once (default %(default)s)")
+    args = parser.parse_args()
+    if args.output_dir.exists():
+        parser.error(f"{args.output_dir} already exists")
+    return args
+
+
+def main() -> None:
+    args = parse_arguments()
+    windows = [window for _, window in ci.load_windows().iterrows()]
+    measure = partial(measure_window, workloads=ci.load_campaign_workloads(args.campaign))
+    with ProcessPoolExecutor(max_workers=args.workers) as pool:
+        isolated, by_workload = zip(*pool.map(measure, windows), strict=True)
+    args.output_dir.mkdir(parents=True)
+    write_rows(isolated, args.output_dir / "isolated_job.csv")
+    write_rows(by_workload, args.output_dir / "workload.csv")
+
+
+def write_rows(rows_by_window: list[list[dict]], path: Path) -> None:
+    pd.DataFrame(row for rows in rows_by_window for row in rows).to_csv(path, index=False)
+
+
+if __name__ == "__main__":
+    main()
