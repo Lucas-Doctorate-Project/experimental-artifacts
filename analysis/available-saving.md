@@ -8,13 +8,36 @@ It is an offline analysis, separate from the campaigns, and it is measured in st
 | --- | --- | --- | --- |
 | Isolated job | What the signal offers to one job of a given length | The same job, started at its arrival | `isolated_job.csv` |
 | Workload without contention | The same, for the lengths and arrivals of a workload | The same jobs, all started at submission | `workload.csv` |
+| Saving frontier | What is left for each average delay, when the jobs share the nodes | The EASY schedule of the same jobs | `saving_frontier.csv` |
 
-In both steps each job is alone on the machine and may wait up to 6, 12 or 24 h (`slack_h`), without a pause (`deferrable`) or with free pauses (`interruptible`). Among our policies, only EASY-CP pauses jobs. The saving of the others must be compared with the `deferrable` rows.
+The baselines differ, so a value of one step must not be subtracted from a value of another.
 
 Every percentage (`jobs_saving_pct`) is over the footprint of the jobs alone. Idle nodes stay out of it, because they draw the same power with or without the shift.
+
+## Without contention
+
+In the first two steps each job is alone on the machine and may wait up to 6, 12 or 24 h (`slack_h`), without a pause (`deferrable`) or with free pauses (`interruptible`). Among our policies, only EASY-CP pauses jobs. The saving of the others must be compared with the `deferrable` rows.
 
 ```sh
 python analysis/scripts/available_saving.py experiments/ccgrid27.toml /tmp/available-saving
 ```
 
 The command needs no simulation output. It takes less than a minute for the 36 windows, and stops if the output directory exists.
+
+## Saving frontier
+
+A linear program (`capacity_lp.py`) spreads the jobs of an EASY run over the cleanest hours of the machine. Several prices per hour of delay give several points, and together they draw the largest saving for each average delay.
+
+```sh
+python analysis/scripts/saving_frontier.py \
+  experiments/ccgrid27.toml analysis/outputs/ccgrid27 /tmp/saving-frontier --workers 2
+```
+
+It reads the EASY run of each Mustang workload in each window. Each worker takes up to 3.4 GB of memory. The command stops before solving anything if the output directory exists.
+
+The frontier rests on four assumptions, and a value read from it should state them:
+
+- **Whole hours.** Each hour has its mean intensity, and work counts at the center of its hour. A policy can also save by moving a job inside an hour, which the frontier does not see. It is the best of this hourly model and not a bound on every schedule. `HourlyModelTest`, in `test_capacity_lp.py`, has an example.
+- **Eleven days.** A job may finish up to 264 h after its EASY finish. A schedule that delays some job more than this could save more.
+- **Freedoms that policies do not have.** The program knows the whole signal, pauses jobs and runs them on fewer nodes for longer. Among our policies, only EASY-CP pauses jobs, and none changes their nodes.
+- **Context jobs stay.** They keep the start they have under EASY.
