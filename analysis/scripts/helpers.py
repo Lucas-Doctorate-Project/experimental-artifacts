@@ -247,6 +247,24 @@ def physical_totals(jobs, platform, signals, horizon):
     return result
 
 
+def emission_change(easy: pd.DataFrame, policy: pd.DataFrame, machine: dict, signal: dict) -> np.ndarray:
+    """Each job's emission change from EASY to the policy. Example: emission_change(easy, policy, machine, signal).
+
+    A job's change is its nodes times the busy power above idle times the change
+    in its intensity integral. Idle power is fixed, so the changes sum to the pair's
+    change in total emissions.
+    """
+    increment = (machine["busy_w"] - machine["idle_w"]) / J_PER_KWH
+    return (
+        increment
+        * easy.requested_number_of_resources.to_numpy()
+        * (
+            integral(signal, policy.starting_time.to_numpy(), policy.finish_time.to_numpy())
+            - integral(signal, easy.starting_time.to_numpy(), easy.finish_time.to_numpy())
+        )
+    )
+
+
 def class_contributions(easy, green, platform):
     """Signed additive contributions; class rows sum to each total delta."""
     (a, b) = (easy.set_index("job_id"), green.set_index("job_id"))
