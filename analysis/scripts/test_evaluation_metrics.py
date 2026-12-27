@@ -23,6 +23,7 @@ from toy_schedules import HOUR, make_jobs, move_jobs
 MACHINE = {"busy_w": 110.0, "idle_w": 10.0, "nodes": 2}
 HOURS = np.arange(em.HORIZON_SECONDS // 3600)
 CARBON = helpers.build_step_signal(HOURS * HOUR, np.where(HOURS == 0, 400.0, 100.0))
+CARBON_BY_INSTANT = helpers.build_step_signal(np.arange(4 * len(HOURS)) * HOUR / 4, np.repeat(CARBON["values"], 4))
 EASY = make_jobs([("A", 1, 1, 0, 0), ("B", 1, 1, 0, 0)])
 POLICY = move_jobs(EASY, {"A": 1})
 
@@ -141,6 +142,27 @@ class MeasureRunTest(unittest.TestCase):
     def test_refuses_a_run_with_unfinished_jobs(self):
         with self.assertRaisesRegex(ValueError, "unfinished"):
             self.measure(POLICY.assign(final_state="REJECTED"))
+
+
+class FrontierTest(unittest.TestCase):
+    """A frontier with one point, where 0.5 h of delay saves half of the footprint of the jobs."""
+
+    CURVE = pd.DataFrame(
+        {"delay_price": [0.0], "intensity_std": [1.0], "awrt_change_h": [0.5], "at_easy": [400.0], "best": [200.0]}
+    )
+
+    def measure(self, curve: pd.DataFrame, largest_delay_h: float) -> float:
+        return em.measure_frontier(EASY, POLICY, CARBON_BY_INSTANT, curve, largest_delay_h)["frontier_fraction_pct"]
+
+    def test_divides_the_saving_of_the_jobs_by_the_frontier(self):
+        # The policy saves 300 of the 800 g/kWh of the two jobs, or 37.5%, and the frontier 50%.
+        self.assertAlmostEqual(self.measure(self.CURVE, largest_delay_h=1), 75)
+
+    def test_is_unknown_when_a_job_was_delayed_more_than_the_frontier_admits(self):
+        self.assertTrue(np.isnan(self.measure(self.CURVE, largest_delay_h=265)))
+
+    def test_is_unknown_without_a_frontier_for_the_workload(self):
+        self.assertTrue(np.isnan(self.measure(self.CURVE.iloc[:0], largest_delay_h=1)))
 
 
 class FacilityTest(unittest.TestCase):

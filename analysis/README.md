@@ -64,6 +64,15 @@ python analysis/scripts/evaluation_metrics.py \
 
 `--facility dry`, `continuous` or `economizer` counts the same schedules with the country's PUE and on-site WUE (`intensities/facility/README.md`). Run once per facility, into separate directories.
 
+`--frontier /tmp/saving-frontier/saving_frontier.csv` compares each run with the [saving frontier](available-saving.md#saving-frontier) of the same EASY run, and adds:
+
+| Column | Meaning | Unit |
+| --- | --- | --- |
+| `frontier_saving_pct` | Largest `jobs_saving_pct` that the frontier allows at the delay of the run | % |
+| `frontier_fraction_pct` | Part of it that the run saved | % |
+
+Both count delay and saving in the whole hours of the frontier. They are empty if some job was delayed more than the 11 days that the frontier admits. When `moved_context_pct` is above 0 the fraction is approximate, because the frontier keeps the context jobs in place.
+
 ## Available saving
 
 `available_saving.py` measures how much could be saved in each window by a scheduler that knew every job and the whole signal in advance. [available-saving.md](available-saving.md) says what each step measures and against which baseline.
