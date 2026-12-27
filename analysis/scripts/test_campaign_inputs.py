@@ -1,4 +1,4 @@
-"""Tests for campaign_inputs, on the tracked windows and workloads.
+"""Tests for campaign_inputs, on the tracked windows, workloads and campaign.
 
 Run from the repository root with::
 
@@ -6,6 +6,7 @@ Run from the repository root with::
 """
 
 import unittest
+from pathlib import Path
 
 import numpy as np
 
@@ -38,6 +39,18 @@ class WorkloadTest(unittest.TestCase):
     def test_every_job_has_nodes_and_a_runtime(self):
         for jobs in self.workloads.values():
             self.assertTrue(np.all(jobs[["nodes", "runtime_s"]] > 0))
+
+
+class EasyRunsTest(unittest.TestCase):
+    def test_finds_one_run_per_workload_and_window(self):
+        easy = ci.locate_easy_runs(CAMPAIGN, Path("outputs"))
+
+        self.assertEqual(len(easy), 36 * len(ci.WORKLOAD_NAMES))
+        self.assertIn(Path("outputs/easy_mustang-stress_PL_2020-07-20"), set(easy.folder))
+
+    def test_refuses_a_workload_without_an_easy_run(self):
+        with self.assertRaisesRegex(ValueError, "one EASY run of each"):
+            ci.locate_easy_runs(CAMPAIGN, Path("outputs"), ["mustang-slack", "not-a-workload"])
 
 
 class FlopsTest(unittest.TestCase):

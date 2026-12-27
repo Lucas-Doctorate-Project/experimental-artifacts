@@ -1,9 +1,10 @@
-"""The inputs the available saving needs: the intensity windows and the jobs of a campaign's workloads.
+"""The inputs the available saving needs: the intensity windows, the workloads and the EASY runs of a campaign.
 
-Everything comes from tracked files, so no simulation output is needed.
+Windows and workloads come from tracked files. Only the EASY runs need simulation output.
 """
 
 import json
+from collections.abc import Sequence
 from pathlib import Path
 
 import numpy as np
@@ -76,3 +77,19 @@ def read_flops(profile: dict) -> float:
     if profile["type"] != "parallel_homogeneous" or float(profile.get("com", 0)) != 0:
         raise ValueError(f"cannot get the runtime of a job with the profile {profile}")
     return float(profile["cpu"])
+
+
+# --- EASY runs ----------------------------------------------------------------
+
+
+def locate_easy_runs(campaign_path: Path, outputs: Path, workloads: Sequence[str] = WORKLOAD_NAMES) -> pd.DataFrame:
+    """The EASY runs of some workloads in a campaign: their rows of helpers.read_campaign_runs, and their folders.
+
+    Refuses a campaign without exactly one EASY run of each workload in each window.
+    """
+    runs = helpers.read_campaign_runs(campaign_path)
+    easy = runs.loc[(runs.policy == "EASY") & runs.workload.isin(workloads)]
+    runs_per_window = easy.groupby(["zone", "window"]).workload.agg(["size", "nunique"])
+    if easy.empty or not (runs_per_window == len(workloads)).all(axis=None):
+        raise ValueError(f"{campaign_path} needs one EASY run of each of {tuple(workloads)} per window")
+    return easy.assign(folder=[outputs / name for name in easy.name])
