@@ -115,5 +115,27 @@ class MeasureRunTest(unittest.TestCase):
             self.measure(POLICY.assign(final_state="REJECTED"))
 
 
+class FacilityTest(unittest.TestCase):
+    """One case of the DE window of 4 February 2019, with both runs read from the same folder."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        inputs = dict(
+            folder=Path(folder.name),
+            workload_path="w.json",
+            platform="../workloads/platforms/mustang.xml",
+            environmental_trace="../intensities/traces/DE_2019-02-04.csv",
+        )
+        EASY.drop(columns="is_context").to_csv(Path(folder.name) / "out_jobs.csv", index=False)
+        self.runs = em.attach_easy_runs(describe_runs(**inputs))
+
+    def test_the_table_names_the_facility(self):
+        self.assertEqual(em.measure_campaign(self.runs, "dry").facility.tolist(), ["dry", "dry"])
+
+    def test_the_grid_is_the_default(self):
+        self.assertEqual(em.measure_campaign(self.runs).facility.tolist(), ["grid", "grid"])
+
+
 if __name__ == "__main__":
     unittest.main()

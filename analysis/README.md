@@ -49,10 +49,13 @@ python analysis/scripts/evaluation_metrics.py \
 | Column | Meaning | Unit |
 | --- | --- | --- |
 | `easy_name` | The EASY run it is compared with | |
+| `facility` | Where the footprint is counted: `grid`, as simulated, or a scenario of `--facility` | |
 | `awrt_change_h` | Change in the area-weighted response time (AWRT) | h |
 | `delayed_above_6h_pct`, `_12h_`, `_24h_` | Node-hours in jobs that finished more than 6, 12 or 24 h later than under EASY | % |
 | `saving_pct` | Footprint saved, over the EASY footprint of the whole machine | % |
 | `saving_kg_or_l` | The same saving, in kg CO2eq for carbon and L for water | kg, L |
+
+`--facility dry`, `continuous` or `economizer` counts the same schedules with the country's PUE and on-site WUE (`intensities/facility/README.md`). Run once per facility, into separate directories.
 
 ## CATS and matched-forecast analysis
 

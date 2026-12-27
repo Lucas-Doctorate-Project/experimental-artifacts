@@ -8,6 +8,11 @@ case, so both execute the same jobs under the same signal. Footprints cover the
 whole machine over 37 days, idle nodes and context jobs included, and both runs
 of a pair use the same horizon.
 
+Footprints are those of the grid, as the campaigns simulate them (PUE 1, WUE 0).
+With --facility they are those of a scenario of helpers.load_signals, per kWh of
+IT energy. No policy reads the PUE or the WUE, so the schedules are the same and
+only the count changes. Run once per facility, into separate directories.
+
 Usage, from the repository root, with a new output directory:
 
     python analysis/scripts/evaluation_metrics.py \\
@@ -31,6 +36,7 @@ HORIZON_SECONDS = 37 * 86400
 # The delay limits of CATS and EASY-CR.
 THRESHOLDS_H = (6, 12, 24)
 CASE_KEYS = ["workload", "zone", "window"]
+FACILITIES = ("grid", *helpers.FACILITY_SCENARIOS)
 # Where helpers.physical_totals puts the footprint of each signal, and what turns it into kg CO2eq or L.
 TOTAL_KEYS = {"carbon": "carbon_g", "water": "water_l"}
 REPORTED_PER_UNIT = {"carbon": 1e-3, "water": 1.0}
@@ -64,10 +70,10 @@ def attach_easy_runs(runs: pd.DataFrame) -> pd.DataFrame:
 # --- Metrics of each run ------------------------------------------------------
 
 
-def measure_campaign(runs: pd.DataFrame) -> pd.DataFrame:
+def measure_campaign(runs: pd.DataFrame, facility: str = "grid") -> pd.DataFrame:
     """One row per policy run and footprint signal, from the runs of locate_policy_runs."""
     rows = []
-    for _, case_runs in runs.groupby(CASE_KEYS):
+    for _, case_runs in runs.assign(facility=facility).groupby(CASE_KEYS):
         rows += measure_case(case_runs)
         print(case_runs.easy_name.iloc[0], flush=True)
     return pd.DataFrame(rows)
@@ -78,7 +84,7 @@ def measure_case(case_runs: pd.DataFrame) -> list[dict]:
     check_same_inputs(case_runs)
     first = case_runs.iloc[0]
     machine = helpers.platform(first.platform)
-    signals = helpers.load_signals(first.environmental_trace)
+    signals = helpers.load_signals(first.environmental_trace, None if first.facility == "grid" else first.facility)
     easy = load_jobs(first.easy_folder)
     return [row for _, run in case_runs.iterrows() for row in measure_run(run, easy, machine, signals)]
 
@@ -134,6 +140,12 @@ def parse_arguments() -> argparse.Namespace:
     parser.add_argument("campaign", type=Path, help="the campaign TOML, such as experiments/ccgrid27.toml")
     parser.add_argument("outputs", type=Path, help="the folder with one subfolder per run")
     parser.add_argument("output_dir", type=Path, help="a new directory for runs.csv")
+    parser.add_argument(
+        "--facility",
+        choices=FACILITIES,
+        default="grid",
+        help="the scenario the footprint is counted in (default %(default)s, as simulated)",
+    )
     args = parser.parse_args()
     if args.output_dir.exists():
         parser.error(f"{args.output_dir} already exists")
@@ -142,7 +154,7 @@ def parse_arguments() -> argparse.Namespace:
 
 def main() -> None:
     args = parse_arguments()
-    metrics = measure_campaign(locate_policy_runs(args.campaign, args.outputs))
+    metrics = measure_campaign(locate_policy_runs(args.campaign, args.outputs), args.facility)
     args.output_dir.mkdir(parents=True)
     metrics.to_csv(args.output_dir / "runs.csv", index=False)
 
