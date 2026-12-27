@@ -31,12 +31,12 @@ def describe_runs(**changes) -> pd.DataFrame:
     """An EASY run and a policy run of the same case, as helpers.read_campaign_runs gives them."""
     runs = pd.DataFrame(
         {
-            "name": ["easy", "cats"],
-            "policy": ["EASY", "CATS"],
+            "name": ["easy", "cb"],
+            "policy": ["EASY", "EASY-CB"],
             "workload": "mustang-slack",
             "zone": "DE",
             "window": "2019-02-04",
-            "folder": [Path("out/easy"), Path("out/cats")],
+            "folder": [Path("out/easy"), Path("out/cb")],
             "platform": "mustang.xml",
             "environmental_trace": "DE.csv",
         }
@@ -48,7 +48,7 @@ class EasyPairingTest(unittest.TestCase):
     def test_each_policy_run_gets_the_easy_run_of_its_case(self):
         run = em.attach_easy_runs(describe_runs()).iloc[0]
 
-        self.assertEqual((run["name"], run.easy_name, run.easy_folder), ("cats", "easy", Path("out/easy")))
+        self.assertEqual((run["name"], run.easy_name, run.easy_folder), ("cb", "easy", Path("out/easy")))
 
     def test_refuses_a_policy_run_without_an_easy_run(self):
         with self.assertRaisesRegex(ValueError, "no EASY run"):
@@ -80,11 +80,23 @@ class SavingTest(unittest.TestCase):
 
 
 class DelayTest(unittest.TestCase):
-    def test_reports_the_awrt_change_and_the_most_delayed_work(self):
-        delay = em.measure_delay(EASY, move_jobs(EASY, {"A": 7}))
+    """CATS moves A from 0 to 7 h, and its log says that it chose the first 6 h."""
 
-        self.assertAlmostEqual(delay["awrt_change_h"], 3.5)
-        self.assertEqual([delay[f"delayed_above_{hours}h_pct"] for hours in (6, 12, 24)], [50, 0, 0])
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        log = Path(folder.name) / "batsched.log"
+        log.write_text("cats_admission w0!A 0 21600\ncats_admission w0!B 0 0\n")
+        run = pd.Series({"policy": "CATS", "folder": Path(folder.name)})
+        self.delay = em.measure_delay(run, EASY, move_jobs(EASY, {"A": 7}))
+
+    def test_reports_the_most_delayed_work(self):
+        self.assertEqual([self.delay[f"delayed_above_{hours}h_pct"] for hours in (6, 12, 24)], [50, 0, 0])
+
+    def test_splits_the_change_in_awrt_by_what_the_run_logged(self):
+        self.assertAlmostEqual(self.delay["awrt_change_h"], 3.5)
+        self.assertAlmostEqual(self.delay["chosen_delay_h"], 3)
+        self.assertAlmostEqual(self.delay["remaining_awrt_change_h"], 0.5)
 
 
 class MeasureRunTest(unittest.TestCase):
@@ -107,7 +119,7 @@ class MeasureRunTest(unittest.TestCase):
     def test_keeps_what_the_campaign_says_of_the_run_without_its_paths(self):
         row = self.measure(POLICY).iloc[0]
 
-        self.assertEqual((row["name"], row.policy, row.easy_name), ("cats", "CATS", "easy"))
+        self.assertEqual((row["name"], row.policy, row.easy_name), ("cb", "EASY-CB", "easy"))
         self.assertFalse(set(em.PATH_COLUMNS) & set(row.index))
 
     def test_refuses_a_run_with_unfinished_jobs(self):
