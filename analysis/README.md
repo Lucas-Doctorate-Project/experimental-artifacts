@@ -57,6 +57,7 @@ python analysis/scripts/evaluation_metrics.py \
 | `bounded_slowdown_ratio` | Mean bounded slowdown under the policy, over the one under EASY. Every job counts the same, whatever its size | |
 | `saving_pct` | Footprint saved, over the EASY footprint of the whole machine | % |
 | `saving_kg_or_l` | The same saving, in kg CO2eq for carbon and L for water | kg, L |
+| `saving_weeks_pct`, `_days_`, `_intraday_` | The parts of `saving_pct` that came from changes in intensity over weeks, between days and within the day. They add up to it | % |
 
 `--facility dry`, `continuous` or `economizer` counts the same schedules with the country's PUE and on-site WUE (`intensities/facility/README.md`). Run once per facility, into separate directories.
 

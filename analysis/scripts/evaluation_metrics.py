@@ -30,6 +30,7 @@ import pandas as pd
 import cats
 import delay_decisions
 import delay_metrics as dm
+import footprint_scales as fs
 import helpers
 
 # Footprints over 37 days, as for the original campaigns and in ccgrid27_data.py.
@@ -136,16 +137,19 @@ def compute_slowdown_ratio(easy: pd.DataFrame, policy: pd.DataFrame) -> float:
 
 
 def measure_saving(easy: pd.DataFrame, policy: pd.DataFrame, machine: dict, name: str, signal: dict) -> dict:
-    """What a policy run saved of the EASY footprint, in % and in kg CO2eq or L."""
+    """What a policy run saved of the EASY footprint, in %, in kg CO2eq or L, and in % by time scale."""
     easy_total = compute_footprint(easy, machine, name, signal)
     saving = easy_total - compute_footprint(policy, machine, name, signal)
-    return {"saving_pct": 100 * saving / easy_total, "saving_kg_or_l": saving}
+    by_scale = fs.compute_saving_by_scale(easy, policy, machine, fs.split_signal_by_time_scale(signal), easy_total)
+    return {
+        "saving_pct": 100 * saving / easy_total,
+        "saving_kg_or_l": saving * REPORTED_PER_UNIT[name],
+    } | {f"saving_{scale}_pct": scale_saving for scale, scale_saving in by_scale.items()}
 
 
 def compute_footprint(jobs: pd.DataFrame, machine: dict, name: str, signal: dict) -> float:
-    """Footprint of the whole machine over the horizon, in kg CO2eq (carbon) or L (water)."""
-    totals = helpers.physical_totals(jobs, machine, {name: signal}, HORIZON_SECONDS)
-    return totals[TOTAL_KEYS[name]] * REPORTED_PER_UNIT[name]
+    """Footprint of the whole machine over the horizon, in g CO2eq (carbon) or L (water)."""
+    return helpers.physical_totals(jobs, machine, {name: signal}, HORIZON_SECONDS)[TOTAL_KEYS[name]]
 
 
 # --- Command line -------------------------------------------------------------
