@@ -75,6 +75,12 @@ class SavingTest(unittest.TestCase):
 
         self.assertAlmostEqual(saving["saving_pct"], 100 * 0.03 / (idle_kg + jobs_kg))
 
+    def test_the_jobs_save_over_their_own_footprint(self):
+        # Under EASY both jobs run at 400 g/kWh. A moves to 100 g/kWh.
+        saving = em.measure_saving(EASY, POLICY, MACHINE, "carbon", CARBON)
+
+        self.assertAlmostEqual(saving["jobs_saving_pct"], 100 * 300 / 800)
+
     def test_the_parts_by_time_scale_add_up_to_the_percentage(self):
         saving = em.measure_saving(EASY, POLICY, MACHINE, "carbon", CARBON)
         parts = [saving[f"saving_{scale}_pct"] for scale in ("weeks", "days", "intraday")]

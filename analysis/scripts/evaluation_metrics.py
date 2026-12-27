@@ -121,7 +121,11 @@ def measure_delay(run: pd.Series, easy: pd.DataFrame, policy: pd.DataFrame) -> d
         {"awrt_change_h": dm.compute_awrt_change_h(paired)}
         | dm.split_awrt_change(paired, decisions)
         | measure_most_delayed_work(paired)
-        | {"bounded_slowdown_ratio": compute_slowdown_ratio(easy, policy)}
+        | {
+            "largest_delay_h": dm.compute_largest_delay_h(paired),
+            "bounded_slowdown_ratio": compute_slowdown_ratio(easy, policy),
+            "moved_context_pct": 100 * dm.compute_share_of_moved_context(easy, policy),
+        }
     )
 
 
@@ -142,9 +146,23 @@ def measure_saving(easy: pd.DataFrame, policy: pd.DataFrame, machine: dict, name
     saving = easy_total - compute_footprint(policy, machine, name, signal)
     by_scale = fs.compute_saving_by_scale(easy, policy, machine, fs.split_signal_by_time_scale(signal), easy_total)
     return {
+        "jobs_saving_pct": compute_jobs_saving_pct(easy, policy, signal),
         "saving_pct": 100 * saving / easy_total,
         "saving_kg_or_l": saving * REPORTED_PER_UNIT[name],
     } | {f"saving_{scale}_pct": scale_saving for scale, scale_saving in by_scale.items()}
+
+
+def compute_jobs_saving_pct(easy: pd.DataFrame, policy: pd.DataFrame, signal: dict) -> float:
+    """What the replay jobs saved of their own footprint, without idle nodes and context jobs."""
+    return 100 * (1 - compute_jobs_exposure(policy, signal) / compute_jobs_exposure(easy, signal))
+
+
+def compute_jobs_exposure(jobs: pd.DataFrame, signal: dict) -> float:
+    """Sum of nodes x integral of the intensity over the replay jobs. Their footprint is this times the busy power."""
+    replay = jobs[~jobs.is_context]
+    return float(
+        replay.requested_number_of_resources @ helpers.integral(signal, replay.starting_time, replay.finish_time)
+    )
 
 
 def compute_footprint(jobs: pd.DataFrame, machine: dict, name: str, signal: dict) -> float:

@@ -54,7 +54,10 @@ python analysis/scripts/evaluation_metrics.py \
 | `chosen_delay_h` | Its part that the policy chose, beyond the EASY start of each job. Empty for EASY-CB, which logs no decision | h |
 | `remaining_awrt_change_h` | `awrt_change_h` minus `chosen_delay_h` | h |
 | `delayed_above_6h_pct`, `_12h_`, `_24h_` | Node-hours in jobs that finished more than 6, 12 or 24 h later than under EASY | % |
+| `largest_delay_h` | Delay of the job that finished latest against EASY | h |
 | `bounded_slowdown_ratio` | Mean bounded slowdown under the policy, over the one under EASY. Every job counts the same, whatever its size | |
+| `moved_context_pct` | Node-hours of the context jobs that started at another time than under EASY | % |
+| `jobs_saving_pct` | Footprint saved, over that of the replay jobs under EASY. The available saving uses the same base | % |
 | `saving_pct` | Footprint saved, over the EASY footprint of the whole machine | % |
 | `saving_kg_or_l` | The same saving, in kg CO2eq for carbon and L for water | kg, L |
 | `saving_weeks_pct`, `_days_`, `_intraday_` | The parts of `saving_pct` that came from changes in intensity over weeks, between days and within the day. They add up to it | % |
