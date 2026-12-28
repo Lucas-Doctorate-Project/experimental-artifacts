@@ -12,7 +12,7 @@ from prepare_ccgrid27 import WORKLOADS
 
 # Standard deviations: 50 for carbon, 2 for water.
 PAST_MEANS = {"carbon": np.array([100.0, 200.0]), "water": np.array([1.0, 5.0])}
-INPUTS = RunInputs("window.csv", "history.csv", PAST_MEANS)
+INPUTS = RunInputs("window.csv", "history.csv", "seven-days.csv", PAST_MEANS)
 
 
 def build(policy: str, **settings) -> dict:
@@ -23,6 +23,11 @@ class PolicyOptionsTest(unittest.TestCase):
     def test_known_future_reads_the_window_and_previous_day_the_history(self):
         self.assertEqual(build("EASY-CC", forecast="known_future")["intensity_trace"], "window.csv")
         self.assertEqual(build("EASY-CC", forecast="previous_day")["intensity_trace"], "history.csv")
+
+    def test_seven_day_mean_is_the_previous_day_of_its_own_file(self):
+        for policy, trace in (("EASY-CC", "intensity_trace"), ("EASY-CR", "intensity_trace"), ("CATS", "history_file")):
+            options = build(policy, forecast="seven_day_mean")
+            self.assertEqual((options[trace], options["forecast"]), ("seven-days.csv", "previous_day"))
 
     def test_delay_price_scales_the_deviation_of_the_decision_signal(self):
         priced = {"forecast": "known_future", "delay_price_lambda": 0.1, "include_queue_delay": True}
@@ -43,7 +48,7 @@ class PolicyOptionsTest(unittest.TestCase):
         """The options of the paper, except for the history file, which has water too and another path."""
         window = "DE_2019-02-04"
         folder = EXPERIMENTS / "options" / "ccgrid27"
-        inputs = RunInputs(f"../intensities/traces/{window}.csv", f"options/ccgrid27/history/{window}.csv", {})
+        inputs = RunInputs(f"../intensities/traces/{window}.csv", f"options/ccgrid27/history/{window}.csv", "", {})
         for name, (policy, _, forecast, limit, smoothing, idle) in CCGRID27_CONFIGS.items():
             for machine in sorted(set(WORKLOADS.values())):
                 with self.subTest(config=name, machine=machine):

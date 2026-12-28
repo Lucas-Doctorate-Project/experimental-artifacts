@@ -54,6 +54,7 @@ class RunInputs:
 
     trace: str  # the window alone, for known_future
     history: str  # the window with the day before it, for previous_day
+    seven_day_history: str  # the means of the last seven days, for seven_day_mean
     past_means: dict[str, np.ndarray]  # by signal, the hourly means of the 28 days before the window
 
 
@@ -83,7 +84,7 @@ def build_easy_cb_options(config: Config, inputs: RunInputs) -> dict:
 
 def build_easy_cc_options(config: Config, inputs: RunInputs) -> dict:
     return build_trace_options(config, choose_forecast_trace(config, inputs)) | {
-        "forecast": config.forecast,
+        "forecast": name_batsched_forecast(config),
         "withheld_nodes": config.withheld_nodes,
         "dirty_fraction": config.dirty_fraction,
         "plan_ahead": config.plan_ahead,
@@ -98,7 +99,7 @@ def build_easy_cr_options(config: Config, machine: str, inputs: RunInputs) -> di
             "computing_watts": BUSY_WATTS[machine],
             "idle_watts": config.score_idle_watts,
             "green_window_scheduling_debug": True,
-            "forecast": config.forecast,
+            "forecast": name_batsched_forecast(config),
             "heads_behind_displacement": "easy",
             "min_relative_gain": 0.0,
         }
@@ -117,12 +118,12 @@ def build_delay_price_options(config: Config, inputs: RunInputs) -> dict:
 
 
 def build_cats_options(config: Config, inputs: RunInputs) -> dict:
-    """CATS reads the history file with both forecasts."""
+    """CATS reads a history file even when it knows the future."""
     return {
-        "history_file": inputs.history,
+        "history_file": inputs.history if config.forecast == "known_future" else choose_forecast_trace(config, inputs),
         "signal": config.signal,
         "max_delay_seconds": config.delay_limit_s,
-        "forecast": config.forecast,
+        "forecast": name_batsched_forecast(config),
     }
 
 
@@ -131,4 +132,14 @@ def build_trace_options(config: Config, trace: str) -> dict:
 
 
 def choose_forecast_trace(config: Config, inputs: RunInputs) -> str:
-    return inputs.trace if config.forecast == "known_future" else inputs.history
+    traces = {
+        "known_future": inputs.trace,
+        "previous_day": inputs.history,
+        "seven_day_mean": inputs.seven_day_history,
+    }
+    return traces[config.forecast]
+
+
+def name_batsched_forecast(config: Config) -> str:
+    """Batsched reads the seven-day means as if they were the previous day."""
+    return "previous_day" if config.forecast == "seven_day_mean" else config.forecast
