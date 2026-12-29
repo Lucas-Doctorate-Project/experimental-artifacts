@@ -4,15 +4,19 @@ Usage, from any directory:
 
     python experiments/prepare_final_campaign.py
 
-Every configuration of list_configs runs on the two Mustang workloads in every
-window of intensities/windows.csv.
+It has two studies (list_studies):
+
+- every configuration, on the two busy Mustang workloads, in the 36 windows of
+  intensities/windows.csv;
+- some of them, with the same settings, on the 13 lighter workloads, in 12 of
+  those windows.
 
 The values each policy takes are the constants below. Change them before
 generating: the script refuses to replace a campaign.
 
 It writes, under experiments/:
 
-- final-campaign.toml and final-campaign-pilot.toml, the pilot with one window;
+- final-campaign.toml, and final-campaign-pilot.toml with one window of each study;
 - options/final-campaign/, the Batsched options of each run, the history files,
   and runs.csv, which describes every run for analysis/scripts/evaluation_metrics.py.
 
@@ -21,19 +25,21 @@ These files are large and follow from this script, so they are not committed.
 
 import csv
 import json
-from dataclasses import replace
+from collections import defaultdict
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from policy_options import Config, RunInputs, build_options
 from prepare_cats import EXPERIMENTS
-from prepare_ccgrid27 import BUSY_WATTS, PILOT_WINDOW, write_campaign
+from prepare_ccgrid27 import BUSY_WATTS, write_campaign
 from window_signals import (
     SIGNALS, build_previous_day_history, build_seven_day_history, name_window, read_past_hourly_means, read_windows,
     write_signals,
 )  # fmt: skip
 
 NAME = "final-campaign"
-WORKLOADS = ("mustang-slack", "mustang-stress")
+WORKLOADS = EXPERIMENTS.parent / "workloads"
+BUSY_WORKLOADS = ("ccgrid27/mustang-slack.json", "ccgrid27/mustang-stress.json")
 MACHINE = "mustang"
 HOUR = 3600
 
@@ -57,12 +63,51 @@ JOINT_ALPHAS = (0.25, 0.5, 0.75)
 MULTI_SIGNAL_CONFIGS = (
     "easy-cb_a050", "easy-cr_kf_h06", "easy-cr_kf_h06_l0.1_queue", "cats_kf_h06", "easy-cc_kf_r100_current",
 )  # fmt: skip
+# The configurations that also run on the lighter workloads, by their names with the known future: a policy that delays
+# jobs and one that withholds nodes. EASY is what each run is compared with.
+LIGHTER_WORKLOAD_CONFIGS = (
+    "easy", "easy-cr_kf_h06", "easy-cr_kf_h12", "easy-cr_kf_h24",
+    "easy-cc_kf_r50_current", "easy-cc_kf_r100_current", "easy-cc_kf_r200_current",
+)  # fmt: skip
 
 # The settings of a Config that become columns of runs.csv under their own names.
 SETTING_COLUMNS = (
     "signal_alpha", "delay_limit_s", "score_idle_watts", "delay_price_lambda", "include_queue_delay", "withheld_nodes",
     "dirty_fraction", "plan_ahead", "backfill_reference", "smoothing_factor", "exempt_walltime_s",
 )  # fmt: skip
+
+
+# --- Studies ------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Study:
+    """Every one of these configurations on every workload in every window. Workloads are paths in workloads/."""
+
+    configs: list[Config]
+    workloads: list[str]
+    windows: list[dict[str, str]]
+
+
+def list_studies(windows: list[dict[str, str]]) -> list[Study]:
+    return [
+        Study(list_configs(), list(BUSY_WORKLOADS), windows),
+        Study(list_lighter_workload_configs(), list_lighter_workloads(), choose_middle_windows(windows)),
+    ]
+
+
+def list_lighter_workloads() -> list[str]:
+    with (WORKLOADS / "lighter/lighter.csv").open() as stream:
+        return [f"lighter/{row['workload']}.json" for row in csv.DictReader(stream)]
+
+
+def choose_middle_windows(windows: list[dict[str, str]]) -> list[dict[str, str]]:
+    """The middle one, by date, of the windows of each zone and season."""
+    groups = defaultdict(list)
+    for window in sorted(windows, key=lambda window: window["start_date"]):
+        groups[window["zone"], window["season"]].append(window)
+    middle = [group[len(group) // 2] for group in groups.values()]
+    return sorted(middle, key=name_window)
 
 
 # --- Configurations -----------------------------------------------------------
@@ -115,9 +160,19 @@ def build_idle_on_config(forecast: str) -> Config:
 
 def list_signal_configs(configs: list[Config]) -> list[Config]:
     """MULTI_SIGNAL_CONFIGS, with every forecast, scheduling on water and on the joint signal instead of carbon."""
+    return [variant for config in pick_configs(configs, MULTI_SIGNAL_CONFIGS) for variant in vary_signal(config)]
+
+
+def list_lighter_workload_configs() -> list[Config]:
+    """LIGHTER_WORKLOAD_CONFIGS with every forecast, with the settings that the busy workloads use."""
+    return pick_configs(list_configs(), LIGHTER_WORKLOAD_CONFIGS)
+
+
+def pick_configs(configs: list[Config], known_future_names: tuple[str, ...]) -> list[Config]:
+    """The configurations with these names, and the same ones with the other forecasts."""
     by_name = {config.name: config for config in configs}
-    names = {name.replace("_kf_", f"_{short}_"): None for name in MULTI_SIGNAL_CONFIGS for short in FORECASTS.values()}
-    return [config for name in names for config in vary_signal(by_name[name])]
+    names = {name.replace("_kf_", f"_{short}_"): None for name in known_future_names for short in FORECASTS.values()}
+    return [by_name[name] for name in names]
 
 
 def vary_signal(config: Config) -> list[Config]:
@@ -160,20 +215,20 @@ def list_easy_cc_configs(forecast: str) -> list[Config]:
 
 def write_run(config: Config, workload: str, window: dict, inputs: RunInputs, options_dir: Path) -> tuple[dict, dict]:
     """Write the options of one run and return its entry in the campaign file and its row of runs.csv."""
-    name = f"{config.name}_{workload}_{name_window(window)}"
+    name = f"{config.name}_{Path(workload).stem}_{name_window(window)}"
     options = build_options(config, MACHINE, inputs)
     options_file = "" if options is None else str(options_dir / f"{name}.json")
     if options is not None:
         (EXPERIMENTS / options_file).write_text(json.dumps(options, indent=2) + "\n")
     experiment = {
         "name": name,
-        "workload": f"../workloads/ccgrid27/{workload}.json",
+        "workload": f"../workloads/{workload}",
         "platform": f"../workloads/platforms/{MACHINE}.xml",
         "environmental_trace": inputs.trace,
         "variant_name": config.variant,
         "variant_options": options_file,
     }
-    return experiment, describe_run(name, config, options or {}, workload, window)
+    return experiment, describe_run(name, config, options or {}, Path(workload).stem, window)
 
 
 def describe_run(name: str, config: Config, options: dict, workload: str, window: dict) -> dict:
@@ -210,22 +265,26 @@ def write_window_inputs(window: dict, options_dir: Path) -> RunInputs:
 # --- Campaign -----------------------------------------------------------------
 
 
-def prepare_campaign(name: str, configs: list[Config], windows: list[dict]) -> None:
+def prepare_campaign(name: str, studies: list[Study]) -> None:
     refuse_existing_campaign(name)
     options_dir = Path("options") / name
     (EXPERIMENTS / options_dir / "history").mkdir(parents=True)
-    runs = []
-    for window in windows:
-        inputs = write_window_inputs(window, options_dir)
-        runs += [
-            write_run(config, workload, window, inputs, options_dir)
-            for config in configs
-            for workload in WORKLOADS
-        ]
+    windows = {name_window(window): window for study in studies for window in study.windows}
+    inputs = {key: write_window_inputs(window, options_dir) for key, window in windows.items()}
+    runs, pilot = [], []
+    for study in studies:
+        for window in study.windows:
+            window_runs = [
+                write_run(config, workload, window, inputs[name_window(window)], options_dir)
+                for config in study.configs
+                for workload in study.workloads
+            ]
+            runs += window_runs
+            if window is study.windows[0]:
+                pilot += window_runs
     write_runs_table([row for _, row in runs], EXPERIMENTS / options_dir / "runs.csv")
-    experiments = [experiment for experiment, _ in runs]
-    write_campaign(name, experiments)
-    write_campaign(f"{name}-pilot", [run for run in experiments if run["name"].endswith(PILOT_WINDOW)])
+    write_campaign(name, [experiment for experiment, _ in runs])
+    write_campaign(f"{name}-pilot", [experiment for experiment, _ in pilot])
 
 
 def refuse_existing_campaign(name: str) -> None:
@@ -242,4 +301,4 @@ def write_runs_table(rows: list[dict], path: Path) -> None:
 
 
 if __name__ == "__main__":
-    prepare_campaign(NAME, list_configs(), read_windows())
+    prepare_campaign(NAME, list_studies(read_windows()))

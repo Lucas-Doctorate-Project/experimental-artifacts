@@ -13,9 +13,10 @@ import prepare_ccgrid27
 import prepare_final_campaign
 from policy_options import VARIANTS
 from prepare_final_campaign import (
-    DELAY_LIMITS_H, FORECASTS, JOINT_ALPHAS, WORKLOADS, list_configs, prepare_campaign,
+    DELAY_LIMITS_H, FORECASTS, JOINT_ALPHAS, WORKLOADS, Study, choose_middle_windows, list_configs, list_studies,
+    prepare_campaign,
 )  # fmt: skip
-from window_signals import read_windows
+from window_signals import name_window, read_windows
 
 
 class ConfigurationsTest(unittest.TestCase):
@@ -60,6 +61,36 @@ class ConfigurationsTest(unittest.TestCase):
             self.assertEqual(idle, {10, 160})
 
 
+class StudiesTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.busy, cls.lighter = list_studies(read_windows())
+
+    def test_lighter_workloads_run_in_the_middle_window_of_each_zone_and_season(self):
+        self.assertEqual([name_window(window) for window in self.lighter.windows], [
+            "DE_2021-06-07", "DE_2021-10-25", "DE_2021-12-13", "DE_2023-05-29",
+            "FR_2021-01-18", "FR_2021-03-29", "FR_2021-09-13", "FR_2022-08-01",
+            "PL_2019-07-01", "PL_2021-12-13", "PL_2022-09-05", "PL_2023-05-01",
+        ])  # fmt: skip
+
+    def test_middle_window_does_not_depend_on_the_order(self):
+        windows = read_windows()
+        self.assertEqual(choose_middle_windows(windows[::-1]), choose_middle_windows(windows))
+
+    def test_lighter_workloads_run_easy_and_two_policies_with_the_three_forecasts(self):
+        ran = [(config.policy, config.forecast) for config in self.lighter.configs]
+        expected = [(policy, forecast) for policy in ("EASY-CR", "EASY-CC") for forecast in FORECASTS for _ in range(3)]
+        self.assertCountEqual(ran, [("EASY", None), *expected])
+
+    def test_lighter_workloads_use_the_settings_of_the_busy_ones(self):
+        self.assertLessEqual(set(self.lighter.configs), set(self.busy.configs))
+
+    def test_every_workload_file_exists_and_no_name_repeats(self):
+        workloads = [WORKLOADS / workload for study in (self.busy, self.lighter) for workload in study.workloads]
+        self.assertEqual([path for path in workloads if not path.exists()], [])
+        self.assertEqual(len({path.stem for path in workloads}), 15)
+
+
 class CampaignFilesTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -69,14 +100,30 @@ class CampaignFilesTest(unittest.TestCase):
             patch = mock.patch.object(module, "EXPERIMENTS", cls.folder)
             patch.start()
             cls.addClassCleanup(patch.stop)
-        prepare_campaign("campaign", list_configs(), read_windows()[:1])
+        first, second = read_windows()[:2]
+        easy = [config for config in list_configs() if config.name == "easy"]
+        cls.studies = [
+            Study(list_configs(), ["ccgrid27/mustang-slack.json", "ccgrid27/mustang-stress.json"], [first]),
+            Study(easy, ["lighter/mustang-2011-12-12.json"], [first, second]),
+        ]
+        prepare_campaign("campaign", cls.studies)
         with (cls.folder / "options/campaign/runs.csv").open() as stream:
             cls.runs = {row["name"]: row for row in csv.DictReader(stream)}
         cls.experiments = tomllib.loads((cls.folder / "campaign.toml").read_text())["experiment"]
 
     def test_campaign_and_table_list_the_same_runs(self):
         self.assertEqual([run["name"] for run in self.experiments], list(self.runs))
-        self.assertEqual(len(self.runs), len(WORKLOADS) * len(list_configs()))
+        self.assertEqual(len(self.runs), 2 * len(list_configs()) + 2)
+
+    def test_pilot_has_the_first_window_of_each_study(self):
+        pilot = tomllib.loads((self.folder / "campaign-pilot.toml").read_text())["experiment"]
+        self.assertEqual(len(pilot), 2 * len(list_configs()) + 1)
+        self.assertEqual({run["name"][-13:] for run in pilot}, {"DE_2019-02-04"})
+
+    def test_run_reads_the_file_of_its_workload(self):
+        lighter = [run["workload"] for run in self.experiments if "2011-12-12" in run["name"]]
+        self.assertEqual(set(lighter), {"../workloads/lighter/mustang-2011-12-12.json"})
+        self.assertEqual(self.runs["easy_mustang-2011-12-12_DE_2019-02-04"]["workload"], "mustang-2011-12-12")
 
     def test_every_option_file_exists(self):
         for run in self.experiments:
@@ -90,7 +137,7 @@ class CampaignFilesTest(unittest.TestCase):
 
     def test_refuses_to_replace_a_campaign(self):
         with self.assertRaises(FileExistsError):
-            prepare_campaign("campaign", list_configs(), [])
+            prepare_campaign("campaign", [])
 
 
 if __name__ == "__main__":

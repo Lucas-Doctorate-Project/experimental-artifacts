@@ -73,7 +73,12 @@ The options of this campaign are generated, not committed:
 python experiments/prepare_final_campaign.py
 ```
 
-It writes `experiments/final-campaign.toml`, its pilot on one window, and `experiments/options/final-campaign/`. Its function `list_configs` has the configurations, and the constants at the top have their values.
+It writes `experiments/final-campaign.toml`, its pilot with one window of each study, and `experiments/options/final-campaign/`. Its function `list_configs` has the configurations, and the constants at the top have their values. The campaign has two studies:
+
+| Study | Workloads | Windows | Configurations | Runs |
+| --- | ---: | ---: | ---: | ---: |
+| Every policy on the busy machine | 2 | 36 | 113 | 8,136 |
+| EASY-CR and EASY-CC on the [lighter workloads](workloads/README.md#lighter-mustang-workloads) | 13 | 12 | 19 | 2,964 |
 
 ### Batsched revision of each campaign
 
