@@ -29,6 +29,16 @@ class ConfigurationsTest(unittest.TestCase):
             for forecast in FORECASTS:
                 self.assertTrue({(policy, forecast, hours * 3600) for hours in DELAY_LIMITS_H} <= ran)
 
+    def test_easy_cc_withholds_up_to_400_nodes_without_planning_ahead(self):
+        for forecast in FORECASTS:
+            for plan_ahead, expected in ((True, {50, 100, 200}), (False, {50, 100, 200, 400})):
+                nodes = {
+                    config.withheld_nodes
+                    for config in list_configs()
+                    if (config.forecast, config.plan_ahead, config.signal) == (forecast, plan_ahead, "carbon")
+                }
+                self.assertEqual(nodes, expected)
+
     def test_each_signal_runs_the_same_policies(self):
         """What schedules on water also schedules on each joint signal, and carbon has the same name with no suffix."""
         names = {config.name for config in list_configs()}

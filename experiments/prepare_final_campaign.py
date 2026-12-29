@@ -47,7 +47,9 @@ IDLE_OFF_WATTS = 10
 IDLE_ON_WATTS = BUSY_WATTS[MACHINE] // 2
 # Chosen on a Batsched whose queue term was wrong (24/12/2026). To confirm with a pilot on the current one.
 DELAY_PRICE_LAMBDAS = (0.03, 0.1)
-WITHHELD_NODES = (50, 100, 200)
+# By plan_ahead. Without it, EASY-CC delays jobs less with the same number of nodes, so one more point brings its curve
+# closer to the delays of the other.
+WITHHELD_NODES = {True: (50, 100, 200), False: (50, 100, 200, 400)}
 DIRTY_FRACTION = 0.25
 # The weight of carbon in the joint signal of carbon and water. 0 is water alone and 1 is carbon alone.
 JOINT_ALPHAS = (0.25, 0.5, 0.75)
@@ -148,8 +150,8 @@ def list_easy_cc_configs(forecast: str) -> list[Config]:
             f"easy-cc_{FORECASTS[forecast]}_r{nodes}_{'ahead' if ahead else 'current'}", "EASY-CC", forecast,
             withheld_nodes=nodes, dirty_fraction=DIRTY_FRACTION, plan_ahead=ahead,
         )
-        for nodes in WITHHELD_NODES
         for ahead in (True, False)
+        for nodes in WITHHELD_NODES[ahead]
     ]  # fmt: skip
 
 
