@@ -13,7 +13,7 @@ import prepare_ccgrid27
 import prepare_final_campaign
 from policy_options import VARIANTS
 from prepare_final_campaign import (
-    DELAY_LIMITS_H, FORECASTS, JOINT_ALPHAS, WORKLOADS, Study, choose_middle_windows, list_configs, list_studies,
+    DELAY_LIMITS_H, FORECASTS, JOINT_ALPHAS, WORKLOADS, Study, choose_middle_windows, list_configs, list_parts,
     prepare_campaign,
 )  # fmt: skip
 from window_signals import name_window, read_windows
@@ -61,26 +61,41 @@ class ConfigurationsTest(unittest.TestCase):
             self.assertEqual(idle, {10, 160})
 
 
-class StudiesTest(unittest.TestCase):
+class PartsTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.busy, cls.lighter = list_studies(read_windows())
+        cls.parts = list_parts(read_windows())
+        cls.busy, cls.lighter = cls.parts["final-campaign"]
+        [cls.priced] = cls.parts["final-campaign-delay-price"]
+
+    def test_parts_together_run_every_configuration_once_on_the_busy_workloads(self):
+        self.assertCountEqual(self.busy.configs + self.priced.configs[1:], list_configs())
+
+    def test_only_one_part_depends_on_the_delay_price(self):
+        self.assertEqual({config.delay_price_lambda for config in self.busy.configs + self.lighter.configs}, {None})
+        self.assertTrue(all(config.delay_price_lambda for config in self.priced.configs[1:]))
+
+    def test_every_study_runs_easy_once_in_each_case(self):
+        for studies in self.parts.values():
+            for study in studies:
+                self.assertEqual([config.policy for config in study.configs].count("EASY"), 1)
 
     def test_lighter_workloads_run_in_the_middle_window_of_each_zone_and_season(self):
-        self.assertEqual([name_window(window) for window in self.lighter.windows], [
+        expected = [
             "DE_2021-06-07", "DE_2021-10-25", "DE_2021-12-13", "DE_2023-05-29",
             "FR_2021-01-18", "FR_2021-03-29", "FR_2021-09-13", "FR_2022-08-01",
             "PL_2019-07-01", "PL_2021-12-13", "PL_2022-09-05", "PL_2023-05-01",
-        ])  # fmt: skip
+        ]  # fmt: skip
+        self.assertEqual([name_window(window) for window in self.lighter.windows], expected)
 
     def test_middle_window_does_not_depend_on_the_order(self):
         windows = read_windows()
         self.assertEqual(choose_middle_windows(windows[::-1]), choose_middle_windows(windows))
 
-    def test_lighter_workloads_run_easy_and_two_policies_with_the_three_forecasts(self):
-        ran = [(config.policy, config.forecast) for config in self.lighter.configs]
-        expected = [(policy, forecast) for policy in ("EASY-CR", "EASY-CC") for forecast in FORECASTS for _ in range(3)]
-        self.assertCountEqual(ran, [("EASY", None), *expected])
+    def test_lighter_workloads_run_easy_cr_and_easy_cc(self):
+        ran = [(config.policy, config.plan_ahead, config.forecast) for config in self.lighter.configs[1:]]
+        policies = (("EASY-CR", None), ("EASY-CC", False))
+        self.assertCountEqual(ran, [(*policy, forecast) for policy in policies for forecast in FORECASTS] * 3)
 
     def test_lighter_workloads_use_the_settings_of_the_busy_ones(self):
         self.assertLessEqual(set(self.lighter.configs), set(self.busy.configs))

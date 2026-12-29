@@ -73,6 +73,12 @@ python analysis/scripts/evaluation_metrics.py \
 
 Both count delay and saving in the whole hours of the frontier. They are empty if some job was delayed more than the 11 days that the frontier admits. When `moved_context_pct` is above 0 the fraction is approximate, because the frontier keeps the context jobs in place.
 
+The final campaign has [parts](../README.md#final-campaign). Measure each one into its own directory, with the same options, and join the tables before comparing policies:
+
+```sh
+awk 'NR == 1 || FNR > 1' /tmp/evaluation-*/runs.csv > /tmp/evaluation.csv
+```
+
 ### Policies at the same delay
 
 The runs of a policy that differ only in how much delay they allow form a curve. `policy_curves.py` reads that curve at the delay of the runs of another policy, so both are compared at the same cost.

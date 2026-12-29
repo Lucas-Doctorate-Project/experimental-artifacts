@@ -67,18 +67,19 @@ Choose `resampled.toml` or `alpha-sensitivity.toml` for the other inputs. Paths 
 
 ### Final campaign
 
-The options of this campaign are generated, not committed:
+The campaign has parts, so that one can run while another waits for a decision. The options are generated, not committed, one part at a time:
 
 ```sh
-python experiments/prepare_final_campaign.py
+python experiments/prepare_final_campaign.py final-campaign
 ```
 
-It writes `experiments/final-campaign.toml`, its pilot with one window of each study, and `experiments/options/final-campaign/`. Its function `list_configs` has the configurations, and the constants at the top have their values. The campaign has two studies:
+It writes `experiments/final-campaign.toml`, its pilot with one window of each study, and `experiments/options/final-campaign/`. Its function `list_configs` has the configurations, and the constants at the top have their values. Every study has its own EASY runs, so each part is measured alone.
 
-| Study | Workloads | Windows | Configurations | Runs |
-| --- | ---: | ---: | ---: | ---: |
-| Every policy on the busy machine | 2 | 36 | 113 | 8,136 |
-| EASY-CR and EASY-CC on the [lighter workloads](workloads/README.md#lighter-mustang-workloads) | 13 | 12 | 19 | 2,964 |
+| Part | Study | Workloads | Windows | Configurations | Runs |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `final-campaign` | Every policy on the busy machine, without a delay price | 2 | 36 | 89 | 6,408 |
+| | EASY-CR and EASY-CC on the [lighter workloads](workloads/README.md#lighter-mustang-workloads) | 13 | 12 | 19 | 2,964 |
+| `final-campaign-delay-price` | EASY-CR with a delay price on the busy machine | 2 | 36 | 25 | 1,800 |
 
 ### Batsched revision of each campaign
 

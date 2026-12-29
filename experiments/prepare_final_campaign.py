@@ -1,28 +1,30 @@
 """Prepare the final campaign of Victor Lima's master's thesis.
 
-Usage, from any directory:
+Usage, from any directory, once for each part:
 
-    python experiments/prepare_final_campaign.py
+    python experiments/prepare_final_campaign.py final-campaign
 
-It has two studies (list_studies):
+The campaign has parts (list_parts), so that one can run while another waits for a
+decision. Each part has its own EASY runs and is generated, run and measured alone:
 
-- every configuration, on the two busy Mustang workloads, in the 36 windows of
-  intensities/windows.csv;
-- some of them, with the same settings, on the 13 lighter workloads, in 12 of
-  those windows.
+- final-campaign: every policy on the two busy Mustang workloads, in the 36 windows
+  of intensities/windows.csv, and some of them, with the same settings, on the 13
+  lighter workloads, in 12 of those windows;
+- final-campaign-delay-price: EASY-CR with a delay price, on the busy workloads.
 
 The values each policy takes are the constants below. Change them before
-generating: the script refuses to replace a campaign.
+generating: the script refuses to replace a part.
 
-It writes, under experiments/:
+It writes, under experiments/, for a part called NAME:
 
-- final-campaign.toml, and final-campaign-pilot.toml with one window of each study;
-- options/final-campaign/, the Batsched options of each run, the history files,
-  and runs.csv, which describes every run for analysis/scripts/evaluation_metrics.py.
+- NAME.toml, and NAME-pilot.toml with one window of each study;
+- options/NAME/, the Batsched options of each run, the history files, and
+  runs.csv, which describes every run for analysis/scripts/evaluation_metrics.py.
 
 These files are large and follow from this script, so they are not committed.
 """
 
+import argparse
 import csv
 import json
 from collections import defaultdict
@@ -64,11 +66,14 @@ MULTI_SIGNAL_CONFIGS = (
     "easy-cb_a050", "easy-cr_kf_h06", "easy-cr_kf_h06_l0.1_queue", "cats_kf_h06", "easy-cc_kf_r100_current",
 )  # fmt: skip
 # The configurations that also run on the lighter workloads, by their names with the known future: a policy that delays
-# jobs and one that withholds nodes. EASY is what each run is compared with.
+# jobs and one that withholds nodes.
 LIGHTER_WORKLOAD_CONFIGS = (
-    "easy", "easy-cr_kf_h06", "easy-cr_kf_h12", "easy-cr_kf_h24",
+    "easy-cr_kf_h06", "easy-cr_kf_h12", "easy-cr_kf_h24",
     "easy-cc_kf_r50_current", "easy-cc_kf_r100_current", "easy-cc_kf_r200_current",
 )  # fmt: skip
+
+# What every run is compared with, so each study has it.
+EASY = Config("easy", "EASY")
 
 # The settings of a Config that become columns of runs.csv under their own names.
 SETTING_COLUMNS = (
@@ -77,7 +82,7 @@ SETTING_COLUMNS = (
 )  # fmt: skip
 
 
-# --- Studies ------------------------------------------------------------------
+# --- Parts and studies --------------------------------------------------------
 
 
 @dataclass(frozen=True)
@@ -89,11 +94,27 @@ class Study:
     windows: list[dict[str, str]]
 
 
-def list_studies(windows: list[dict[str, str]]) -> list[Study]:
-    return [
-        Study(list_configs(), list(BUSY_WORKLOADS), windows),
-        Study(list_lighter_workload_configs(), list_lighter_workloads(), choose_middle_windows(windows)),
-    ]
+def list_parts(windows: list[dict[str, str]]) -> dict[str, list[Study]]:
+    """The studies of each part, by the name of the part. No policy run is in two parts."""
+    configs = list_configs()
+    priced = [config for config in configs if config.delay_price_lambda is not None]
+    return {
+        NAME: [
+            study_busy_workloads([config for config in configs if config not in priced], windows),
+            study_lighter_workloads(LIGHTER_WORKLOAD_CONFIGS, windows),
+        ],
+        f"{NAME}-delay-price": [study_busy_workloads([EASY, *priced], windows)],
+    }
+
+
+def study_busy_workloads(configs: list[Config], windows: list[dict[str, str]]) -> Study:
+    return Study(configs, list(BUSY_WORKLOADS), windows)
+
+
+def study_lighter_workloads(known_future_names: tuple[str, ...], windows: list[dict[str, str]]) -> Study:
+    """EASY and these configurations, with every forecast and the settings that the busy workloads use."""
+    configs = [EASY, *pick_configs(list_configs(), known_future_names)]
+    return Study(configs, list_lighter_workloads(), choose_middle_windows(windows))
 
 
 def list_lighter_workloads() -> list[str]:
@@ -114,7 +135,7 @@ def choose_middle_windows(windows: list[dict[str, str]]) -> list[dict[str, str]]
 
 
 def list_configs() -> list[Config]:
-    configs = [Config("easy", "EASY"), *list_easy_cb_configs()]
+    configs = [EASY, *list_easy_cb_configs()]
     for forecast in FORECASTS:
         configs += list_delay_limit_configs(forecast)
         configs += [build_idle_on_config(forecast)]
@@ -161,11 +182,6 @@ def build_idle_on_config(forecast: str) -> Config:
 def list_signal_configs(configs: list[Config]) -> list[Config]:
     """MULTI_SIGNAL_CONFIGS, with every forecast, scheduling on water and on the joint signal instead of carbon."""
     return [variant for config in pick_configs(configs, MULTI_SIGNAL_CONFIGS) for variant in vary_signal(config)]
-
-
-def list_lighter_workload_configs() -> list[Config]:
-    """LIGHTER_WORKLOAD_CONFIGS with every forecast, with the settings that the busy workloads use."""
-    return pick_configs(list_configs(), LIGHTER_WORKLOAD_CONFIGS)
 
 
 def pick_configs(configs: list[Config], known_future_names: tuple[str, ...]) -> list[Config]:
@@ -300,5 +316,13 @@ def write_runs_table(rows: list[dict], path: Path) -> None:
         writer.writerows(rows)
 
 
+def main() -> None:
+    parts = list_parts(read_windows())
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("part", choices=parts, help="the part of the campaign to generate")
+    name = parser.parse_args().part
+    prepare_campaign(name, parts[name])
+
+
 if __name__ == "__main__":
-    prepare_campaign(NAME, list_studies(read_windows()))
+    main()
