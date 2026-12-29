@@ -75,11 +75,28 @@ python experiments/prepare_final_campaign.py
 
 It writes `experiments/final-campaign.toml`, its pilot on one window, and `experiments/options/final-campaign/`. Its function `list_configs` has the configurations, and the constants at the top have their values.
 
+### Batsched revision of each campaign
+
+| Campaign | Batsched |
+| --- | --- |
+| `ccgrid27` | `3d61d14`, the revision in `nix/flake.lock` |
+| `final-campaign` | one with `include_queue_delay`, `plan_ahead` and `backfill_reference`, not in `nix/flake.lock` yet |
+
+An older Batsched ignores options that it does not know, so it would run the final campaign with the wrong policies and no error. Choose the revision explicitly:
+
+```sh
+nix develop ./nix --override-input batsched github:Lucas-Doctorate-Project/batsched/<revision>
+```
+
+### Intensities of each campaign
+
 The carbon and water intensities changed in December 2026, for the final campaign of Victor Lima's thesis. [intensities](intensities/README.md#intensity-factors) says how. The older campaigns, `ccgrid27` included, ran on the previous ones, and nothing warns when their results are read with the new ones. To run or analyze an older campaign, first restore the intensities of the tag `ccgrid27-signals`:
 
 ```sh
 git checkout ccgrid27-signals -- intensities
 ```
+
+### Podman
 
 On a host with Podman, run from the repository root:
 
