@@ -17,6 +17,9 @@ change in AWRT is (10 x 2 + 2 x 2) / 32 = 0.75 h.
 
 import unittest
 
+import numpy as np
+import pandas as pd
+
 import delay_metrics as dm
 import helpers
 from toy_schedules import HOUR, make_jobs, move_jobs
@@ -72,6 +75,55 @@ class DelayedShareTest(unittest.TestCase):
 
     def test_a_delay_equal_to_the_threshold_is_not_above_it(self):
         self.assertEqual(dm.compute_share_delayed_above(self.paired, 2), 0)
+
+
+def make_decisions(hours: dict[str, tuple[float, float]]) -> pd.DataFrame:
+    """Decisions as delay_decisions reads them, from {job_id: (decided_h, begin_h)}."""
+    return HOUR * pd.DataFrame.from_dict(hours, orient="index", columns=["decided", "begin"])
+
+
+class ChosenDelayTest(unittest.TestCase):
+    def setUp(self):
+        self.paired = dm.pair_jobs_with_easy(EASY, POLICY)
+
+    def compute(self, job: str, decided_h: float, begin_h: float) -> float:
+        return dm.compute_chosen_delay_h(self.paired, make_decisions({job: (decided_h, begin_h)}))[job]
+
+    def test_counts_from_the_decision_when_it_is_after_the_easy_start(self):
+        self.assertAlmostEqual(self.compute("C", 2.5, 3), 0.5)
+
+    def test_counts_from_the_easy_start_when_the_decision_is_before_it(self):
+        self.assertAlmostEqual(self.compute("B", 0, 3), 2)
+
+    def test_a_job_let_go_before_its_easy_start_has_no_chosen_delay(self):
+        self.assertEqual(self.compute("B", 0, 0.5), 0)
+
+    def test_a_job_without_a_decision_has_no_chosen_delay(self):
+        chosen = dm.compute_chosen_delay_h(self.paired, make_decisions({"A": (0, 2)}))
+
+        self.assertEqual(chosen[["B", "C"]].tolist(), [0, 0])
+
+
+class AwrtSplitTest(unittest.TestCase):
+    def setUp(self):
+        self.paired = dm.pair_jobs_with_easy(EASY, POLICY)
+
+    def test_the_two_parts_add_up_to_the_change_in_awrt(self):
+        # A was delayed 2 h on purpose, 10 x 2 of the 32 node-hours. B's 2 h are what remains.
+        split = dm.split_awrt_change(self.paired, make_decisions({"A": (0, 2)}))
+
+        self.assertAlmostEqual(split["chosen_delay_h"], 20 / 32)
+        self.assertAlmostEqual(split["remaining_awrt_change_h"], 4 / 32)
+
+    def test_the_remaining_change_can_be_negative(self):
+        # A was let go at 2 h, and C started 2 h earlier than under EASY: (20 - 40) / 32 remains after 20 / 32.
+        paired = dm.pair_jobs_with_easy(EASY, move_jobs(EASY, {"A": 2, "C": 0}))
+        split = dm.split_awrt_change(paired, make_decisions({"A": (0, 2)}))
+
+        self.assertAlmostEqual(split["remaining_awrt_change_h"], -40 / 32)
+
+    def test_both_parts_are_unknown_without_decisions(self):
+        self.assertTrue(np.isnan(list(dm.split_awrt_change(self.paired, None).values())).all())
 
 
 if __name__ == "__main__":

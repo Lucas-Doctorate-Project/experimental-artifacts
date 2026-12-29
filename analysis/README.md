@@ -51,7 +51,10 @@ python analysis/scripts/evaluation_metrics.py \
 | `easy_name` | The EASY run it is compared with | |
 | `facility` | Where the footprint is counted: `grid`, as simulated, or a scenario of `--facility` | |
 | `awrt_change_h` | Change in the area-weighted response time (AWRT) | h |
+| `chosen_delay_h` | Its part that the policy chose, beyond the EASY start of each job. Empty for EASY-CB, which logs no decision | h |
+| `remaining_awrt_change_h` | `awrt_change_h` minus `chosen_delay_h` | h |
 | `delayed_above_6h_pct`, `_12h_`, `_24h_` | Node-hours in jobs that finished more than 6, 12 or 24 h later than under EASY | % |
+| `bounded_slowdown_ratio` | Mean bounded slowdown under the policy, over the one under EASY. Every job counts the same, whatever its size | |
 | `saving_pct` | Footprint saved, over the EASY footprint of the whole machine | % |
 | `saving_kg_or_l` | The same saving, in kg CO2eq for carbon and L for water | kg, L |
 

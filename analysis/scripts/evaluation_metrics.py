@@ -28,6 +28,7 @@ from pathlib import Path
 import pandas as pd
 
 import cats
+import delay_decisions
 import delay_metrics as dm
 import helpers
 
@@ -104,19 +105,34 @@ def measure_run(run: pd.Series, easy: pd.DataFrame, machine: dict, signals: dict
     policy = load_jobs(run.folder)
     cats.check_schedule(policy, easy, machine["nodes"])
     description = run.drop(PATH_COLUMNS).to_dict()
-    delay = measure_delay(easy, policy)
+    delay = measure_delay(run, easy, policy)
     return [
         description | {"signal": name} | delay | measure_saving(easy, policy, machine, name, signal)
         for name, signal in signals.items()
     ]
 
 
-def measure_delay(easy: pd.DataFrame, policy: pd.DataFrame) -> dict:
-    """The delay a policy run cost against EASY, on average and in the most delayed work."""
+def measure_delay(run: pd.Series, easy: pd.DataFrame, policy: pd.DataFrame) -> dict:
+    """The delay a policy run cost against EASY: on average, by origin, in the most delayed work and per job."""
     paired = dm.pair_jobs_with_easy(easy, policy)
-    return {"awrt_change_h": dm.compute_awrt_change_h(paired)} | {
+    decisions = delay_decisions.read_decisions(run.policy, run.folder, paired)
+    return (
+        {"awrt_change_h": dm.compute_awrt_change_h(paired)}
+        | dm.split_awrt_change(paired, decisions)
+        | measure_most_delayed_work(paired)
+        | {"bounded_slowdown_ratio": compute_slowdown_ratio(easy, policy)}
+    )
+
+
+def measure_most_delayed_work(paired: pd.DataFrame) -> dict:
+    return {
         f"delayed_above_{hours}h_pct": 100 * dm.compute_share_delayed_above(paired, hours) for hours in THRESHOLDS_H
     }
+
+
+def compute_slowdown_ratio(easy: pd.DataFrame, policy: pd.DataFrame) -> float:
+    """Mean bounded slowdown of the replay jobs under the policy, over the one under EASY."""
+    return helpers.performance(policy)["bounded_slowdown"] / helpers.performance(easy)["bounded_slowdown"]
 
 
 def measure_saving(easy: pd.DataFrame, policy: pd.DataFrame, machine: dict, name: str, signal: dict) -> dict:
