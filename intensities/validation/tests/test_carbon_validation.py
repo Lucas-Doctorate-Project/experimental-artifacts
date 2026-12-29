@@ -36,15 +36,15 @@ import carbon_validation as validation  # noqa: E402
 EXPECTED_STUDY_FACTORS = {
     "Biomass": 230.0,
     "Fossil Brown coal/Lignite": 1000.0,
-    "Fossil Coal-derived gas": 630.0,
-    "Fossil Gas": 280.0,
-    "Fossil Hard coal": 630.0,
-    "Fossil Oil": 280.0,
+    "Fossil Coal-derived gas": 933.0,
+    "Fossil Gas": 430.0,
+    "Fossil Hard coal": 933.0,
+    "Fossil Oil": 430.0,
     "Geothermal": 38.0,
-    "Hydro Run-of-river and poundage": 81.0,
-    "Hydro Water Reservoir": 81.0,
+    "Hydro Run-of-river and poundage": 11.0,
+    "Hydro Water Reservoir": 11.0,
     "Nuclear": 5.1,
-    "Other": 280.0,
+    "Other": 430.0,
     "Other renewable": 230.0,
     "Solar": 21.0,
     "Waste": 230.0,
@@ -52,60 +52,60 @@ EXPECTED_STUDY_FACTORS = {
     "Wind Onshore": 12.0,
 }
 
-EXPECTED_NON_CCS_OVERRIDES = {
-    "Fossil Coal-derived gas": 933.3333333333,
-    "Fossil Gas": 430.0,
-    "Fossil Hard coal": 933.3333333333,
-    "Fossil Oil": 430.0,
-    "Other": 430.0,
+EXPECTED_WITH_CCS_OVERRIDES = {
+    "Fossil Coal-derived gas": 630.0,
+    "Fossil Gas": 280.0,
+    "Fossil Hard coal": 630.0,
+    "Fossil Oil": 280.0,
+    "Other": 280.0,
 }
 
 EXPECTED_PAPER_ROWS = {
     "DE": {
         "country_name": "Germany",
-        "model_mean": 324.6,
+        "model_mean": 372.1,
         "reference_mean": 390.7,
-        "difference_pct": -16.9,
-        "pearson_r": 0.987,
+        "difference_pct": -4.8,
+        "pearson_r": 0.985,
     },
     "FR": {
         "country_name": "France",
-        "model_mean": 38.5,
+        "model_mean": 42.3,
         "reference_mean": 58.3,
-        "difference_pct": -34.0,
-        "pearson_r": 0.994,
+        "difference_pct": -27.4,
+        "pearson_r": 0.998,
     },
     "PL": {
         "country_name": "Poland",
-        "model_mean": 581.1,
+        "model_mean": 738.5,
         "reference_mean": 723.8,
-        "difference_pct": -19.7,
-        "pearson_r": 0.999,
+        "difference_pct": 2.0,
+        "pearson_r": 0.996,
     },
 }
 
 EXPECTED_ANNUAL_STUDY_INTENSITIES = {
-    ("DE", 2018): 380.275331,
-    ("DE", 2019): 323.041962,
-    ("DE", 2020): 286.574724,
-    ("DE", 2021): 326.013218,
-    ("DE", 2022): 350.560924,
-    ("DE", 2023): 306.913369,
-    ("DE", 2024): 287.510315,
-    ("FR", 2018): 39.970224,
-    ("FR", 2019): 38.533639,
-    ("FR", 2020): 39.581794,
-    ("FR", 2021): 40.061058,
-    ("FR", 2022): 49.373514,
-    ("FR", 2023): 34.953052,
-    ("FR", 2024): 28.527414,
-    ("PL", 2018): 654.821306,
-    ("PL", 2019): 623.350424,
-    ("PL", 2020): 599.084260,
-    ("PL", 2021): 607.079402,
-    ("PL", 2022): 587.307123,
-    ("PL", 2023): 516.316388,
-    ("PL", 2024): 485.382251,
+    ("DE", 2018): 434.464146,
+    ("DE", 2019): 368.144030,
+    ("DE", 2020): 328.406385,
+    ("DE", 2021): 374.916621,
+    ("DE", 2022): 403.214461,
+    ("DE", 2023): 353.919275,
+    ("DE", 2024): 328.952154,
+    ("FR", 2018): 44.287151,
+    ("FR", 2019): 43.545456,
+    ("FR", 2020): 43.087197,
+    ("FR", 2021): 44.810421,
+    ("FR", 2022): 59.960141,
+    ("FR", 2023): 37.425921,
+    ("FR", 2024): 25.707461,
+    ("PL", 2018): 825.404157,
+    ("PL", 2019): 795.774143,
+    ("PL", 2020): 766.373275,
+    ("PL", 2021): 772.418322,
+    ("PL", 2022): 740.160678,
+    ("PL", 2023): 661.658647,
+    ("PL", 2024): 615.231685,
 }
 
 
@@ -130,7 +130,7 @@ class AggregationAndFactorTests(unittest.TestCase):
     def test_factor_profiles_preserve_study_values_and_declared_sensitivity(self) -> None:
         factors = validation.load_factor_profiles()
 
-        self.assertEqual(set(factors.columns), {"study", "non_ccs"})
+        self.assertEqual(set(factors.columns), {"study", "with_ccs"})
         self.assertEqual(set(factors.index), set(EXPECTED_STUDY_FACTORS))
         self.assertFalse(factors.isna().any().any())
 
@@ -139,10 +139,10 @@ class AggregationAndFactorTests(unittest.TestCase):
                 self.assertAlmostEqual(float(factors.loc[source, "study"]), expected)
 
         for source, study_value in EXPECTED_STUDY_FACTORS.items():
-            expected = EXPECTED_NON_CCS_OVERRIDES.get(source, study_value)
-            with self.subTest(profile="non_ccs", source=source):
+            expected = EXPECTED_WITH_CCS_OVERRIDES.get(source, study_value)
+            with self.subTest(profile="with_ccs", source=source):
                 self.assertAlmostEqual(
-                    float(factors.loc[source, "non_ccs"]), expected, places=9
+                    float(factors.loc[source, "with_ccs"]), expected, places=9
                 )
 
 

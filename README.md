@@ -64,6 +64,12 @@ go run . --campaign original.toml --out-dir ../analysis/outputs/original-rerun
 
 Choose `resampled.toml` or `alpha-sensitivity.toml` for the other inputs. Paths inside TOML and scheduler option files are relative to `experiments/`. Use `--concurrency 4` to control simultaneous runs and `--timeout 30s` for the grace period after one simulator process exits. The runner requires a new output directory, writes one directory per run, and exits unsuccessfully if a simulation fails.
 
+The carbon and water intensities changed in December 2026, for the final campaign of Victor Lima's thesis. [intensities](intensities/README.md#intensity-factors) says how. The older campaigns, `ccgrid27` included, ran on the previous ones, and nothing warns when their results are read with the new ones. To run or analyze an older campaign, first restore the intensities of the tag `ccgrid27-signals`:
+
+```sh
+git checkout ccgrid27-signals -- intensities
+```
+
 On a host with Podman, run from the repository root:
 
 ```sh

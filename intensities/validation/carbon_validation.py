@@ -54,11 +54,11 @@ EMBER_FUEL_CROSSWALK = {
 
 
 def load_factor_profiles(path: str | Path | None = None) -> pd.DataFrame:
-    """Load the study and non-CCS factor profiles, indexed by ENTSO-E source."""
+    """Load the study and with-CCS factor profiles, indexed by ENTSO-E source."""
 
     factor_path = Path(path) if path is not None else DEFAULT_FACTOR_PATH
     factors = pd.read_csv(factor_path).set_index("source")
-    expected_profiles = {"study", "non_ccs"}
+    expected_profiles = {"study", "with_ccs"}
     if set(factors.columns) != expected_profiles:
         raise ValueError(
             f"{factor_path} must contain exactly {sorted(expected_profiles)} profiles"
@@ -326,7 +326,7 @@ def _comparison_summary(
     totals = totals.loc[totals["year"].isin(selected_years)]
     rows: list[dict[str, object]] = []
 
-    for profile in ("study", "non_ccs"):
+    for profile in ("study", "with_ccs"):
         modeled_profile = model_annual.loc[
             (model_annual["profile"] == profile)
             & model_annual["year"].isin(selected_years)
@@ -575,7 +575,7 @@ def build_decomposition(
             )
             ember_total = _total_reference_rows(ember_year).iloc[0]
             study = generation_weighted_intensity(annual, factors["study"])
-            non_ccs = generation_weighted_intensity(annual, factors["non_ccs"])
+            with_ccs = generation_weighted_intensity(annual, factors["with_ccs"])
             model_generation_twh = (
                 float(annual.to_numpy().sum()) * STEP_HOURS / 1_000_000
             )
@@ -586,7 +586,7 @@ def build_decomposition(
                     "country_name": country_name,
                     "year": year,
                     "study_intensity": study,
-                    "non_ccs_intensity": non_ccs,
+                    "with_ccs_intensity": with_ccs,
                     "ember_factor_harmonized_intensity": harmonized,
                     "ember_intensity": ember_intensity,
                     "model_generation_twh": model_generation_twh,
@@ -595,8 +595,8 @@ def build_decomposition(
                     * model_generation_twh
                     / float(ember_total["generation_twh"]),
                     "study_difference_pct": 100 * (study / ember_intensity - 1),
-                    "non_ccs_difference_pct": 100
-                    * (non_ccs / ember_intensity - 1),
+                    "with_ccs_difference_pct": 100
+                    * (with_ccs / ember_intensity - 1),
                     "harmonized_difference_pct": 100
                     * (harmonized / ember_intensity - 1),
                     "status": ember_total["status"],
@@ -619,7 +619,7 @@ def run_validation(
     model = pd.concat(
         [
             annual_model_intensities(raw_dir, profile="study"),
-            annual_model_intensities(raw_dir, profile="non_ccs"),
+            annual_model_intensities(raw_dir, profile="with_ccs"),
         ],
         ignore_index=True,
     )

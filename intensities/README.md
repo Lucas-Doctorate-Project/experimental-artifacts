@@ -60,7 +60,9 @@ Outputs:
 
 ## Intensity factors
 
-Lookup table of intensity factors for water consumption and carbon emissions from energy generation technologies. The water factors are from Macknick et al. 2012[^macknick2012], while carbon factors are from IPCC 2014[^ipcc2014] and UNECE 2020[^unece2020] reports, as compiled by Wikipedia[^wikipedia]. The units are L/kWh (liters per kilowatt-hour) for water and gCO2eq/kWh (grams of CO2 equivalent per kilowatt-hour) for carbon. Water values were converted from gallons/MWh to L/kWh. Entries named "average" are the mean of all listed entries of that fuel type.
+The factors changed in December 2026. Carbon no longer averages in the plants with carbon capture, hydropower takes 11 instead of 81 gCO2eq/kWh, and water uses Vanham et al. 2019 instead of Macknick et al. 2012. The tag `ccgrid27-signals` has the traces before the change, which every campaign before the final one used.
+
+Lookup table of intensity factors for water consumption and carbon emissions from energy generation technologies. The trace generator takes its water factors from the operational column of Vanham et al. 2019[^vanham2019], converted to L/kWh as published by Wattnet[^wattnet] (Table 2; m³/TJ × 0.0036). Vanham applies Macknick's per-cooling-technology factors to every EU plant and counts freshwater only. The Macknick et al. 2012[^macknick2012] values listed below are kept as the alternative set. The tabulated water factors are from Macknick et al. 2012[^macknick2012], while carbon factors are from IPCC 2014[^ipcc2014] and UNECE 2020[^unece2020] reports, as compiled by Wikipedia[^wikipedia]. The units are L/kWh (liters per kilowatt-hour) for water and gCO2eq/kWh (grams of CO2 equivalent per kilowatt-hour) for carbon. Water values were converted from gallons/MWh to L/kWh. Entries named "average" are the mean of the listed entries of that fuel type, without those with carbon capture and storage.
 
 ### Mapping to ENTSO-E production types
 
@@ -68,27 +70,29 @@ The trace generator uses UNECE 2020 values where available, else IPCC 2014:
 
 | ENTSO-E source | Carbon | Water | Basis |
 | --- | --- | --- | --- |
-| Biomass | 230 | 1.147 | Biopower default (IPCC 2014), biopower water average |
-| Fossil Brown coal/Lignite | 1000 | 1.802 | Coal, pulverized (UNECE 2020), coal water average [^lignite] |
-| Fossil Coal-derived gas | 630 | 1.802 | Coal average (UNECE 2020) [^coalgas] |
-| Fossil Gas | 280 | 1.086 | Gas average (UNECE 2020) |
-| Fossil Hard coal | 630 | 1.802 | Coal average (UNECE 2020) |
-| Fossil Oil | 280 | 1.086 | Gas average (UNECE 2020) [^oil] |
-| Geothermal | 38 | 0.95 | Geothermal default (IPCC 2014), geothermal water average |
-| Hydro Run-of-river and poundage | 81 | 17.0 | Hydropower average (UNECE 2020) |
-| Hydro Water Reservoir | 81 | 17.0 | Hydropower average (UNECE 2020) |
-| Nuclear | 5.1 | 1.957 | Nuclear default (UNECE 2020), nuclear water average |
-| Other | 280 | 1.086 | Gas average (UNECE 2020) [^other] |
-| Other renewable | 230 | 1.147 | Biopower values [^otherrenewable] |
-| Solar | 21 | 0.004 | Solar photovoltaic average (UNECE 2020) |
-| Waste | 230 | 1.147 | Biopower values [^waste] |
-| Wind Offshore | 13 | 0 | Wind average (UNECE 2020) |
-| Wind Onshore | 12 | 0 | Wind, onshore (UNECE 2020) |
+| Biomass | 230 | 1.97 | Biopower default (IPCC 2014), wood (Vanham 2019) |
+| Fossil Brown coal/Lignite | 1000 | 1.57 | Coal, pulverized (UNECE 2020), coal + lignite (Vanham 2019) [^lignite] |
+| Fossil Coal-derived gas | 933 | 1.57 | Coal average without capture (UNECE 2020) [^ccs], coal + lignite (Vanham 2019) [^coalgas] |
+| Fossil Gas | 430 | 0.47 | Gas without capture (UNECE 2020) [^ccs], gas (Vanham 2019) |
+| Fossil Hard coal | 933 | 1.57 | Coal average without capture (UNECE 2020) [^ccs], coal + lignite (Vanham 2019) |
+| Fossil Oil | 430 | 0.63 | Gas without capture (UNECE 2020) [^oil], oil (Vanham 2019) |
+| Geothermal | 38 | 0.12 | Geothermal default (IPCC 2014), geothermal (Vanham 2019) |
+| Hydro Run-of-river and poundage | 11 | 0.0 | Hydropower, medium (UNECE 2020) [^hydro], run-of-river (Vanham 2019) |
+| Hydro Water Reservoir | 11 | 32.81 | Hydropower, medium (UNECE 2020) [^hydro], reservoir (Vanham 2019) |
+| Nuclear | 5.1 | 2.04 | Nuclear default (UNECE 2020), nuclear (Vanham 2019) |
+| Other | 430 | 0.47 | Gas without capture (UNECE 2020), gas (Vanham 2019) [^other] |
+| Other renewable | 230 | 1.97 | Biopower values [^otherrenewable] |
+| Solar | 21 | 0.1 | Solar photovoltaic average (UNECE 2020), solar (Vanham 2019) |
+| Waste | 230 | 1.97 | Biopower values [^waste] |
+| Wind Offshore | 13 | 0 | Wind average (UNECE 2020), wind (Vanham 2019) |
+| Wind Onshore | 12 | 0 | Wind, onshore (UNECE 2020), wind (Vanham 2019) |
 
+[^ccs]: Average of the UNECE plants without carbon capture and storage: pulverized (1000), supercritical (950) and integrated gasification (850) for coal, combined cycle (430) for gas. UNECE also assesses each of them with capture. Until December 2026 the averages included those variants (630 and 280), although power plants with capture are rare and the three countries have none at commercial scale. `validation/` keeps that profile as `with_ccs`.
 [^lignite]: No lignite entry was collected. Pulverized coal (UNECE 2020), the highest collected coal value, is used because lignite emits more than hard coal.
 [^coalgas]: Blast furnace and coke oven gas. Treated as coal rather than natural gas because it is a coal byproduct with near-coal emission factors.
 [^oil]: No oil entry was collected. The gas values are reused as the closest fossil proxy.
-[^other]: ENTSO-E's unclassified category, mostly fossil industrial generation. The gas average is a middle-of-the-road fossil proxy.
+[^other]: ENTSO-E's unclassified category, mostly fossil industrial generation. The gas value is a middle-of-the-road fossil proxy.
+[^hydro]: UNECE assesses two reservoir plants. It calls the 660 MW plant an outlier (long-distance transport of dam elements) and the 360 MW plant the most representative, so its value is used instead of the average of the two (81). UNECE does not model run-of-river, which gets the same value.
 [^otherrenewable]: Commonly biogas and small biomass plants, so the biopower values are used.
 [^waste]: Waste incineration plants are comparable to biopower steam plants, so the biopower values are used.
 
@@ -96,7 +100,7 @@ The trace generator uses UNECE 2020 values where available, else IPCC 2014:
 
 | Technology | IPCC 2014 carbon (gCO2-eq/kWh) | UNECE 2020 carbon (gCO2-eq/kWh) | Water (L/kWh) |
 | --- | --- | --- | --- |
-| Coal, average | 820 | 630 | 1.802 |
+| Coal, average | 820 | 933 | 1.465 |
 | Coal, generic, tower cooling | | | 2.601 |
 | Coal, pulverized | 820 | 1000 | |
 | Coal, pulverized, subcritical, tower cooling | | | 1.813 |
@@ -116,7 +120,7 @@ The trace generator uses UNECE 2020 values where available, else IPCC 2014:
 | Coal, generic, pond cooling | | | 2.063 |
 | Coal, pulverized, subcritical, pond cooling | | | 2.949 |
 | Coal, pulverized, supercritical, pond cooling | | | 0.159 |
-| Gas, average | 490 | 280 | 1.086 |
+| Gas, average | 490 | 430 | 1.018 |
 | Gas, natural gas combined cycle | 490 | 430 | |
 | Gas, natural gas combined cycle, tower cooling | | | 0.776 |
 | Gas, steam turbine, tower cooling | | | 3.127 |
@@ -189,4 +193,6 @@ The trace generator uses UNECE 2020 values where available, else IPCC 2014:
 [^macknick2012]: Macknick, J., et al. (2012). "Operational water consumption and withdrawal factors for electricity generating technologies: a review of existing literature." Environmental Research Letters 7(4): 045802.
 [^ipcc2014]: IPCC (2014). Climate Change 2014: Mitigation of Climate Change. Working Group III Contribution to the Fifth Assessment Report.
 [^unece2020]: UNECE (2020). Life Cycle Assessment of Electricity Generation Options. United Nations Economic Commission for Europe.
+[^vanham2019]: Vanham, D., et al. (2019). "The consumptive water footprint of the European Union energy sector." Environmental Research Letters 14(10): 104016. Figure 1, operation stage.
+[^wattnet]: Castrillo, M., et al. (2026). "Wattnet: Matching electricity consumption with low-carbon, low-water footprint energy supply." Sustainable Computing: Informatics and Systems 52: 101473. Table 2. Wattnet leaves Other, Waste and Other renewable without a source (0.942, 0 and 4.375); this artifact keeps the gas and biopower proxies for them.
 [^wikipedia]: Life-cycle greenhouse gas emissions of energy sources. https://en.wikipedia.org/wiki/Life-cycle_greenhouse_gas_emissions_of_energy_sources.

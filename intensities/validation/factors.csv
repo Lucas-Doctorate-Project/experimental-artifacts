@@ -1,15 +1,15 @@
-source,study,non_ccs
+source,study,with_ccs
 Biomass,230,230
 Fossil Brown coal/Lignite,1000,1000
-Fossil Coal-derived gas,630,933.3333333333
-Fossil Gas,280,430
-Fossil Hard coal,630,933.3333333333
-Fossil Oil,280,430
+Fossil Coal-derived gas,933,630
+Fossil Gas,430,280
+Fossil Hard coal,933,630
+Fossil Oil,430,280
 Geothermal,38,38
-Hydro Run-of-river and poundage,81,81
-Hydro Water Reservoir,81,81
+Hydro Run-of-river and poundage,11,11
+Hydro Water Reservoir,11,11
 Nuclear,5.1,5.1
-Other,280,430
+Other,430,280
 Other renewable,230,230
 Solar,21,21
 Waste,230,230

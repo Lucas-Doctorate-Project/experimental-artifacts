@@ -10,7 +10,7 @@ This artifact checks whether the ENTSO-E-derived model produces credible nationa
 
 **Calculation:** For 2018–2024, the artifact compares generation-weighted national means and the seven annual values. It reports the signed level difference and Pearson and Spearman correlations.
 
-**Result:** The model preserves the PL > DE > FR ordering. Its annual values follow Ember closely (Pearson \(r=0.987\)–\(0.999\)), but its period means are lower by 16.9% for Germany, 34.0% for France, and 19.7% for Poland. This is the primary paper result; `out/paper_table.csv` contains its unrounded values.
+**Result:** The model preserves the PL > DE > FR ordering. Its annual values follow Ember closely (Pearson \(r=0.985\)–\(0.998\)). Its period means differ by -4.8% for Germany, -27.4% for France, and +2.0% for Poland. Part of France's gap comes from the hydropower factor: with UNECE's average of its two plants (81 instead of 11), the French gap would be 14.0%. This is the primary paper result; `out/paper_table.csv` contains its unrounded values.
 
 ### 2. EEA check: do the annual trends agree with a second source?
 
@@ -18,15 +18,15 @@ This artifact checks whether the ENTSO-E-derived model produces credible nationa
 
 **Calculation:** The artifact compares paired annual values for finalized 2018–2023 data and then repeats the check including EEA's 2024 early estimate. The pinned EEA data do not contain annual generation denominators, so EEA period means and period-level differences are deliberately left blank.
 
-**Result:** The annual correlations remain high (approximately 0.975–1.000). This supports trend consistency under a different data source, but not absolute calibration.
+**Result:** The annual correlations remain high (approximately 0.963–1.000). This supports trend consistency under a different data source, but not absolute calibration.
 
-### 3. Non-CCS sensitivity: how much does the factor profile explain?
+### 3. CCS sensitivity: how much would the capture variants change?
 
-**Why:** The study's UNECE averages for coal and gas include CCS cases, which lowers the resulting factors. The sensitivity profile removes that implicit CCS averaging without changing the generation data.
+**Why:** UNECE assesses each coal and gas plant with and without carbon capture and storage (CCS). The study uses only the plants without it, because power plants with capture are rare and the three countries have none at commercial scale. Until December 2026 the study averaged both kinds, which lowered the factors.
 
-**Calculation:** The main changes are 630 to 933.33 gCO2e/kWh for hard coal and coal-derived gas, and 280 to 430 gCO2e/kWh for gas and its fossil proxies. `factors.csv` pins both profiles.
+**Calculation:** The `with_ccs` profile puts the capture variants back into the averages: 933 to 630 gCO2e/kWh for hard coal and coal-derived gas, and 430 to 280 gCO2e/kWh for gas and its fossil proxies. `factors.csv` pins both profiles.
 
-**Result:** Relative to Ember, the period differences change from -16.9% to -4.2% for Germany, from -34.0% to -14.0% for France, and from -19.7% to +2.2% for Poland. Factor selection therefore explains much of the original offset, but not all of France's gap. This is a sensitivity analysis, not a replacement calibration or a rerun of the scheduling experiments.
+**Result:** Relative to Ember, the capture variants would change the period differences from -4.8% to -17.5% for Germany, from -27.4% to -47.4% for France, and from +2.0% to -19.8% for Poland.
 
 ### 4. 2025 supplement: does one additional year change the conclusion?
 
@@ -42,7 +42,7 @@ This artifact checks whether the ENTSO-E-derived model produces credible nationa
 
 **Calculation:** ENTSO-E sources are grouped into Ember's nine fuel categories. Ember's effective country-year factor for each fuel is then applied to the model's generation mix. The analysis covers 2018–2024; some provisional 2025 fuel rows have zero generation and zero emissions, making their effective factors undefined.
 
-**Result:** After harmonization, the annual residual is about -5.3% to -0.4% for Germany and +2.4% to +5.2% for Poland, but remains -24.5% to -17.0% for France. Factor choice appears to explain most of the German and Polish offsets. The French residual may also involve category mapping, source coverage, within-category technologies, and net-versus-gross accounting; the decomposition cannot identify one unique cause.
+**Result:** After harmonization, the annual residual is about -5.3% to -0.4% for Germany and +2.4% to +5.2% for Poland, but remains -24.5% to -17.0% for France. The study factors already leave Germany and Poland close to this residual. In France, most of the gap remains after harmonization, so it comes from the generation data rather than from the factors. The French residual may also involve category mapping, source coverage, within-category technologies, and net-versus-gross accounting; the decomposition cannot identify one unique cause.
 
 ### 6. Generation coverage: are the datasets accounting for the same amount of electricity?
 
@@ -108,7 +108,7 @@ The 2018–2024 period means use the same total-emissions-over-total-generation 
 
 ## Interpretation and limits
 
-The comparison can support two limited observations: the model preserves the PL > DE > FR ordering, and its annual variation follows the external series closely. Under the documented study factors, the model retains a downward level offset.
+The comparison can support two limited observations: the model preserves the PL > DE > FR ordering, and its annual variation follows the external series closely. Under the documented study factors, the level is within 5% of Ember for Germany and Poland and 27% below it for France.
 
 The check does not validate:
 
