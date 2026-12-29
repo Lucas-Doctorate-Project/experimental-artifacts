@@ -8,6 +8,7 @@ Batsim workloads and SimGrid platforms built from production cluster traces. Eac
 | --- | --- |
 | `original/` | Four Batsim workloads used by the earlier campaigns, starting at Monday 00:00 UTC |
 | `ccgrid27/` | Three workloads for the CCGrid 2027 campaign, starting at Monday 00:00 LANL time, built by [ccgrid27_extracts.py](ccgrid27_extracts.py) |
+| `lighter/` | Thirteen Mustang workloads that keep the machine less busy, built by [lighter_workloads.py](lighter_workloads.py) |
 | `platforms/` | Mustang and Trinity SimGrid XML files |
 | `resampled/` | Two selected resamples and their export records |
 | `sources/` | Original trace CSVs; excluded from Git |
@@ -55,6 +56,31 @@ The simulation starts with an empty machine, so warm-up jobs reconstruct the sys
 - Context jobs carry `"deferrable": false`. Batsched's environmental policies (CATS, green window scheduling, Greenfilling) then never delay them on purpose, because they rebuild the machine state at `T0` and are not part of the measured work. Replay jobs omit the field and are deferrable.
 
 Before writing, the script rebuilds the notebooks' UTC files and requires them to match `original/`. `extracts.csv` lists each extract's start, job counts and use. `--limits` writes `requested_times.csv`, with each job's requested-time limit in the trace, its run time, and `raised` where the run time exceeds the limit and the workload raised the requested time to it. It rebuilds the workloads and requires them to match the files. The campaign that runs them is `experiments/ccgrid27.toml`, made by `experiments/prepare_ccgrid27.py`.
+
+### Lighter Mustang workloads
+
+`mustang-slack` and `mustang-stress` keep about 90% of the machine busy. [lighter_workloads.py](lighter_workloads.py) builds 13 workloads that keep it less busy, to measure how the policies respond to the load. The machine keeps its 1,600 nodes, since a larger one would make every job narrower relative to it.
+
+- **Thinned.** A ccgrid27 workload with some of its users removed. The seed shuffles the users, and the workload keeps the first ones with all their jobs, times and requests. With the same seed, a smaller workload is part of a larger one. Removing users keeps the calendar of those who stay, but it changes the mix of jobs.
+- **Other periods.** Three other periods of four weeks of the trace, from a Monday 00:00 at LANL, with every user. They are real periods, but they differ from the ccgrid27 ones in everything at once.
+
+| Workload | Users kept | Jobs | Occupancy under EASY |
+| --- | ---: | ---: | ---: |
+| `mustang-slack-0-rho25` | 32 of 134 | 3,991 | 24.9% |
+| `mustang-stress-0-rho25` | 5 of 77 | 338 | 26.9% |
+| `mustang-2011-12-12` | all | 1,953 | 27.7% |
+| `mustang-stress-2-previous` | 42 of 77 | 3,275 | 58.2% |
+| `mustang-stress-0-previous` | 35 of 77 | 2,718 | 59.1% |
+| `mustang-slack-2-previous` | 107 of 134 | 5,373 | 59.4% |
+| `mustang-stress-1-previous` | 51 of 77 | 3,232 | 59.6% |
+| `mustang-slack-1-first` | 82 of 134 | 6,363 | 61.8% |
+| `mustang-slack-0-first` | 92 of 134 | 8,552 | 62.2% |
+| `mustang-2016-10-10` | all | 14,893 | 62.7% |
+| `mustang-stress-0-rho80` | 55 of 77 | 3,648 | 76.2% |
+| `mustang-2015-03-16` | all | 12,844 | 80.2% |
+| `mustang-slack-0-rho80` | 126 of 134 | 10,427 | 84.5% |
+
+The occupancy is the work done from hour 24 to hour 672 over what the machine could do in that time, context jobs included, in the EASY run. The number after the source is the seed. The number of users was chosen for the occupancy, before any footprint was measured. `lighter.csv` describes the files. The script needs `sources/mustang.csv`, and `--check` rebuilds the workloads and requires them to match.
 
 ### User-resampled Mustang traces
 
