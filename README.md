@@ -42,6 +42,7 @@ experiments/
   displacement-modes-6h.toml  # those runs in Victor Lima's displacement modes easy and score, θ = 0
   ccgrid27.toml           # CCGrid 2027: 3 local-time workloads x 36 windows x 12 configurations
   ccgrid27-pilot.toml     # its 36 runs on one window
+  prepare_final_campaign.py  # the final campaign of Victor Lima's thesis, generated and not committed
   options/
 workloads/                # workload inputs, platforms and preparation
 intensities/              # intensity inputs and preparation
@@ -63,6 +64,16 @@ go run . --campaign original.toml --out-dir ../analysis/outputs/original-rerun
 ```
 
 Choose `resampled.toml` or `alpha-sensitivity.toml` for the other inputs. Paths inside TOML and scheduler option files are relative to `experiments/`. Use `--concurrency 4` to control simultaneous runs and `--timeout 30s` for the grace period after one simulator process exits. The runner requires a new output directory, writes one directory per run, and exits unsuccessfully if a simulation fails.
+
+### Final campaign
+
+The options of this campaign are generated, not committed:
+
+```sh
+python experiments/prepare_final_campaign.py
+```
+
+It writes `experiments/final-campaign.toml`, its pilot on one window, and `experiments/options/final-campaign/`. Its function `list_configs` has the configurations, and the constants at the top have their values.
 
 The carbon and water intensities changed in December 2026, for the final campaign of Victor Lima's thesis. [intensities](intensities/README.md#intensity-factors) says how. The older campaigns, `ccgrid27` included, ran on the previous ones, and nothing warns when their results are read with the new ones. To run or analyze an older campaign, first restore the intensities of the tag `ccgrid27-signals`:
 
