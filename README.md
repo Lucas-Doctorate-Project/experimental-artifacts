@@ -80,6 +80,7 @@ It writes `experiments/final-campaign.toml`, its pilot with one window of each s
 | `final-campaign` | Every policy on the busy machine, without a delay price | 2 | 36 | 89 | 6,408 |
 | | EASY-CR and EASY-CC on the [lighter workloads](workloads/README.md#lighter-mustang-workloads) | 13 | 12 | 19 | 2,964 |
 | `final-campaign-delay-price` | EASY-CR with a delay price on the busy machine | 2 | 36 | 25 | 1,800 |
+| `final-campaign-easy-cc-ahead` | EASY-CC planning ahead on the lighter workloads | 13 | 12 | 10 | 1,560 |
 
 ### Batsched revision of each campaign
 

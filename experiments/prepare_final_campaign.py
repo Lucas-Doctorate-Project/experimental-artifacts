@@ -10,6 +10,7 @@ decision. Each part has its own EASY runs and is generated, run and measured alo
 - final-campaign: every policy on the two busy Mustang workloads, in the 36 windows
   of intensities/windows.csv, and some of them, with the same settings, on the 13
   lighter workloads, in 12 of those windows;
+- final-campaign-easy-cc-ahead: EASY-CC planning ahead, on the lighter workloads;
 - final-campaign-delay-price: EASY-CR with a delay price, on the busy workloads.
 
 The values each policy takes are the constants below. Change them before
@@ -66,11 +67,12 @@ MULTI_SIGNAL_CONFIGS = (
     "easy-cb_a050", "easy-cr_kf_h06", "easy-cr_kf_h06_l0.1_queue", "cats_kf_h06", "easy-cc_kf_r100_current",
 )  # fmt: skip
 # The configurations that also run on the lighter workloads, by their names with the known future: a policy that delays
-# jobs and one that withholds nodes.
+# jobs and one that withholds nodes. EASY-CC planning ahead is a part of its own.
 LIGHTER_WORKLOAD_CONFIGS = (
     "easy-cr_kf_h06", "easy-cr_kf_h12", "easy-cr_kf_h24",
     "easy-cc_kf_r50_current", "easy-cc_kf_r100_current", "easy-cc_kf_r200_current",
 )  # fmt: skip
+LIGHTER_WORKLOAD_AHEAD_CONFIGS = ("easy-cc_kf_r50_ahead", "easy-cc_kf_r100_ahead", "easy-cc_kf_r200_ahead")
 
 # What every run is compared with, so each study has it.
 EASY = Config("easy", "EASY")
@@ -103,6 +105,7 @@ def list_parts(windows: list[dict[str, str]]) -> dict[str, list[Study]]:
             study_busy_workloads([config for config in configs if config not in priced], windows),
             study_lighter_workloads(LIGHTER_WORKLOAD_CONFIGS, windows),
         ],
+        f"{NAME}-easy-cc-ahead": [study_lighter_workloads(LIGHTER_WORKLOAD_AHEAD_CONFIGS, windows)],
         f"{NAME}-delay-price": [study_busy_workloads([EASY, *priced], windows)],
     }
 

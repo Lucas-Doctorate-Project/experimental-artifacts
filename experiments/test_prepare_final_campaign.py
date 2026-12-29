@@ -66,6 +66,7 @@ class PartsTest(unittest.TestCase):
     def setUpClass(cls):
         cls.parts = list_parts(read_windows())
         cls.busy, cls.lighter = cls.parts["final-campaign"]
+        [cls.lighter_ahead] = cls.parts["final-campaign-easy-cc-ahead"]
         [cls.priced] = cls.parts["final-campaign-delay-price"]
 
     def test_parts_together_run_every_configuration_once_on_the_busy_workloads(self):
@@ -86,19 +87,21 @@ class PartsTest(unittest.TestCase):
             "FR_2021-01-18", "FR_2021-03-29", "FR_2021-09-13", "FR_2022-08-01",
             "PL_2019-07-01", "PL_2021-12-13", "PL_2022-09-05", "PL_2023-05-01",
         ]  # fmt: skip
-        self.assertEqual([name_window(window) for window in self.lighter.windows], expected)
+        for study in (self.lighter, self.lighter_ahead):
+            self.assertEqual([name_window(window) for window in study.windows], expected)
 
     def test_middle_window_does_not_depend_on_the_order(self):
         windows = read_windows()
         self.assertEqual(choose_middle_windows(windows[::-1]), choose_middle_windows(windows))
 
-    def test_lighter_workloads_run_easy_cr_and_easy_cc(self):
-        ran = [(config.policy, config.plan_ahead, config.forecast) for config in self.lighter.configs[1:]]
-        policies = (("EASY-CR", None), ("EASY-CC", False))
+    def test_lighter_workloads_run_easy_cr_and_both_versions_of_easy_cc(self):
+        configs = self.lighter.configs[1:] + self.lighter_ahead.configs[1:]
+        ran = [(config.policy, config.plan_ahead, config.forecast) for config in configs]
+        policies = (("EASY-CR", None), ("EASY-CC", False), ("EASY-CC", True))
         self.assertCountEqual(ran, [(*policy, forecast) for policy in policies for forecast in FORECASTS] * 3)
 
     def test_lighter_workloads_use_the_settings_of_the_busy_ones(self):
-        self.assertLessEqual(set(self.lighter.configs), set(self.busy.configs))
+        self.assertLessEqual({*self.lighter.configs, *self.lighter_ahead.configs}, set(self.busy.configs))
 
     def test_every_workload_file_exists_and_no_name_repeats(self):
         workloads = [WORKLOADS / workload for study in (self.busy, self.lighter) for workload in study.workloads]
