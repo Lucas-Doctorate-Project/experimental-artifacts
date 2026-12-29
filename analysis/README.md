@@ -35,6 +35,28 @@ Footprints include idle nodes and context jobs over 37 days for original campaig
 
 The campaigns ran with PUE 1 and WUE 0, the grid intensities alone. `helpers.load_signals(path, facility=...)` instead gives the intensities per kWh of IT energy of a facility scenario of `intensities/facility/` (`dry`, `continuous` or `economizer`), so `physical_totals` gives the facility footprint without new simulations. Test with `python -m unittest discover -s analysis/scripts`.
 
+## Evaluation metrics
+
+`evaluation_metrics.py` compares every policy run of a campaign with the EASY run of its workload and window. Use a new output directory.
+
+```sh
+python analysis/scripts/evaluation_metrics.py \
+  experiments/ccgrid27.toml analysis/outputs/ccgrid27 /tmp/evaluation
+```
+
+`runs.csv` has one row per policy run and footprint signal (`signal`, carbon or water). It repeats what the campaign says of each run and adds:
+
+| Column | Meaning | Unit |
+| --- | --- | --- |
+| `easy_name` | The EASY run it is compared with | |
+| `facility` | Where the footprint is counted: `grid`, as simulated, or a scenario of `--facility` | |
+| `awrt_change_h` | Change in the area-weighted response time (AWRT) | h |
+| `delayed_above_6h_pct`, `_12h_`, `_24h_` | Node-hours in jobs that finished more than 6, 12 or 24 h later than under EASY | % |
+| `saving_pct` | Footprint saved, over the EASY footprint of the whole machine | % |
+| `saving_kg_or_l` | The same saving, in kg CO2eq for carbon and L for water | kg, L |
+
+`--facility dry`, `continuous` or `economizer` counts the same schedules with the country's PUE and on-site WUE (`intensities/facility/README.md`). Run once per facility, into separate directories.
+
 ## CATS and matched-forecast analysis
 
 Recompute metrics using fresh output paths.

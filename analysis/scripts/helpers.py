@@ -11,6 +11,8 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 J_PER_KWH = 3_600_000.0
 FACILITY_SCENARIOS = ("dry", "continuous", "economizer")
+# The inputs of a run that its campaign's TOML gives and runs.csv does not.
+INPUT_COLUMNS = ("workload", "platform", "environmental_trace")
 
 
 def experiments(group):
@@ -38,6 +40,31 @@ def experiments(group):
             }
         )
     return pd.DataFrame(rows)
+
+
+def read_campaign_runs(campaign_path):
+    """Every run of a campaign: its row of runs.csv with the input paths its TOML gives it.
+
+    The campaign's prepare script writes runs.csv to experiments/options/<campaign>/.
+    Unlike experiments(group), nothing is read from the run names. runs.csv names the
+    workload, so the TOML's path to it comes as workload_path.
+    Example: read_campaign_runs(Path("experiments/ccgrid27.toml")).
+    """
+    campaign_path = Path(campaign_path)
+    described = pd.read_csv(
+        campaign_path.parent / "options" / campaign_path.stem / "runs.csv", dtype=str, keep_default_na=False
+    )
+    inputs = pd.DataFrame(tomllib.loads(campaign_path.read_text())["experiment"])
+    check_same_runs(campaign_path, listed=set(inputs.name), described=set(described.name))
+    inputs = inputs[["name", *INPUT_COLUMNS]].rename(columns={"workload": "workload_path"})
+    return described.merge(inputs, on="name", validate="one_to_one")
+
+
+def check_same_runs(campaign_path, listed, described):
+    """Refuse a campaign whose TOML and runs.csv do not hold the same runs, naming some that are missing."""
+    for missing, place in ((listed - described, "runs.csv"), (described - listed, campaign_path)):
+        if missing:
+            raise ValueError(f"{len(missing)} runs are missing from {place}, such as {sorted(missing)[:3]}")
 
 
 def platform(path):
@@ -114,20 +141,29 @@ def load_signals(path, facility=None):
     trace = pd.read_csv(ROOT / "experiments" / path)
     wide = trace.pivot(index="timestamp", columns="property", values="value").sort_index()
     times = wide.index.to_numpy(dtype=float)
-    edges = np.r_[times, times[-1] + times[1] - times[0]]
     values = {
         objective: wide[f"{objective}_intensity"].to_numpy() for objective in ("carbon", "water")
     }
     if facility is not None:
         pue, wue = load_facility(path, facility, times)
         values = {"carbon": pue * values["carbon"], "water": pue * values["water"] + wue}
+    return {objective: build_step_signal(times, series) for objective, series in values.items()}
+
+
+def build_step_signal(times, values):
+    """A stepwise signal in the form integral() reads. Example: build_step_signal([0, 900], [300.0, 280.0]).
+
+    Each value holds from its time until the next one, and the last holds for one
+    more step of the same length. "prefix" is the integral from times[0] up to
+    each step, so any interval integrates in constant time.
+    """
+    times = np.asarray(times, dtype=float)
+    values = np.asarray(values, dtype=float)
+    edges = np.r_[times, times[-1] + times[1] - times[0]]
     return {
-        objective: {
-            "times": times,
-            "values": series,
-            "prefix": np.r_[0.0, np.cumsum(series * np.diff(edges))],
-        }
-        for objective, series in values.items()
+        "times": times,
+        "values": values,
+        "prefix": np.r_[0.0, np.cumsum(values * np.diff(edges))],
     }
 
 
