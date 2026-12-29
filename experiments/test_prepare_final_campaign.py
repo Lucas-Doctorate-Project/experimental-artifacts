@@ -40,6 +40,22 @@ class ConfigurationsTest(unittest.TestCase):
                 }
                 self.assertEqual(nodes, expected)
 
+    def test_delay_prices_with_and_without_the_delay_of_the_queue(self):
+        for forecast in FORECASTS:
+            for queue, expected in ((True, {0.01, 0.03, 0.06}), (False, {0.03, 0.1})):
+                prices = {
+                    config.delay_price_lambda
+                    for config in list_configs()
+                    if (config.forecast, config.include_queue_delay, config.signal) == (forecast, queue, "carbon")
+                    and config.delay_price_lambda is not None
+                }
+                self.assertEqual(prices, expected)
+
+    def test_other_signals_use_one_delay_price(self):
+        priced = [c for c in list_configs() if c.signal != "carbon" and c.delay_price_lambda is not None]
+        self.assertEqual({(config.delay_price_lambda, config.include_queue_delay) for config in priced}, {(0.03, True)})
+        self.assertEqual(len(priced), 12)
+
     def test_each_signal_runs_the_same_policies(self):
         """What schedules on water also schedules on each joint signal, and carbon has the same name with no suffix."""
         names = {config.name for config in list_configs()}
@@ -168,7 +184,7 @@ class CampaignFilesTest(unittest.TestCase):
                 json.loads((self.folder / run["variant_options"]).read_text())
 
     def test_table_has_the_settings_of_the_run(self):
-        run = self.runs["easy-cr_pd_h06_l0.1_queue_mustang-stress_DE_2019-02-04"]
+        run = self.runs["easy-cr_pd_h06_l0.03_queue_mustang-stress_DE_2019-02-04"]
         self.assertEqual((run["policy"], run["forecast"]), ("EASY-CR", "previous_day"))
         self.assertEqual((run["include_queue_delay"], run["withheld_nodes"]), ("True", ""))
 

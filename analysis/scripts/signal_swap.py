@@ -50,13 +50,13 @@ import evaluation_metrics as em
 import footprint_scales as fs
 import helpers
 
-# The middle point of each policy, and the larger price of EASY-CR. Fixed before the campaign ran.
+# The middle point of each policy. Fixed before the campaign ran.
 CHOSEN_CONFIGS = (
     "easy-cb_a050",
     *(
         config.format(forecast)
         for forecast in ("kf", "pd", "m7")
-        for config in ("easy-cr_{}_h06_l0.1_queue", "cats_{}_h12", "easy-cc_{}_r100_ahead", "easy-cc_{}_r100_current")
+        for config in ("easy-cr_{}_h06_l0.03_queue", "cats_{}_h12", "easy-cc_{}_r100_ahead", "easy-cc_{}_r100_current")
     ),
 )
 PAIRINGS = 20_000

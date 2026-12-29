@@ -56,8 +56,10 @@ DELAY_LIMITS_H = (6, 12, 24)
 # Only EASY-CR reads the idle power when it decides. Idle nodes are off, or on at half of the busy power.
 IDLE_OFF_WATTS = 10
 IDLE_ON_WATTS = BUSY_WATTS[MACHINE] // 2
-# Chosen on a Batsched whose queue term was wrong (24/12/2026). To confirm with a pilot on the current one.
-DELAY_PRICE_LAMBDAS = (0.03, 0.1)
+# By include_queue_delay. Chosen for the delays that they lead to, not for the savings, in a pilot on 12 windows that do
+# not overlap those of the campaign. With the delay of the queue, each value delays the jobs about a third of the one
+# before, and 0.1 would be EASY. Without it, the two values lead to about the same delays as 0.01 and 0.03 with it.
+DELAY_PRICE_LAMBDAS = {True: (0.01, 0.03, 0.06), False: (0.03, 0.1)}
 # By plan_ahead. Without it, EASY-CC delays jobs less with the same number of nodes, so one more point brings its curve
 # closer to the delays of the other.
 WITHHELD_NODES = {True: (50, 100, 200), False: (50, 100, 200, 400)}
@@ -66,7 +68,7 @@ DIRTY_FRACTION = 0.25
 JOINT_ALPHAS = (0.25, 0.5, 0.75)
 # The configurations that also schedule on water and on the joint signal, by their names with the known future.
 MULTI_SIGNAL_CONFIGS = (
-    "easy-cb_a050", "easy-cr_kf_h06", "easy-cr_kf_h06_l0.1_queue", "cats_kf_h06", "easy-cc_kf_r100_current",
+    "easy-cb_a050", "easy-cr_kf_h06", "easy-cr_kf_h06_l0.03_queue", "cats_kf_h06", "easy-cc_kf_r100_current",
 )  # fmt: skip
 # The configurations that also run on the lighter workloads, by their names with the known future: a policy that delays
 # jobs and one that withholds nodes. EASY-CC planning ahead is a part of its own.
@@ -223,8 +225,8 @@ def list_delay_price_configs(forecast: str) -> list[Config]:
             delay_limit_s=6 * HOUR, score_idle_watts=IDLE_OFF_WATTS,
             delay_price_lambda=price, include_queue_delay=queue,
         )
-        for price in DELAY_PRICE_LAMBDAS
         for queue in (False, True)
+        for price in DELAY_PRICE_LAMBDAS[queue]
     ]  # fmt: skip
 
 
