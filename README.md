@@ -111,6 +111,12 @@ On a host with Podman, run from the repository root:
 ./run.sh experiments/original.toml --out-dir ../analysis/outputs/original-rerun
 ```
 
+For a campaign that needs [another Batsched](#batsched-revision-of-each-campaign), set `BATSCHED_REVISION`:
+
+```sh
+BATSCHED_REVISION=<revision> ./run.sh experiments/final-campaign.toml
+```
+
 The container runs detached; the script prints commands to follow logs or stop it. To copy results from another host, use ordinary `rsync` or `scp`; analysis only needs each run's `out_jobs.csv` and the input traces and platform files.
 
 Workload preparation is documented in [workloads](workloads/README.md); intensity preparation is documented in [intensities](intensities/README.md).

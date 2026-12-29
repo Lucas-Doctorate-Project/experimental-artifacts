@@ -18,6 +18,9 @@
 # The campaign path is relative to the repo root, for example:
 # experiments/resampled.toml.
 # Extra flags can set --out-dir, or --concurrency.
+#
+# BATSCHED_REVISION replaces the Batsched of nix/flake.lock with another commit:
+# BATSCHED_REVISION=<commit> ./run.sh experiments/final-campaign.toml
 
 set -euo pipefail
 
@@ -34,6 +37,11 @@ if [[ "$campaign" = /* || ! -f "$repo/$campaign" ]]; then
   exit 2
 fi
 container="campaign-$(basename "$campaign" .toml)"
+
+batsched=()
+if [[ -n "${BATSCHED_REVISION:-}" ]]; then
+  batsched=(--override-input batsched "github:Lucas-Doctorate-Project/batsched/$BATSCHED_REVISION")
+fi
 
 podman volume inspect nix-volume >/dev/null 2>&1 || podman volume create nix-volume
 podman volume inspect gocache-volume >/dev/null 2>&1 || podman volume create gocache-volume
@@ -53,9 +61,9 @@ podman run -d --name "$container" \
   -v gocache-volume:/gocache \
   -v "$repo:/work" -w /work/experiments \
   nixos/nix \
-  nix develop ../nix --command bash -c 'exec go run . --campaign "$1" --concurrency 16 "${@:2}"' \
+  nix develop ../nix "${batsched[@]}" --command bash -c 'exec go run . --campaign "$1" --concurrency 16 "${@:2}"' \
   bash "/work/$campaign" "$@"
 
-echo "campaign running detached as container '$container'"
+echo "campaign running detached as container '$container', on Batsched ${BATSCHED_REVISION:-of nix/flake.lock}"
 echo "follow logs: podman logs -f $container"
 echo "stop:        podman stop $container"
