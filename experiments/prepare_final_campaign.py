@@ -11,6 +11,8 @@ decision. Each part has its own EASY runs and is generated, run and measured alo
   of intensities/windows.csv, and some of them, with the same settings, on the 13
   lighter workloads, in 12 of those windows;
 - final-campaign-easy-cc-ahead: EASY-CC planning ahead, on the lighter workloads;
+- final-campaign-lighter-signals: CATS and EASY-CB on the lighter workloads, and the
+  four policies there scheduling on water and on the joint signal;
 - final-campaign-delay-price: EASY-CR with a delay price, on the busy workloads.
 
 The values each policy takes are the constants below. Change them before
@@ -72,6 +74,14 @@ LIGHTER_WORKLOAD_CONFIGS = (
     "easy-cr_kf_h06", "easy-cr_kf_h12", "easy-cr_kf_h24",
     "easy-cc_kf_r50_current", "easy-cc_kf_r100_current", "easy-cc_kf_r200_current",
 )  # fmt: skip
+# The choice of the signal changes the footprints more on a machine that is less busy, so these run there too: the
+# policies missing above, on carbon, and one configuration of each policy on water and on the joint signal, with equal
+# weights.
+LIGHTER_WORKLOAD_SIGNAL_CONFIGS = (
+    "cats_kf_h06", "cats_kf_h12", "cats_kf_h24", "easy-cb_a050", "easy-cb_day_e0h",
+    "easy-cb_a050_water", "easy-cr_kf_h06_water", "cats_kf_h06_water", "easy-cc_kf_r100_current_water",
+    "easy-cb_a050_joint0.5", "easy-cr_kf_h06_joint0.5", "cats_kf_h06_joint0.5", "easy-cc_kf_r100_current_joint0.5",
+)  # fmt: skip
 LIGHTER_WORKLOAD_AHEAD_CONFIGS = ("easy-cc_kf_r50_ahead", "easy-cc_kf_r100_ahead", "easy-cc_kf_r200_ahead")
 
 # What every run is compared with, so each study has it.
@@ -106,6 +116,7 @@ def list_parts(windows: list[dict[str, str]]) -> dict[str, list[Study]]:
             study_lighter_workloads(LIGHTER_WORKLOAD_CONFIGS, windows),
         ],
         f"{NAME}-easy-cc-ahead": [study_lighter_workloads(LIGHTER_WORKLOAD_AHEAD_CONFIGS, windows)],
+        f"{NAME}-lighter-signals": [study_lighter_workloads(LIGHTER_WORKLOAD_SIGNAL_CONFIGS, windows)],
         f"{NAME}-delay-price": [study_busy_workloads([EASY, *priced], windows)],
     }
 

@@ -81,6 +81,7 @@ It writes `experiments/final-campaign.toml`, its pilot with one window of each s
 | | EASY-CR and EASY-CC on the [lighter workloads](workloads/README.md#lighter-mustang-workloads) | 13 | 12 | 19 | 2,964 |
 | `final-campaign-delay-price` | EASY-CR with a delay price on the busy machine | 2 | 36 | 25 | 1,800 |
 | `final-campaign-easy-cc-ahead` | EASY-CC planning ahead on the lighter workloads | 13 | 12 | 10 | 1,560 |
+| `final-campaign-lighter-signals` | CATS and EASY-CB on the lighter workloads, and the four policies there on water and on the joint signal | 13 | 12 | 32 | 4,992 |
 
 ### Batsched revision of each campaign
 

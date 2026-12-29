@@ -67,6 +67,7 @@ class PartsTest(unittest.TestCase):
         cls.parts = list_parts(read_windows())
         cls.busy, cls.lighter = cls.parts["final-campaign"]
         [cls.lighter_ahead] = cls.parts["final-campaign-easy-cc-ahead"]
+        [cls.lighter_signals] = cls.parts["final-campaign-lighter-signals"]
         [cls.priced] = cls.parts["final-campaign-delay-price"]
 
     def test_parts_together_run_every_configuration_once_on_the_busy_workloads(self):
@@ -87,7 +88,7 @@ class PartsTest(unittest.TestCase):
             "FR_2021-01-18", "FR_2021-03-29", "FR_2021-09-13", "FR_2022-08-01",
             "PL_2019-07-01", "PL_2021-12-13", "PL_2022-09-05", "PL_2023-05-01",
         ]  # fmt: skip
-        for study in (self.lighter, self.lighter_ahead):
+        for study in (self.lighter, self.lighter_ahead, self.lighter_signals):
             self.assertEqual([name_window(window) for window in study.windows], expected)
 
     def test_middle_window_does_not_depend_on_the_order(self):
@@ -100,8 +101,26 @@ class PartsTest(unittest.TestCase):
         policies = (("EASY-CR", None), ("EASY-CC", False), ("EASY-CC", True))
         self.assertCountEqual(ran, [(*policy, forecast) for policy in policies for forecast in FORECASTS] * 3)
 
+    def test_lighter_workloads_run_cats_and_easy_cb_on_carbon(self):
+        ran = {config.name for config in self.lighter_signals.configs[1:] if config.signal == "carbon"}
+        cats = {f"cats_{forecast}_h{hours}" for forecast in FORECASTS.values() for hours in ("06", "12", "24")}
+        self.assertEqual(ran, cats | {"easy-cb_a050", "easy-cb_day_e0h"})
+
+    def test_lighter_workloads_run_every_policy_on_water_and_on_the_joint_signal(self):
+        for signal, alpha in (("water", None), ("joint", 0.5)):
+            configs = [config for config in self.lighter_signals.configs if config.signal == signal]
+            forecasts = [(policy, forecast) for policy in ("EASY-CR", "CATS", "EASY-CC") for forecast in FORECASTS]
+            self.assertCountEqual([(c.policy, c.forecast) for c in configs], [("EASY-CB", None), *forecasts])
+            self.assertEqual({config.signal_alpha for config in configs}, {alpha})
+
+    def test_no_policy_run_is_in_two_parts_of_the_lighter_workloads(self):
+        parts = (self.lighter, self.lighter_ahead, self.lighter_signals)
+        names = [config.name for study in parts for config in study.configs[1:]]
+        self.assertEqual(len(names), len(set(names)))
+
     def test_lighter_workloads_use_the_settings_of_the_busy_ones(self):
-        self.assertLessEqual({*self.lighter.configs, *self.lighter_ahead.configs}, set(self.busy.configs))
+        for study in (self.lighter, self.lighter_ahead, self.lighter_signals):
+            self.assertLessEqual(set(study.configs), set(self.busy.configs))
 
     def test_every_workload_file_exists_and_no_name_repeats(self):
         workloads = [WORKLOADS / workload for study in (self.busy, self.lighter) for workload in study.workloads]
