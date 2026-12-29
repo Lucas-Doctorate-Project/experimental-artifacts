@@ -75,6 +75,12 @@ class SavingTest(unittest.TestCase):
 
         self.assertAlmostEqual(saving["saving_pct"], 100 * 0.03 / (idle_kg + jobs_kg))
 
+    def test_the_parts_by_time_scale_add_up_to_the_percentage(self):
+        saving = em.measure_saving(EASY, POLICY, MACHINE, "carbon", CARBON)
+        parts = [saving[f"saving_{scale}_pct"] for scale in ("weeks", "days", "intraday")]
+
+        self.assertAlmostEqual(sum(parts), saving["saving_pct"])
+
     def test_easy_against_itself_saves_nothing(self):
         self.assertEqual(em.measure_saving(EASY, EASY, MACHINE, "carbon", CARBON)["saving_pct"], 0)
 
